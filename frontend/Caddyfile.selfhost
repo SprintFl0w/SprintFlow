@@ -1,0 +1,35 @@
+# SprintFlow self-host — web tier (inside the `web` container).
+# Serves the built SPA; proxies API/WS to the `app` service.
+# The container listens on :80 — map any host port via compose
+# (`ports: "8080:80"`). Put a TLS-terminating proxy in front for HTTPS.
+
+:80 {
+	@backend path /api/* /ws/* /static/* /schema/* /user/oauth2/* /health
+	handle @backend {
+		reverse_proxy app:8000 {
+			flush_interval -1
+			transport http {
+				keepalive 5m
+				keepalive_idle_conns_per_host 32
+			}
+		}
+	}
+
+	handle {
+		root * /srv/dist
+		try_files {path} /index.html
+		file_server
+	}
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	request_body {
+		max_size 150MB
+	}
+}

@@ -185,9 +185,113 @@ services:
         max-size: 10m
         max-file: "3"
 
+  # ── SprintFlow application (self-host) ──────────────────────────────────
+  # The full community stack: `docker compose -f docker-compose.yml up -d --build`
+  # Requires backend/.env (copy backend/.env.example) before first start.
+  # The web tier serves the SPA and proxies /api,/ws → app:8000.
+  app:
+    image: sprintflow-app:latest
+    build:
+      context: ./backend
+      dockerfile: ../Dockerfile.app
+    hostname: app
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
+      REDIS_URL: redis://cache:6379/0
+      S3_ENDPOINT: http://storage:9000
+      S3_ACCESS_KEY: app
+      S3_SECRET_KEY: appdev12345
+    volumes:
+      - app-storage:/workspace/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:8000/health
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  worker:
+    image: sprintflow-app:latest
+    build:
+      context: ./backend
+      dockerfile: ../Dockerfile.app
+    hostname: worker
+    command: ["python", "-m", "app", "workers", "run"]
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
+      REDIS_URL: redis://cache:6379/0
+      S3_ENDPOINT: http://storage:9000
+      S3_ACCESS_KEY: app
+      S3_SECRET_KEY: appdev12345
+    volumes:
+      - app-storage:/workspace/app/storage
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  # one-shot schema migration — run explicitly before app/worker on first start
+  # or after upgrading:  docker compose run --rm migrator
+  migrator:
+    image: sprintflow-app:latest
+    build:
+      context: ./backend
+      dockerfile: ../Dockerfile.app
+    command: ["python", "-m", "app", "database", "upgrade", "--no-prompt"]
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://app:app@db:5432/app
+      REDIS_URL: redis://cache:6379/0
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: sprintflow-web:latest
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    hostname: web
+    ports:
+      - "8080:80"
+    depends_on:
+      - app
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
 volumes:
   db-data: {}
   cache-data: {}
   storage-data: {}
   caddy_data: {}
   umami-db-data: {}
+  app-storage: {}

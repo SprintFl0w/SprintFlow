@@ -53,13 +53,32 @@ Create the first superuser:
 cd backend && uv run app users create-user --email you@example.com --superuser
 ```
 
-## Self-hosting
+## Self-hosting (docker compose)
 
-The bundled `docker-compose.yml` provides Postgres (pgvector), Valkey,
-Mailpit (dev SMTP), S3-compatible object storage and a Caddy front. Build the
-SPA (`bun run build` in `frontend/`) and point Caddy at the built `frontend/build`
-directory plus the API on `:8000`. See `docs/SPECIFICATION.md` for the full
-architecture and `docs/PROTOCOL.md` for the realtime wire contract.
+The bundled `docker-compose.yml` runs the whole stack — Postgres (pgvector),
+Valkey, Mailpit (dev SMTP), S3-compatible storage, the backend, worker,
+migrations and a caddy-fronted web tier serving the SPA:
+
+```bash
+cp backend/.env.example backend/.env   # set SECRET_KEY at minimum
+docker compose -f docker-compose.yml up -d db cache mailpit storage
+docker compose -f docker-compose.yml run --rm migrator   # schema
+docker compose -f docker-compose.yml up -d app worker web
+# → http://localhost:8080 (web tier serves the SPA + proxies /api,/ws)
+```
+
+Images build from `Dockerfile.app` (backend, runs from source via
+`python -m app`) and `frontend/Dockerfile` (bun SPA build + caddy with
+`Caddyfile.selfhost`). Create the first superuser:
+
+```bash
+docker compose exec app python -m app users create-user \
+    --email admin@example.com --name Admin --password '...' --superuser
+```
+
+For HTTPS put any TLS proxy in front of the web tier (or adapt
+`frontend/Caddyfile.selfhost` to your domain). See `docs/SPECIFICATION.md`
+for the full architecture and `docs/PROTOCOL.md` for the realtime wire contract.
 
 ### Optional integrations
 
