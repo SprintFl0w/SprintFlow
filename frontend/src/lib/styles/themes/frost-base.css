@@ -1,0 +1,357 @@
+/**
+ * frost-base.css — structural glass-frost stylesheet shared by every
+ * frost theme (Aurora Frost, SprintFlow Frost, Obsidian Hex, Lava Lamp).
+ *
+ * Activated by a `data-frost` attribute on <html> (set by the theme
+ * service for themes in FROST_THEMES). Each frost theme file defines
+ * only its palette variables — surface tints, frost recipe, popover
+ * tint, accent colors — which these structural rules consume.
+ *
+ * Selector note: rules are html-prefixed (html[data-frost] ...) so they
+ * out-rank component-scoped styles (.class.svelte-hash ties).
+ *
+ * Animated backgrounds come from the ambient-background engine
+ * (AMBIENT_THEMES registry) and are opt-in per theme.
+ */
+
+/* ── Clear the stage ───────────────────────────────────────────────
+   The lava lamp IS the wallpaper: main containers step aside instead
+   of painting opaque panels over it. */
+html[data-frost] .app,
+html[data-frost] .main-content,
+html[data-frost] .dashboard-layout {
+	background: transparent;
+}
+
+/* ── Reading surface: the chat column ──────────────────────────────
+   Chrome panes can afford to be glass — their text is a few words and
+   the living background behind them is decoration. The chat column is
+   where prose is actually read, and it was the ONE large surface with
+   no frost carrier: the pane list below frosts .sidebar / .top-bar /
+   .topic-header / .panel / .lobby-center but never .chat-container, so
+   the ambient canvas reached the message text UNBLURRED through the
+   theme's 66%-alpha --bg-deep tint (runtime: backdrop-filter none, no
+   ::before carrier). Measured on the live app, the composited luminance
+   under a line of prose swung ~5× across the panel (p50 .0058 → p95
+   .0287 on Obsidian Hex, p99.5 .0368 on Obsidian Glass) and drifted every
+   frame, taking the WCAG contrast of --text-secondary from ~11:1 down
+   to ~7:1 wherever a blob passed — a 1px grayscale-AA ramp stroking in
+   and out of a moving background is exactly what reads as "no
+   anti-aliasing".
+   Same carrier pattern as the chrome panes, with a READING recipe: a
+   light scrim over the tint and saturate() pulled BELOW 100% — the frost
+   recipe's 140–180% saturation boost is what made the bleed-through loud,
+   and it earns its keep on chrome, not under copy. */
+html[data-frost] {
+	/* Measured on the live app (aurora-frost; composited pixels under a
+	   message, background pixels only):
+	     no carrier          spread 4.58x   worst-band CR 7.25
+	     blur + desaturate   spread 1.59x   worst-band CR 8.06
+	     + this scrim        spread 1.63x   worst-band CR 8.20
+	   The BLUR is the agent — the moving field stops stroking across the
+	   glyph edges — so the scrim stays deliberately light: the last little
+	   bit of contrast headroom without erasing the theme behind the chat,
+	   which is the whole reason these themes exist. */
+	--chat-scrim: rgba(5, 7, 16, 0.18);
+	--chat-saturate: 0.8;
+	/* The chrome panes' blur radius is not needed behind prose either: the
+	   composited field measured equally flat at 12px and at the themes'
+	   26-30px, while a backdrop-filter's cost is paid for the SURFACE — so
+	   the smaller radius is the same legibility for less GPU work. */
+	--chat-blur: min(20px, var(--frost-blur));
+}
+
+html[data-frost] .chat-container {
+	position: relative;
+	isolation: isolate;
+}
+
+html[data-frost] .chat-container::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background: var(--chat-scrim);
+	backdrop-filter: blur(var(--chat-blur)) saturate(var(--chat-saturate));
+	-webkit-backdrop-filter: blur(var(--chat-blur)) saturate(var(--chat-saturate));
+}
+
+/* ── Apple frost panes (pseudo-element carriers) ───────────────────
+   backdrop-filter on the element itself turns that element into the
+   containing block for position:fixed descendants — and this app
+   renders modals, pickers and dropdowns INLINE (ThemeSelector,
+   ConfirmDialog, the notification dropdown… all live inside .top-bar).
+   Frosting .top-bar directly trapped every one of those fixed layers:
+   dialogs lost the viewport as their anchor and became unclickable.
+   The blur therefore lives on a childless ::before — identical frost,
+   but a pseudo-element has no descendants, so nothing can be trapped.
+   isolation:isolate keeps the ::before above the pane's own tint and
+   below its content. */
+html[data-frost] .sidebar,
+html[data-frost] .top-bar,
+html[data-frost] .dashboard-header,
+html[data-frost] .topic-header,
+html[data-frost] .panel,
+/* Stream lobby: same frost depth as the chat surfaces, so the
+   activity feed reads over the living background. */
+html[data-frost] .lobby-center {
+	position: relative;
+	isolation: isolate;
+	/* .top-bar hosts popups (omni suggestions, notification dropdown);
+	   without an explicit z-index the isolate context paints in DOM
+	   order and later page content sinks them. */
+	z-index: 400;
+	background: var(--frost-tint);
+	box-shadow: var(--frost-edge);
+	border-color: var(--border-subtle);
+}
+
+/* ── Task board: ONE frost pane behind the flat rows ─────────────────
+   The 2026-10 flat board removed every card background, which left the
+   rows sitting on raw ambient on frost themes. The PARENT carries the
+   frost now — one carrier for the whole board (the cheap shape: cost
+   is paid for the surface, not once per row) — at READING strength:
+   the board holds 11px task text, not chrome labels, so the carrier
+   uses the chat recipe's blur/saturate instead of the louder chrome
+   pane values. Rows themselves stay transparent — don't re-add
+   .task-card to the frost surface lists above. */
+html[data-frost] .task-board {
+	background: var(--frost-tint);
+	border: 1px solid var(--border-subtle);
+	border-radius: 12px;
+	padding: 8px 10px;
+	box-shadow: var(--frost-edge), var(--shadow-sm);
+}
+
+html[data-frost] .task-board::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	border-radius: inherit;
+	backdrop-filter: blur(min(20px, var(--frost-blur)))
+		saturate(var(--chat-saturate, 0.8));
+	-webkit-backdrop-filter: blur(min(20px, var(--frost-blur)))
+		saturate(var(--chat-saturate, 0.8));
+}
+
+html[data-frost] .sidebar::before,
+html[data-frost] .top-bar::before,
+html[data-frost] .dashboard-header::before,
+html[data-frost] .topic-header::before,
+html[data-frost] .panel::before,
+html[data-frost] .lobby-center::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	border-radius: inherit;
+	backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
+	-webkit-backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-saturate));
+}
+
+/* ── Sidebar: the deepest frost pane ───────────────────────────────
+   The rail runs the full app height directly over the living
+   background, so it wears a LOUDER glass than the shared pane recipe:
+   a deeper blur (the moving field needs more radius to melt into milk
+   at this scale), a light dark scrim so the tree labels keep their
+   contrast over bright blobs, a specular sheen falling in from the
+   left edge, and a soft drop that lifts the pane off the stage. The
+   canonical carrier pattern is untouched — tint on the element, blur
+   on the childless ::before (see Sidebar.svelte for why). Themes may
+   retune either variable; --sidebar-frost-scrim: transparent restores
+   the shared look. */
+html[data-frost] {
+	/* Deeper than the chrome recipe but capped: past ~44px the field
+	   is already flat and extra radius is pure GPU sampling cost. */
+	--sidebar-frost-blur: min(44px, calc(var(--frost-blur) + 14px));
+	/* Solid-color scrim expressed as a gradient — background-color may
+	   only ride the LAST layer of the background stack below. */
+	--sidebar-frost-scrim: linear-gradient(rgba(4, 7, 15, 0.26), rgba(4, 7, 15, 0.26));
+}
+
+html[data-frost] .sidebar {
+	background:
+		linear-gradient(100deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 46%),
+		var(--sidebar-frost-scrim),
+		var(--frost-tint);
+	box-shadow: var(--frost-edge), 0 18px 48px rgba(2, 4, 10, 0.38);
+}
+
+html[data-frost] .sidebar::before {
+	backdrop-filter: blur(var(--sidebar-frost-blur)) saturate(var(--frost-saturate));
+	-webkit-backdrop-filter: blur(var(--sidebar-frost-blur)) saturate(var(--frost-saturate));
+}
+
+/* The detail panel hosts TopicEditModal and scrolls its content — a
+   solid, richer tint instead of blur keeps it both trap-proof and
+   scroll-proof (an inset:0 blur layer would scroll away with content). */
+html[data-frost] .detail-panel {
+	background:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.07),
+			rgba(255, 255, 255, 0.02) 40%,
+			rgba(120, 140, 200, 0.05)
+		),
+		rgba(8, 13, 26, 0.78);
+	box-shadow: var(--frost-edge);
+	border-color: var(--border-subtle);
+}
+
+/* ── Popups: OPAQUE panes (2026-10 user rule) ──────────────────────
+   Dialogs, popovers, dropdowns, menus, autocompletes and palettes must
+   NEVER be translucent — their background never shows the animated
+   field through (--popover-tint's base layer is alpha 1 in every
+   theme). No backdrop-filter here either: over an opaque background a
+   backdrop blur is invisible and only burns GPU. Native <dialog>
+   content lives in the browser's top layer, so this background uses
+   dialog-scoped specificity to win over the component's own styles;
+   div-based modals (admin/user-list) keep their classes. */
+html[data-frost] .dropdown-menu,
+html[data-frost] .notif-dropdown,
+html[data-frost] .mention-autocomplete,
+html[data-frost] .suggestions-dropdown,
+html[data-frost] .command-suggestions,
+html[data-frost] .attachment-popup,
+html[data-frost] .cmd-palette,
+html[data-frost] .menu,
+html[data-frost] .topic-combo,
+html[data-frost] .modal-content,
+html[data-frost] .modal-container,
+html[data-frost] dialog .dialog-content,
+html[data-frost] dialog.popover-panel,
+html[data-frost] .ref-pop,
+html[data-frost] .sched-panel {
+	background: var(--popover-tint);
+	box-shadow: var(--popover-edge), var(--shadow-lg), var(--shadow-glow);
+	border-color: rgba(205, 224, 255, 0.18);
+}
+
+/* The board capture bar is inline content, not an overlay: same opaque
+   popover tint and edge — its text reads on solid color now, so the old
+   ::before blur carrier is gone (nothing to blur through). */
+html[data-frost] .quick-add {
+	background: var(--popover-tint);
+	box-shadow: var(--popover-edge), var(--shadow-lg), var(--shadow-glow);
+	border-color: rgba(205, 224, 255, 0.18);
+}
+
+/* Modal-wrapped dialog panels (2026-10-28): the Modal host is a
+   transparent full-viewport <dialog>, so these panels own their chrome.
+   Both carry --popover-tint themselves; the frost-scoped rule just wins
+   specificity and adds the frost edge, same contract as .modal-content. */
+html[data-frost] .sprint-edit,
+html[data-frost] .crop-panel {
+	background: var(--popover-tint);
+	box-shadow: var(--popover-edge), var(--shadow-lg), var(--shadow-glow);
+	border-color: rgba(205, 224, 255, 0.18);
+}
+
+/* Top-layer dialog backdrop: dim only — NO page blur.
+   A showModal() backdrop covers the whole viewport; blurring it smears
+   the entire app behind every menu (status pickers, command palette…).
+   Keep the dim for focus, keep the page sharp. */
+html[data-frost] dialog::backdrop {
+	background: rgba(3, 7, 16, 0.62);
+}
+
+/* Anchored menus (Popover) intentionally have NO dim and NO blur —
+   the panel is the affordance; the page behind stays fully visible. */
+html[data-frost] dialog.popover-panel::backdrop {
+	background: transparent;
+	backdrop-filter: none;
+	-webkit-backdrop-filter: none;
+}
+
+/* ── Compose surfaces: thick, thickest when focused ────────────────
+   The chat composer and the omni command bar. Solid tints, no
+   backdrop-filter — they have fixed popups of their own nearby, and
+   the thickness itself is the point. */
+html[data-frost] .input-container,
+html[data-frost] .omni-bar {
+	background: var(--composer-tint);
+	border-color: rgba(205, 224, 255, 0.2);
+	box-shadow:
+		0 10px 30px rgba(2, 4, 10, 0.4),
+		inset 0 1px 0 rgba(255, 255, 255, 0.14);
+	transition:
+		background 300ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)),
+		border-color 300ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)),
+		box-shadow 300ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+html[data-frost] .input-container:focus-within,
+html[data-frost] .omni-bar:focus-within {
+	background: var(--composer-tint-focus);
+	border-color: rgba(125, 211, 252, 0.45);
+	box-shadow:
+		0 10px 30px rgba(2, 4, 10, 0.45),
+		0 0 0 1px rgba(56, 189, 248, 0.25),
+		0 0 22px rgba(56, 189, 248, 0.18),
+		inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+html[data-frost] .panel:hover {
+	box-shadow: var(--frost-edge-hover), var(--shadow-lg), var(--shadow-glow-strong);
+	border-color: rgba(125, 211, 252, 0.3);
+}
+
+/* ── Neon glow accents ─────────────────────────────────────────────
+   Primary actions glow like tubes through the frost. */
+html[data-frost] button.primary,
+html[data-frost] .btn-primary {
+	box-shadow:
+		0 0 18px rgba(56, 189, 248, 0.28),
+		inset 0 1px 0 rgba(255, 255, 255, 0.25),
+		inset 0 0 12px rgba(56, 189, 248, 0.12);
+	transition:
+		box-shadow 600ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1)),
+		background 600ms var(--ease-out-soft, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+html[data-frost] button.primary:hover,
+html[data-frost] .btn-primary:hover {
+	box-shadow:
+		0 0 30px rgba(56, 189, 248, 0.42),
+		inset 0 1px 0 rgba(255, 255, 255, 0.3),
+		inset 0 0 16px rgba(125, 211, 252, 0.2);
+}
+
+/* Compose surfaces carry their own focus ring (:focus-within above) —
+   the inputs inside them stay chromeless, no box-in-the-box. */
+html[data-frost] .input-container .message-input:focus,
+html[data-frost] .omni-bar .omni-input:focus,
+html[data-frost] .quick-add .capture-input:focus {
+	border: none;
+	box-shadow: none;
+	background: transparent;
+}
+
+/* Focus rings bloom through the frost */
+html[data-frost] input:focus,
+html[data-frost] .input:focus,
+html[data-frost] textarea:focus,
+html[data-frost] select:focus {
+	border-color: rgba(125, 211, 252, 0.55);
+	box-shadow:
+		0 0 0 1px rgba(56, 189, 248, 0.3),
+		0 0 18px rgba(56, 189, 248, 0.16);
+}
+
+/* Avatars wear a faint neon halo */
+html[data-frost] .avatar {
+	box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+}
+
+/* Scrollbars melt into the glass */
+html[data-frost] ::-webkit-scrollbar-thumb {
+	background: rgba(205, 224, 255, 0.2);
+	border-radius: 9999px;
+}
+html[data-frost] ::-webkit-scrollbar-thumb:hover {
+	background: rgba(125, 211, 252, 0.35);
+}

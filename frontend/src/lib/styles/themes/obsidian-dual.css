@@ -1,0 +1,413 @@
+/* ===== Obsidian Dual Theme - Balanced Red/Blue Mix ===== */
+
+[data-theme="obsidian-dual"] {
+	/* Deep Tech Backgrounds */
+	--bg-deepest: #050508;
+	--bg-deep: #0a0a0f;
+	--bg-surface: #0f0f14;
+	--bg-elevated: #14141a;
+	--bg-highlight: #1a1a20;
+	--bg-hover: #202028;
+
+	/* Text */
+	--text-primary: #ffffff;
+	--text-secondary: #c0c0c0;
+	--text-tertiary: #909090;
+	--text-inverse: #121212;
+
+	/* Dual Primary - Equal Red and Blue */
+	--accent: #e53935;
+	--accent-secondary: #2962ff;
+	--accent-hover: #ff5252;
+	--accent-secondary-hover: #537bff;
+	--accent-active: #ff1744;
+	--accent-secondary-active: #0039cb;
+	--accent-dim: rgba(229, 57, 53, 0.15);
+	--accent-secondary-dim: rgba(41, 98, 255, 0.15);
+	--accent-glow: rgba(229, 57, 53, 0.5);
+	--accent-secondary-glow: rgba(41, 98, 255, 0.5);
+
+	/* Tertiary - Purple to blend red and blue */
+	--accent-tertiary: #9c27b0;
+	--accent-tertiary-dim: rgba(156, 39, 176, 0.15);
+
+	/* Status Colors - Balanced Red/Blue */
+	--status-new: #e53935;
+	--status-new-glow: rgba(229, 57, 53, 0.6);
+	--status-in-progress: #2962ff;
+	--status-in-progress-glow: rgba(41, 98, 255, 0.6);
+	--status-checked-in: #00e676;
+	--status-checked-in-glow: rgba(0, 230, 118, 0.6);
+	--status-completed: #00c853;
+	--status-completed-glow: rgba(0, 200, 83, 0.6);
+	--status-blocked: #ff1744;
+	--status-blocked-glow: rgba(255, 23, 68, 0.6);
+	--status-cancelled: #909090;
+	--status-deployed: #7c4dff;
+	--status-deployed-glow: rgba(124, 77, 255, 0.6);
+
+	/* Priority - Alternating Red/Blue */
+	--priority-urgent: #ff1744;
+	--priority-urgent-glow: rgba(255, 23, 68, 0.7);
+	--priority-high: #2962ff;
+	--priority-high-glow: rgba(41, 98, 255, 0.6);
+	--priority-normal: #e53935;
+	--priority-normal-glow: rgba(229, 57, 53, 0.5);
+	--priority-low: #00e676;
+	--priority-low-glow: rgba(0, 230, 118, 0.5);
+	--priority-trivial: #909090;
+
+	/* Borders - Dual colored */
+	--border-subtle: #1e1e1e;
+	--border-default: #333333;
+	--border-focus: #e53935;
+	--border-focus-secondary: #2962ff;
+	--border-focus-glow: rgba(229, 57, 53, 0.4);
+	--border-focus-secondary-glow: rgba(41, 98, 255, 0.4);
+	--border-panel: #1e1e1e;
+	--border-focused: #e53935;
+	--border-active: #2962ff;
+
+	/* Scrollbar - Dual glow */
+	--scrollbar-thumb: #333333;
+	--scrollbar-thumb-glow: rgba(229, 57, 53, 0.3);
+	--scrollbar-thumb-secondary-glow: rgba(41, 98, 255, 0.3);
+	--scrollbar-track: #121212;
+
+	/* Tags - Dual accent */
+	--tag-bg: #333333;
+	--tag-bg-accent: rgba(229, 57, 53, 0.15);
+	--tag-bg-secondary: rgba(41, 98, 255, 0.15);
+	--tag-text-accent: #e53935;
+	--tag-text-secondary: #2962ff;
+	--tag-glow: rgba(229, 57, 53, 0.2);
+	--tag-glow-secondary: rgba(41, 98, 255, 0.2);
+
+	/* Selection - Mixed */
+	--selection-bg: linear-gradient(90deg, rgba(229, 57, 53, 0.25), rgba(41, 98, 255, 0.25));
+	--accent-subtle: rgba(229, 57, 53, 0.08);
+	--accent-secondary-subtle: rgba(41, 98, 255, 0.08);
+}
+
+/* Obsidian Dual Glow Effects - Balanced Red/Blue */
+
+[data-theme="obsidian-dual"] .btn-primary,
+[data-theme="obsidian-dual"] .pill-accent,
+[data-theme="obsidian-dual"] .tag-accent {
+	box-shadow: 
+		0 0 10px rgba(229, 57, 53, 0.5),
+		0 0 20px rgba(41, 98, 255, 0.4),
+		0 0 30px rgba(229, 57, 53, 0.3);
+	border: 1px solid var(--accent);
+	background: linear-gradient(135deg, rgba(229, 57, 53, 0.1), rgba(41, 98, 255, 0.1));
+}
+
+[data-theme="obsidian-dual"] .btn-primary:hover {
+	box-shadow: 
+		0 0 15px rgba(229, 57, 53, 0.6),
+		0 0 30px rgba(41, 98, 255, 0.5),
+		0 0 45px rgba(229, 57, 53, 0.3),
+		0 0 60px rgba(41, 98, 255, 0.2);
+	border-color: var(--accent);
+}
+
+[data-theme="obsidian-dual"] .accent-glow {
+	box-shadow: 
+		0 0 12px rgba(229, 57, 53, 0.6),
+		0 0 24px rgba(41, 98, 255, 0.6),
+		0 0 36px rgba(229, 57, 53, 0.4),
+		0 0 48px rgba(41, 98, 255, 0.3);
+}
+
+[data-theme="obsidian-dual"] .text-glow {
+	text-shadow: 
+		0 0 6px rgba(229, 57, 53, 0.6),
+		0 0 12px rgba(41, 98, 255, 0.6),
+		0 0 18px rgba(229, 57, 53, 0.4),
+		0 0 24px rgba(41, 98, 255, 0.3);
+}
+
+
+[data-theme="obsidian-dual"] .avatar {
+	box-shadow: 
+		0 0 0 2px var(--bg-surface),
+		0 0 0 4px var(--accent),
+		0 0 0 6px var(--accent-secondary),
+		0 0 20px rgba(229, 57, 53, 0.5),
+		0 0 30px rgba(41, 98, 255, 0.5);
+}
+
+/* Dual Gradient Accents - Equal Red to Blue */
+
+[data-theme="obsidian-dual"] .gradient-accent {
+	background: linear-gradient(
+		135deg,
+		#e53935 0%,
+		#ff5252 25%,
+		#7c4dff 50%,
+		#2962ff 75%,
+		#537bff 100%
+	);
+	box-shadow: 
+		0 0 20px rgba(229, 57, 53, 0.5),
+		0 0 40px rgba(41, 98, 255, 0.5),
+		0 0 60px rgba(156, 39, 176, 0.3);
+}
+
+[data-theme="obsidian-dual"] .gradient-red-blue {
+	background: linear-gradient(
+		90deg,
+		#e53935 0%,
+		#ff5252 20%,
+		#9c27b0 50%,
+		#2962ff 80%,
+		#537bff 100%
+	);
+	box-shadow: 
+		0 0 20px rgba(229, 57, 53, 0.5),
+		0 0 40px rgba(41, 98, 255, 0.5);
+}
+
+[data-theme="obsidian-dual"] .gradient-blue-red {
+	background: linear-gradient(
+		90deg,
+		#2962ff 0%,
+		#537bff 20%,
+		#9c27b0 50%,
+		#ff5252 80%,
+		#e53935 100%
+	);
+	box-shadow: 
+		0 0 20px rgba(41, 98, 255, 0.5),
+		0 0 40px rgba(229, 57, 53, 0.5);
+}
+
+/* Dual Status Indicators */
+
+[data-theme="obsidian-dual"] .status-new {
+	box-shadow: 
+		0 0 12px var(--status-new-glow),
+		0 0 20px rgba(41, 98, 255, 0.3);
+}
+
+[data-theme="obsidian-dual"] .status-in-progress {
+	box-shadow: 
+		0 0 12px var(--status-in-progress-glow),
+		0 0 20px rgba(229, 57, 53, 0.3);
+}
+
+[data-theme="obsidian-dual"] .status-checked-in,
+[data-theme="obsidian-dual"] .status-completed {
+	box-shadow: 0 0 12px var(--status-checked-in-glow);
+}
+
+[data-theme="obsidian-dual"] .status-blocked {
+	box-shadow: 
+		0 0 12px var(--status-blocked-glow),
+		0 0 20px rgba(41, 98, 255, 0.3);
+}
+
+/* Dual Border Accent */
+
+[data-theme="obsidian-dual"] .card {
+	border-left: 3px solid var(--accent);
+	border-right: 3px solid var(--accent-secondary);
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="obsidian-dual"] .card.accent-secondary {
+	border-left-color: var(--accent-secondary);
+	border-right-color: var(--accent);
+}
+
+/* Dual Input Focus Glow */
+
+[data-theme="obsidian-dual"] input:focus,
+[data-theme="obsidian-dual"] .input:focus,
+[data-theme="obsidian-dual"] textarea:focus,
+[data-theme="obsidian-dual"] select:focus {
+	border-color: var(--accent);
+	border-radius: 8px;
+}
+
+/* Dual Badge Effects */
+
+[data-theme="obsidian-dual"] .badge {
+	background: linear-gradient(
+		135deg,
+		rgba(229, 57, 53, 0.2),
+		rgba(41, 98, 255, 0.2)
+	);
+	border: 1px solid var(--accent);
+	box-shadow: 
+		0 0 8px rgba(229, 57, 53, 0.4),
+		0 0 16px rgba(41, 98, 255, 0.3),
+		inset 0 0 8px rgba(229, 57, 53, 0.1),
+		inset 0 0 8px rgba(41, 98, 255, 0.1);
+}
+
+[data-theme="obsidian-dual"] .badge-secondary {
+	background: linear-gradient(
+		135deg,
+		rgba(41, 98, 255, 0.2),
+		rgba(229, 57, 53, 0.2)
+	);
+	border: 1px solid var(--accent-secondary);
+	box-shadow: 
+		0 0 8px rgba(41, 98, 255, 0.4),
+		0 0 16px rgba(229, 57, 53, 0.3),
+		inset 0 0 8px rgba(41, 98, 255, 0.1),
+		inset 0 0 8px rgba(229, 57, 53, 0.1);
+}
+
+/* Dual Icon Effects */
+
+[data-theme="obsidian-dual"] .icon-dual {
+	filter: drop-shadow(0 0 5px rgba(229, 57, 53, 0.6))
+			drop-shadow(0 0 10px rgba(41, 98, 255, 0.6));
+	transition: filter 0.3s ease;
+}
+
+[data-theme="obsidian-dual"] .icon-dual:hover {
+	filter: drop-shadow(0 0 10px rgba(229, 57, 53, 0.8))
+			drop-shadow(0 0 20px rgba(41, 98, 255, 0.8))
+			drop-shadow(0 0 30px rgba(156, 39, 176, 0.5));
+}
+
+/* Dual Hover Effects */
+
+[data-theme="obsidian-dual"] .dual-hover:hover {
+	position: relative;
+	background: linear-gradient(
+		135deg,
+		rgba(229, 57, 53, 0.1),
+		rgba(41, 98, 255, 0.1)
+	);
+	box-shadow: 
+		inset 0 0 20px rgba(229, 57, 53, 0.1),
+		inset 0 0 20px rgba(41, 98, 255, 0.1);
+}
+
+/* Dual Divider */
+
+[data-theme="obsidian-dual"] .divider-dual {
+	height: 1px;
+	background: linear-gradient(
+		90deg,
+		transparent,
+		#e53935 25%,
+		#7c4dff 50%,
+		#2962ff 75%,
+		transparent
+	);
+	box-shadow: 
+		0 0 10px rgba(229, 57, 53, 0.4),
+		0 0 10px rgba(41, 98, 255, 0.4);
+	margin: 16px 0;
+}
+
+/* Dual Card Effect */
+
+[data-theme="obsidian-dual"] .card-dual {
+	background: var(--bg-surface);
+	border: 1px solid var(--border-default);
+	border-top: 2px solid var(--accent);
+	border-bottom: 2px solid var(--accent-secondary);
+	box-shadow: 
+		0 4px 20px rgba(0, 0, 0, 0.5),
+		0 0 30px rgba(229, 57, 53, 0.05),
+		0 0 30px rgba(41, 98, 255, 0.05);
+	position: relative;
+	overflow: hidden;
+}
+
+[data-theme="obsidian-dual"] .card-dual::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: -100%;
+	width: 100%;
+	height: 100%;
+	background: linear-gradient(
+		90deg,
+		transparent,
+		rgba(229, 57, 53, 0.1),
+		rgba(156, 39, 176, 0.1),
+		rgba(41, 98, 255, 0.1),
+		transparent
+	);
+	animation: dual-shimmer 3s infinite;
+}
+
+@keyframes dual-shimmer {
+	0% {
+		left: -100%;
+	}
+	100% {
+		left: 100%;
+	}
+}
+
+/* Dual Ambient Glow */
+
+[data-theme="obsidian-dual"] .ambient-dual {
+	position: relative;
+}
+
+[data-theme="obsidian-dual"] .ambient-dual::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 200%;
+	height: 200%;
+	background: radial-gradient(
+		ellipse at center,
+		rgba(229, 57, 53, 0.05) 0%,
+		rgba(156, 39, 176, 0.05) 35%,
+		rgba(41, 98, 255, 0.05) 70%,
+		transparent 100%
+	);
+	pointer-events: none;
+	z-index: -1;
+}
+
+
+/* Red-only glow (2026-12): the blue halo tail was removed — blue focus
+   highlights are gone from the Obsidian brand themes (user ask). The
+   dual red/blue identity lives on cards/badges/dividers, untouched. */
+[data-theme="obsidian-dual"] .omni-bar:focus-within {
+	box-shadow: 
+		0 0 15px rgba(229, 57, 53, 0.4),
+		0 0 30px rgba(229, 57, 53, 0.3),
+		0 0 45px rgba(229, 57, 53, 0.2) !important;
+	border-color: var(--accent) !important;
+}
+
+/* Enhanced Focused Buttons - Dual Color Glow */
+[data-theme="obsidian-dual"] .btn-primary:focus,
+[data-theme="obsidian-dual"] .btn-secondary:focus,
+[data-theme="obsidian-dual"] button:focus {
+  box-shadow: 
+    0 0 0 2px var(--bg-surface),
+    0 0 15px rgba(229, 57, 53, 0.5),
+    0 0 30px rgba(41, 98, 255, 0.4),
+    0 0 45px rgba(229, 57, 53, 0.3),
+    0 0 60px rgba(41, 98, 255, 0.2) !important;
+  outline: none;
+}
+
+/* Text color using accent for obsidian-dual */
+[data-theme="obsidian-dual"] .text-accent,
+[data-theme="obsidian-dual"] .btn-primary,
+[data-theme="obsidian-dual"] .link {
+  color: var(--accent);
+}
+
+/* Panel Borders */
+[data-theme="obsidian-dual"] .panel,
+[data-theme="obsidian-dual"] .card,
+[data-theme="obsidian-dual"] .detail-panel {
+  border: 1px solid var(--border-default);
+}

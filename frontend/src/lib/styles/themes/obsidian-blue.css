@@ -1,0 +1,222 @@
+/* ===== Obsidian Blue Theme - Blue Primary Variant ===== */
+
+[data-theme="obsidian-blue"] {
+	/* Deep Tech Backgrounds */
+	--bg-deepest: #050508;
+	--bg-deep: #0a0a0f;
+	--bg-surface: #0f0f14;
+	--bg-elevated: #14141a;
+	--bg-highlight: #1a1a22;
+	--bg-hover: #20202a;
+
+	/* Text */
+	--text-primary: #ffffff;
+	--text-secondary: #c0c8d8;
+	--text-tertiary: #8a94a6;
+	--text-inverse: #0d1117;
+
+	/* Primary - Electric Blue (Main Accent) */
+	--accent: #2962ff;
+	--accent-hover: #537bff;
+	--accent-active: #0039cb;
+	--accent-dim: rgba(41, 98, 255, 0.15);
+	--accent-glow: rgba(41, 98, 255, 0.5);
+
+	/* Secondary - Cyan/Tech Blue */
+	--accent-secondary: #00b4d8;
+	--accent-secondary-hover: #00d4ff;
+	--accent-secondary-active: #0096c7;
+	--accent-secondary-dim: rgba(0, 180, 216, 0.15);
+	--accent-secondary-glow: rgba(0, 180, 216, 0.5);
+
+	/* Tertiary - Deep Purple */
+	--accent-tertiary: #7c4dff;
+	--accent-tertiary-dim: rgba(124, 77, 255, 0.15);
+
+	/* Status Colors */
+	--status-new: #2962ff;
+	--status-new-glow: rgba(41, 98, 255, 0.6);
+	--status-in-progress: #00b4d8;
+	--status-in-progress-glow: rgba(0, 180, 216, 0.6);
+	--status-checked-in: #00c853;
+	--status-checked-in-glow: rgba(0, 200, 83, 0.6);
+	--status-completed: #00c853;
+	--status-completed-glow: rgba(0, 200, 83, 0.6);
+	--status-blocked: #0077b6;
+	--status-blocked-glow: rgba(0, 119, 182, 0.6);
+	--status-cancelled: #8a94a6;
+	--status-deployed: #7c4dff;
+	--status-deployed-glow: rgba(124, 77, 255, 0.6);
+
+	/* Priority */
+	--priority-urgent: #0077b6;
+	--priority-urgent-glow: rgba(0, 119, 182, 0.7);
+	--priority-high: #0096c7;
+	--priority-high-glow: rgba(0, 150, 199, 0.6);
+	--priority-normal: #2962ff;
+	--priority-normal-glow: rgba(41, 98, 255, 0.5);
+	--priority-low: #00c853;
+	--priority-low-glow: rgba(0, 200, 83, 0.5);
+	--priority-trivial: #8a94a6;
+
+	/* Borders — focus tokens NEUTRAL (2026-12): the cyan/blue focus
+	   highlight was removed from the Obsidian brand themes (user ask);
+	   focused inputs keep the resting border instead. */
+	--border-subtle: #1a1f2e;
+	--border-default: #2d354a;
+	--border-focus: #2d354a;
+	--border-focus-glow: transparent;
+	--border-panel: #1a1f2e;
+	--border-focused: #2d354a;
+	--border-active: #2962ff;
+
+	/* Scrollbar */
+	--scrollbar-thumb: #2d354a;
+	--scrollbar-thumb-glow: rgba(0, 180, 216, 0.3);
+	--scrollbar-track: #0d1117;
+
+	/* Tags */
+	--tag-bg: #2d354a;
+	--tag-bg-accent: rgba(41, 98, 255, 0.15);
+	--tag-text-accent: #2962ff;
+	--tag-glow: rgba(41, 98, 255, 0.2);
+
+	/* Selection */
+	--selection-bg: rgba(0, 180, 216, 0.25);
+	--accent-subtle: rgba(41, 98, 255, 0.08);
+}
+
+/* Obsidian Blue Glow Effects */
+
+[data-theme="obsidian-blue"] .btn-primary,
+[data-theme="obsidian-blue"] .pill-accent,
+[data-theme="obsidian-blue"] .tag-accent {
+	box-shadow: 
+		0 0 10px var(--accent-glow),
+		0 0 20px rgba(41, 98, 255, 0.3);
+	border: 1px solid var(--accent);
+}
+
+[data-theme="obsidian-blue"] .btn-primary:hover {
+	box-shadow: 
+		0 0 15px var(--accent-glow),
+		0 0 30px rgba(41, 98, 255, 0.4),
+		0 0 45px rgba(41, 98, 255, 0.2);
+}
+
+[data-theme="obsidian-blue"] .accent-glow {
+	box-shadow: 
+		0 0 12px var(--accent),
+		0 0 24px var(--accent),
+		0 0 36px rgba(41, 98, 255, 0.4);
+}
+
+[data-theme="obsidian-blue"] .text-glow {
+	text-shadow: 
+		0 0 6px var(--accent),
+		0 0 12px var(--accent),
+		0 0 18px rgba(41, 98, 255, 0.4);
+}
+
+[data-theme="obsidian-blue"] .panel-glow {
+	box-shadow: 
+		0 0 25px rgba(41, 98, 255, 0.15),
+		0 0 50px rgba(0, 180, 216, 0.08),
+		inset 0 0 35px rgba(41, 98, 255, 0.08);
+}
+
+[data-theme="obsidian-blue"] .avatar {
+	box-shadow: 
+		0 0 0 2px var(--bg-surface),
+		0 0 0 4px var(--accent-secondary),
+		0 0 20px rgba(0, 180, 216, 0.5);
+}
+
+[data-theme="obsidian-blue"] .gradient-accent {
+	background: linear-gradient(
+		135deg,
+		var(--accent),
+		var(--accent-secondary)
+	);
+	box-shadow: 
+		0 0 20px rgba(41, 98, 255, 0.5),
+		0 0 40px rgba(0, 180, 216, 0.3);
+}
+
+[data-theme="obsidian-blue"] .status-new {
+	box-shadow: 0 0 12px var(--status-new-glow);
+}
+
+[data-theme="obsidian-blue"] .status-in-progress,
+[data-theme="obsidian-blue"] .status-checked-in,
+[data-theme="obsidian-blue"] .status-completed {
+	box-shadow: 0 0 12px var(--status-in-progress-glow);
+}
+
+[data-theme="obsidian-blue"] .status-blocked {
+	box-shadow: 0 0 12px var(--status-blocked-glow);
+}
+
+/* Blue Gradient Accents */
+
+[data-theme="obsidian-blue"] .gradient-blue {
+	background: linear-gradient(
+		135deg,
+		#2962ff,
+		#00b4d8
+	);
+	box-shadow: 
+		0 0 20px rgba(41, 98, 255, 0.5),
+		0 0 40px rgba(0, 180, 216, 0.3);
+}
+
+[data-theme="obsidian-blue"] .gradient-cyan {
+	background: linear-gradient(
+		135deg,
+		#00b4d8,
+		#00d4ff
+	);
+	box-shadow: 
+		0 0 20px rgba(0, 180, 216, 0.5),
+		0 0 40px rgba(0, 212, 255, 0.3);
+}
+
+/* Blue Card Border Accent */
+
+[data-theme="obsidian-blue"] .card {
+	border-left: 3px solid var(--accent);
+}
+
+[data-theme="obsidian-blue"] .card.accent-secondary {
+	border-left-color: var(--accent-secondary);
+}
+
+/* Input focus glow REMOVED (2026-12 user ask): the cyan border + cyan
+   omni-bar glow were the "blue input focus" on the Obsidian themes.
+   Focused inputs/composers now keep the resting border — no highlight.
+   The compose-surface accent border goes too: on this theme the accent
+   IS blue, so focused composers keep the resting border as well (the
+   blue brand lives on buttons, links and accents, untouched). */
+[data-theme="obsidian-blue"] .omni-bar:focus-within,
+[data-theme="obsidian-blue"] .input-container:focus-within,
+[data-theme="obsidian-blue"] .composer:focus-within {
+	border-color: var(--border-default) !important;
+}
+
+[data-theme="obsidian-blue"] .omni-bar:focus-within {
+	box-shadow: none !important;
+}
+
+/* Panel Borders */
+[data-theme="obsidian-blue"] .panel,
+[data-theme="obsidian-blue"] .card,
+[data-theme="obsidian-blue"] .detail-panel {
+  border: 1px solid var(--border-default);
+}
+
+/* Text color using accent */
+[data-theme="obsidian-blue"] .text-accent,
+[data-theme="obsidian-blue"] .btn-primary,
+[data-theme="obsidian-blue"] .link {
+  color: var(--accent-secondary);
+}

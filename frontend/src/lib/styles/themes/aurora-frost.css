@@ -1,0 +1,128 @@
+/**
+ * Aurora Frost — Apple-style frosted glass floating over a living,
+ * canvas-driven neon lava lamp (AmbientBackground engine).
+ *
+ * Recipe:
+ *  - Background: the canvas lava layer animates behind everything; a
+ *    static CSS aurora wash sits underneath as the pre-canvas fallback.
+ *  - Surfaces: translucent, white-tinted glass with backdrop blur,
+ *    saturated like macOS vibrancy, and a specular top edge (light from
+ *    above) — the Apple "liquid glass" sheen.
+ *  - Accents: neon glow triad (ice cyan → violet → aurora green) carried
+ *    over from the Neon Glass family.
+ *
+ * The main stage stays near-transparent so the lava breathes through;
+ * chrome and cards float above it as frosted panes. The canvas handles
+ * ALL motion — these styles are deliberately static and respect
+ * prefers-reduced-motion by construction.
+ */
+
+html[data-theme="aurora-frost"] {
+	/* Deep ice base — surfaces stay readable over the lava */
+	--bg-deepest: #030710;
+	--bg-deep: rgba(6, 11, 22, 0.66);
+	--bg-surface: rgba(10, 16, 30, 0.6);
+	--bg-elevated: rgba(16, 24, 44, 0.58);
+	--bg-highlight: rgba(30, 42, 68, 0.62);
+	--bg-hover: rgba(40, 54, 84, 0.68);
+
+	/* Text — moonlit ice */
+	--text-primary: #f2f6ff;
+	--text-secondary: #a9b6d9;
+	--text-tertiary: #66739c;
+	--text-inverse: #06101f;
+
+	/* Neon accents — ice cyan → violet → aurora green */
+	--accent: #38bdf8;
+	--accent-hover: #7dd3fc;
+	--accent-dim: rgba(56, 189, 248, 0.14);
+	--accent-subtle: rgba(139, 92, 246, 0.1);
+	--accent-2: #8b5cf6;
+	--accent-3: #34d399;
+
+	/* Status tuned for neon */
+	--status-new: #fde047;
+	--status-in-progress: #fb923c;
+	--status-checked-in: #38bdf8;
+	--status-completed: #34d399;
+	--status-blocked: #fb7185;
+	--status-cancelled: #94a3b8;
+	--status-deployed: #8b5cf6;
+
+	--priority-urgent: #fb7185;
+	--priority-high: #fb923c;
+	--priority-normal: #fde047;
+	--priority-low: #34d399;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(205, 224, 255, 0.16);
+	--border-subtle: rgba(205, 224, 255, 0.09);
+
+	/* Shadows: deep navy drop + neon bloom */
+	--shadow-sm: 0 1px 2px rgba(2, 4, 10, 0.5);
+	--shadow-md: 0 4px 18px rgba(2, 4, 10, 0.42);
+	--shadow-lg: 0 14px 44px rgba(2, 4, 10, 0.52);
+	--shadow-glow: 0 0 24px rgba(56, 189, 248, 0.16);
+	--shadow-glow-strong: 0 0 34px rgba(139, 92, 246, 0.28);
+
+	/* Apple frost recipe */
+	--frost-blur: 30px;
+	--frost-saturate: 180%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.085),
+			rgba(255, 255, 255, 0.025) 38%,
+			rgba(120, 140, 200, 0.05)
+		),
+		rgba(8, 13, 26, 0.34);
+	/* Specular top edge — light falls from above, like macOS panes */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.16),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.22),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.1),
+			rgba(255, 255, 255, 0.03) 40%,
+			rgba(120, 140, 200, 0.06)
+		),
+		rgba(9, 14, 27, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.18),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces — thick, thicker on focus */
+	--composer-tint: rgba(10, 17, 32, 0.8);
+	--composer-tint-focus: rgba(12, 20, 38, 0.92);
+
+	color-scheme: dark;
+}
+
+/* Aurora-specific layers (palette-tinted; not part of frost-base) */
+html[data-theme="aurora-frost"] ::selection {
+	background: rgba(56, 189, 248, 0.32);
+	color: #f8fdff;
+}
+
+
+/* ── Static aurora wash (pre-canvas fallback / depth layer) ─────── */
+/* Deliberately NOT animated — all motion lives in the canvas layer. */
+html[data-theme="aurora-frost"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(42% 34% at 18% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 70%),
+		radial-gradient(38% 40% at 82% 18%, rgba(139, 92, 246, 0.12) 0%, transparent 72%),
+		radial-gradient(46% 42% at 50% 94%, rgba(52, 211, 153, 0.08) 0%, transparent 74%);
+}
+

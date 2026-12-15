@@ -1,0 +1,114 @@
+/**
+ * Obsidian Glass — Obsidian brand glass frost WITHOUT animation: the
+ * brand red/blue palette over dark frost. Same palette variables as
+ * Obsidian Hex; not in the AMBIENT_THEMES registry, so no canvas.
+ */
+
+html[data-theme="obsidian-glass"] {
+	/* Near-black base so the brand reds pop */
+	--bg-deepest: #0c0c11;
+	--bg-deep: rgba(18, 18, 24, 0.66);
+	--bg-surface: rgba(22, 22, 29, 0.6);
+	--bg-elevated: rgba(28, 28, 36, 0.58);
+	--bg-highlight: rgba(40, 40, 50, 0.62);
+	--bg-hover: rgba(50, 50, 62, 0.68);
+
+	/* Text — clean white over the dark glass */
+	--text-primary: #ffffff;
+	--text-secondary: #c3c6cf;
+	--text-tertiary: #82879a;
+	--text-inverse: #0c0c11;
+
+	/* Accents — brand red leads, brand blue supports */
+	--accent: #e53935;
+	--accent-hover: #ff5252;
+	--accent-dim: rgba(229, 57, 53, 0.16);
+	--accent-subtle: rgba(30, 136, 229, 0.12);
+	--accent-2: #1e88e5;
+	--accent-3: #ef5350;
+
+	/* Status colors */
+	--status-new: #fbedbf;
+	--status-in-progress: #f5b97f;
+	--status-checked-in: #64b5f6;
+	--status-completed: #8ed9a5;
+	--status-blocked: #ef5350;
+	--status-cancelled: #a3adb8;
+	--status-deployed: #7986cb;
+
+	--priority-urgent: #ef5350;
+	--priority-high: #f5b97f;
+	--priority-normal: #fbedbf;
+	--priority-low: #8ed9a5;
+
+	/* Borders */
+	--border-default: rgba(226, 228, 236, 0.15);
+	--border-subtle: rgba(226, 228, 236, 0.08);
+
+	/* Shadows */
+	--shadow-sm: 0 1px 2px rgba(6, 6, 10, 0.55);
+	--shadow-md: 0 4px 18px rgba(6, 6, 10, 0.45);
+	--shadow-lg: 0 14px 44px rgba(6, 6, 10, 0.55);
+	--shadow-glow: 0 0 24px rgba(229, 57, 53, 0.14);
+	--shadow-glow-strong: 0 0 34px rgba(30, 136, 229, 0.22);
+
+	/* Frost recipe — faint brand tint */
+	--frost-blur: 26px;
+	--frost-saturate: 140%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.06),
+			rgba(255, 255, 255, 0.02) 38%,
+			rgba(229, 57, 53, 0.04)
+		),
+		rgba(16, 16, 22, 0.44);
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.13),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.18),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Popover recipe */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.07),
+			rgba(255, 255, 255, 0.02) 40%,
+			rgba(229, 57, 53, 0.05)
+		),
+		rgba(18, 18, 25, 1);
+	--popover-blur: 22px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.15),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(20, 20, 27, 0.8);
+	--composer-tint-focus: rgba(24, 24, 32, 0.92);
+
+	color-scheme: dark;
+}
+
+/* ── No sky-blue focus rings on the brand theme (2026-12 user ask) ────
+   Same contract as obsidian-hex.css: the frost-base sky ring on focused
+   inputs and the sky border + glow on focused compose surfaces are
+   removed; the resting glass border and the thicker composer tint stay.
+   Same-specificity rules win because this file imports after
+   frost-base.css. */
+html[data-theme="obsidian-glass"] input:focus,
+html[data-theme="obsidian-glass"] .input:focus,
+html[data-theme="obsidian-glass"] textarea:focus,
+html[data-theme="obsidian-glass"] select:focus {
+	border-color: var(--border-default, rgba(205, 224, 255, 0.2));
+	box-shadow: none;
+}
+
+html[data-theme="obsidian-glass"] .input-container:focus-within,
+html[data-theme="obsidian-glass"] .omni-bar:focus-within {
+	border-color: rgba(205, 224, 255, 0.2);
+	box-shadow:
+		0 10px 30px rgba(2, 4, 10, 0.45),
+		inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}

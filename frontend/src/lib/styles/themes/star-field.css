@@ -1,0 +1,126 @@
+/**
+ * Star Field — frosted glass floating over a living canvas starfield:
+ * drifting, twinkling stars around a central abstract black hole with a
+ * smooth swirling accretion disk (AmbientBackground engine, "starfield"
+ * GPU scene — WebGPU → WebGL2, Canvas2D particle fallback).
+ *
+ * Recipe:
+ *  - Background: the canvas scene animates behind everything; a static
+ *    CSS deep-space wash sits underneath as the pre-canvas fallback.
+ *  - Surfaces: translucent midnight glass with backdrop blur, specular
+ *    top edge — the same frost structure as the other living themes.
+ *  - Accents: starlight palette (blue-white → violet → photon cyan).
+ *
+ * The main stage stays near-transparent so the field breathes through;
+ * chrome and cards float above it as frosted panes. The canvas handles
+ * ALL motion — these styles are deliberately static.
+ */
+
+html[data-theme="star-field"] {
+	/* Deep space base — surfaces stay readable over the starfield */
+	--bg-deepest: #020308;
+	--bg-deep: rgba(4, 6, 16, 0.66);
+	--bg-surface: rgba(7, 11, 26, 0.6);
+	--bg-elevated: rgba(12, 18, 38, 0.58);
+	--bg-highlight: rgba(22, 30, 56, 0.62);
+	--bg-hover: rgba(30, 40, 70, 0.68);
+
+	/* Text — moonlit starlight */
+	--text-primary: #eef2ff;
+	--text-secondary: #a5b0d6;
+	--text-tertiary: #626d99;
+	--text-inverse: #060a18;
+
+	/* Accents — starlight: blue-white → violet → photon cyan */
+	--accent: #8ab8ff;
+	--accent-hover: #b3ccff;
+	--accent-dim: rgba(138, 184, 255, 0.14);
+	--accent-subtle: rgba(139, 92, 246, 0.1);
+	--accent-2: #8b5cf6;
+	--accent-3: #67e8f9;
+
+	/* Status tuned for the disk palette */
+	--status-new: #fde047;
+	--status-in-progress: #ff9d5c;
+	--status-checked-in: #67e8f9;
+	--status-completed: #34d399;
+	--status-blocked: #ff5d7a;
+	--status-cancelled: #94a3b8;
+	--status-deployed: #a78bfa;
+
+	--priority-urgent: #ff5d7a;
+	--priority-high: #ff9d5c;
+	--priority-normal: #fde047;
+	--priority-low: #34d399;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(205, 220, 255, 0.16);
+	--border-subtle: rgba(205, 220, 255, 0.09);
+
+	/* Shadows: deep space drop + starlight bloom */
+	--shadow-sm: 0 1px 2px rgba(1, 2, 8, 0.5);
+	--shadow-md: 0 4px 18px rgba(1, 2, 8, 0.42);
+	--shadow-lg: 0 14px 44px rgba(1, 2, 8, 0.52);
+	--shadow-glow: 0 0 24px rgba(138, 184, 255, 0.16);
+	--shadow-glow-strong: 0 0 34px rgba(139, 92, 246, 0.28);
+
+	/* Apple frost recipe — midnight tint */
+	--frost-blur: 30px;
+	--frost-saturate: 170%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.08),
+			rgba(255, 255, 255, 0.022) 38%,
+			rgba(120, 135, 210, 0.05)
+		),
+		rgba(5, 8, 20, 0.36);
+	/* Specular top edge — light falls from above */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.15),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.21),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.09),
+			rgba(255, 255, 255, 0.028) 40%,
+			rgba(120, 135, 210, 0.06)
+		),
+		rgba(6, 9, 21, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.17),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(8, 12, 26, 0.8);
+	--composer-tint-focus: rgba(10, 15, 32, 0.92);
+
+	color-scheme: dark;
+}
+
+/* Star-Field-specific layers (palette-tinted; not part of frost-base) */
+html[data-theme="star-field"] ::selection {
+	background: rgba(138, 184, 255, 0.3);
+	color: #f8fbff;
+}
+
+/* ── Static deep-space wash (pre-canvas fallback / depth layer) ──── */
+/* Deliberately NOT animated — all motion lives in the canvas layer. */
+html[data-theme="star-field"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(38% 32% at 50% 50%, rgba(139, 92, 246, 0.1) 0%, transparent 70%),
+		radial-gradient(30% 26% at 50% 50%, rgba(191, 227, 255, 0.08) 0%, transparent 60%),
+		radial-gradient(46% 40% at 16% 88%, rgba(103, 232, 249, 0.05) 0%, transparent 72%),
+		radial-gradient(42% 36% at 84% 10%, rgba(138, 184, 255, 0.06) 0%, transparent 74%);
+}

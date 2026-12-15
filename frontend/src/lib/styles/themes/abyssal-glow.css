@@ -1,0 +1,117 @@
+/**
+ * Abyssal Glow — frost theme following the SprintFlow design system
+ * (DESIGN.md + frost-base.css): canonical six-step bg alpha ladder,
+ * canonical status/priority block, accent = interaction color with a
+ * LIGHTER same-hue hover, shared frost/popover recipe. The scene is
+ * bioluminescence UNDERWATER (AmbientBackground engine, "biolume"
+ * GPU scene — god-rays, jellyfish glows, plankton).
+ */
+
+html[data-theme="abyssal-glow"] {
+	/* Abyssal base — the canonical ladder, blue-green cast */
+	--bg-deepest: #030a12;
+	--bg-deep: rgba(5, 15, 22, 0.66);
+	--bg-surface: rgba(8, 21, 30, 0.6);
+	--bg-elevated: rgba(12, 30, 42, 0.58);
+	--bg-highlight: rgba(17, 42, 56, 0.62);
+	--bg-hover: rgba(23, 56, 72, 0.68);
+
+	/* Text — moonlit ice */
+	--text-primary: #f2f6ff;
+	--text-secondary: #a9b6d9;
+	--text-tertiary: #66739c;
+	--text-inverse: #07131c;
+
+	/* Accents — teal interaction color + canonical triad */
+	--accent: #2dd4bf;
+	--accent-hover: #5eead4;
+	--accent-dim: rgba(45, 212, 191, 0.14);
+	--accent-subtle: rgba(139, 92, 246, 0.1);
+	--accent-2: #8b5cf6;
+	--accent-3: #34d399;
+
+	/* Status — canonical semantic block */
+	--status-new: #fde047;
+	--status-in-progress: #fb923c;
+	--status-checked-in: #38bdf8;
+	--status-completed: #34d399;
+	--status-blocked: #fb7185;
+	--status-cancelled: #94a3b8;
+	--status-deployed: #8b5cf6;
+
+	--priority-urgent: #fb7185;
+	--priority-high: #fb923c;
+	--priority-normal: #fde047;
+	--priority-low: #34d399;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(205, 224, 255, 0.16);
+	--border-subtle: rgba(205, 224, 255, 0.09);
+
+	/* Shadows: deep navy drop + teal bloom */
+	--shadow-sm: 0 1px 2px rgba(2, 4, 10, 0.5);
+	--shadow-md: 0 4px 18px rgba(2, 4, 10, 0.42);
+	--shadow-lg: 0 14px 44px rgba(2, 4, 10, 0.52);
+	--shadow-glow: 0 0 24px rgba(45, 212, 191, 0.16);
+	--shadow-glow-strong: 0 0 34px rgba(139, 92, 246, 0.28);
+
+	/* Apple frost recipe */
+	--frost-blur: 30px;
+	--frost-saturate: 170%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.085),
+			rgba(255, 255, 255, 0.025) 38%,
+			rgba(125, 255, 214, 0.05)
+		),
+		rgba(5, 15, 22, 0.34);
+	/* Specular top edge — light falls from above, like macOS panes */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.16),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.22),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.1),
+			rgba(255, 255, 255, 0.03) 40%,
+			rgba(125, 255, 214, 0.06)
+		),
+		rgba(6, 16, 23, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.18),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces — thick, thicker on focus */
+	--composer-tint: rgba(8, 21, 30, 0.8);
+	--composer-tint-focus: rgba(10, 25, 36, 0.92);
+
+	color-scheme: dark;
+}
+
+/* Abyssal-Glow-specific layers (palette-tinted; not part of frost-base) */
+html[data-theme="abyssal-glow"] ::selection {
+	background: rgba(45, 212, 191, 0.32);
+	color: #f2feff;
+}
+
+/* ── Static abyss wash (pre-canvas fallback / depth layer) ───────── */
+/* Deliberately NOT animated — all motion lives in the canvas layer. */
+html[data-theme="abyssal-glow"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(42% 34% at 50% 0%, rgba(45, 212, 191, 0.1) 0%, transparent 68%),
+		radial-gradient(38% 32% at 20% 30%, rgba(63, 169, 245, 0.07) 0%, transparent 66%),
+		radial-gradient(44% 38% at 82% 76%, rgba(94, 234, 212, 0.06) 0%, transparent 72%),
+		radial-gradient(46% 40% at 50% 92%, rgba(3, 8, 14, 0.4) 0%, transparent 80%);
+}

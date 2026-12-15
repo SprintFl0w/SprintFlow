@@ -1,0 +1,130 @@
+/**
+ * SprintFlow Flow — frosted glass over a living canvas scene: neon
+ * liquid streaming through an S-shaped tron trench that traces the
+ * brand mark's squared S, blue head blending to neon red along the
+ * middle bar, with glowing trench walls, traveling pulse trains and a
+ * faint grid (AmbientBackground engine, "flow" GPU scene —
+ * WebGPU → WebGL2, Canvas2D dash fallback).
+ *
+ * Recipe:
+ *  - Background: the canvas trench animates behind everything; a static
+ *    CSS duotone wash sits underneath as the pre-canvas fallback.
+ *  - Surfaces: translucent midnight-navy glass with backdrop blur and
+ *    the shared frost structure.
+ *  - Accents: the brand duotone — SprintFlow blue (#4f8df7) and neon
+ *    red (#ff2e4d), meeting mid-S like the mark's blue/red halves.
+ *
+ * The main stage stays near-transparent so the trench breathes through;
+ * chrome and cards float above it as frosted panes. The canvas handles
+ * ALL motion — these styles are deliberately static.
+ */
+
+html[data-theme="sprintflow-flow"] {
+	/* Midnight navy base — surfaces stay readable over the trench */
+	--bg-deepest: #05070d;
+	--bg-deep: rgba(8, 12, 22, 0.66);
+	--bg-surface: rgba(12, 17, 30, 0.6);
+	--bg-elevated: rgba(17, 24, 40, 0.58);
+	--bg-highlight: rgba(26, 35, 58, 0.62);
+	--bg-hover: rgba(34, 45, 72, 0.68);
+
+	/* Text — cool white over navy */
+	--text-primary: #f0f4ff;
+	--text-secondary: #a8b4d4;
+	--text-tertiary: #5f6c94;
+	--text-inverse: #070b16;
+
+	/* Accents — brand duotone */
+	--accent: #4f8df7;
+	--accent-hover: #7aa8ff;
+	--accent-dim: rgba(79, 141, 247, 0.14);
+	--accent-subtle: rgba(255, 46, 77, 0.1);
+	--accent-2: #ff2e4d;
+	--accent-3: #38bdf8;
+
+	/* Status tuned for the duotone */
+	--status-new: #fde047;
+	--status-in-progress: #4f8df7;
+	--status-checked-in: #38bdf8;
+	--status-completed: #34d399;
+	--status-blocked: #ff2e4d;
+	--status-cancelled: #94a3b8;
+	--status-deployed: #a78bfa;
+
+	--priority-urgent: #ff2e4d;
+	--priority-high: #ff8c42;
+	--priority-normal: #fde047;
+	--priority-low: #34d399;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(200, 218, 255, 0.16);
+	--border-subtle: rgba(200, 218, 255, 0.09);
+
+	/* Shadows: navy drop + duotone bloom */
+	--shadow-sm: 0 1px 2px rgba(2, 3, 8, 0.5);
+	--shadow-md: 0 4px 18px rgba(2, 3, 8, 0.42);
+	--shadow-lg: 0 14px 44px rgba(2, 3, 8, 0.52);
+	--shadow-glow: 0 0 24px rgba(79, 141, 247, 0.16);
+	--shadow-glow-strong: 0 0 34px rgba(255, 46, 77, 0.24);
+
+	/* Apple frost recipe — navy tint */
+	--frost-blur: 30px;
+	--frost-saturate: 165%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.075),
+			rgba(255, 255, 255, 0.022) 38%,
+			rgba(100, 130, 200, 0.05)
+		),
+		rgba(7, 10, 19, 0.36);
+	/* Specular top edge — light falls from above */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.15),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.21),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.085),
+			rgba(255, 255, 255, 0.028) 40%,
+			rgba(100, 130, 200, 0.06)
+		),
+		rgba(8, 11, 20, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.16),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(10, 14, 25, 0.8);
+	--composer-tint-focus: rgba(12, 17, 31, 0.92);
+
+	color-scheme: dark;
+}
+
+/* SprintFlow-Flow-specific layers (palette-tinted; not frost-base) */
+html[data-theme="sprintflow-flow"] ::selection {
+	background: rgba(79, 141, 247, 0.3);
+	color: #f8fbff;
+}
+
+/* ── Static duotone wash (pre-canvas fallback / depth layer) ─────── */
+/* Deliberately NOT animated — all motion lives in the canvas layer.
+   Blue source top-right, red source bottom-left: the S endpoints
+   (dimmed to match the compact, ambient-subtle trench). */
+html[data-theme="sprintflow-flow"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(34% 30% at 76% 20%, rgba(79, 141, 247, 0.08) 0%, transparent 70%),
+		radial-gradient(34% 30% at 24% 80%, rgba(255, 46, 77, 0.07) 0%, transparent 70%),
+		radial-gradient(46% 40% at 50% 50%, rgba(56, 120, 200, 0.04) 0%, transparent 74%);
+}

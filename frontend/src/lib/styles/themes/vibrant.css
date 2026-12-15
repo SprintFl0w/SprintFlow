@@ -1,0 +1,984 @@
+/**
+ * Vibrant Theme Set
+ * Dracula, Nord, Catppuccin Mocha, Tokyo Night, Monokai Pro
+ */
+
+/* ===== Dracula Theme - Purple/Pink Neon on Dark ===== */
+[data-theme="dracula"] {
+	--bg-deepest: #1e1f29;
+	--bg-deep: #282a36;
+	--bg-surface: #2d2f3d;
+	--bg-elevated: #36394a;
+	--bg-highlight: #3d4052;
+	--bg-hover: #44475a;
+
+	--text-primary: #f8f8f2;
+	--text-secondary: #bfbfbf;
+	--text-tertiary: #969696;
+	--text-inverse: #282a36;
+
+	--accent: #ff79c6;
+	--accent-hover: #ff92d0;
+	--accent-dim: rgba(255, 121, 198, 0.15);
+
+	--status-new: #f1fa8c;
+	--status-in-progress: #ffb86c;
+	--status-checked-in: #50fa7b;
+	--status-completed: #50fa7b;
+	--status-blocked: #ff5555;
+	--status-cancelled: #bfbfbf;
+	--status-deployed: #8be9fd;
+
+	--priority-urgent: #ff5555;
+	--priority-high: #ffb86c;
+	--priority-normal: #f1fa8c;
+	--priority-low: #50fa7b;
+	--priority-trivial: #bfbfbf;
+
+	--border-subtle: #44475a;
+	--border-default: #6272a4;
+	--border-focus: #ff79c6;
+	--border-panel: #44475a;
+	--border-focused: #ff79c680;
+	--border-active: #ff92d0;
+
+	--scrollbar-thumb: #6272a4;
+
+	--tag-bg: #6272a4;
+	--tag-bg-accent: rgba(255, 121, 198, 0.15);
+	--tag-text-accent: #ff92d0;
+
+	--selection-bg: rgba(255, 121, 198, 0.25);
+	--accent-subtle: rgba(255, 121, 198, 0.08);
+	
+	--hex-pink: #ff79c6;
+	--hex-purple: #bd93f9;
+	--hex-cyan: #8be9fd;
+	--hex-green: #50fa7b;
+	--hex-orange: #ffb86c;
+	--hex-red: #ff5555;
+	--hex-yellow: #f1fa8c;
+	
+	--font-hex-accent: #ff79c6;
+	--font-hex-secondary: #bd93f9;
+	--font-hex-tertiary: #8be9fd;
+	--font-hex-success: #50fa7b;
+	--font-hex-warning: #ffb86c;
+	--font-hex-error: #ff5555;
+	--font-hex-info: #8be9fd;
+}
+
+[data-theme="dracula"] input:focus,
+[data-theme="dracula"] .input:focus,
+[data-theme="dracula"] textarea:focus,
+[data-theme="dracula"] select:focus {
+	border-color: var(--accent);
+	border-radius: 8px;
+}
+
+/* ===== Nord Theme - Cool Blue-Gray Palette ===== */
+[data-theme="nord"] {
+	--bg-deepest: #1a1f26;
+	--bg-deep: #2e3440;
+	--bg-surface: #3b4252;
+	--bg-elevated: #434c5e;
+	--bg-highlight: #4c566a;
+	--bg-hover: #555f70;
+
+	--text-primary: #d8dee9;
+	--text-secondary: #c7cdd8;
+	--text-tertiary: #9499a5;
+	--text-inverse: #2e3440;
+
+	--accent: #88c0d0;
+	--accent-hover: #8fbcbb;
+	--accent-dim: rgba(136, 192, 208, 0.15);
+
+	--status-new: #ebcb8b;
+	--status-in-progress: #d08770;
+	--status-checked-in: #a3be8c;
+	--status-completed: #88c0d0;
+	--status-blocked: #bf616a;
+	--status-cancelled: #9499a5;
+	--status-deployed: #b48ead;
+
+	--priority-urgent: #bf616a;
+	--priority-high: #d08770;
+	--priority-normal: #ebcb8b;
+	--priority-low: #a3be8c;
+	--priority-trivial: #9499a5;
+
+	--border-subtle: #3b4252;
+	--border-default: #4c566a;
+	--border-focus: #88c0d0;
+	--border-panel: #3b4252;
+	--border-focused: #88c0d080;
+	--border-active: #8fbcbb;
+
+	--scrollbar-thumb: #4c566a;
+
+	--tag-bg: #4c566a;
+	--tag-bg-accent: rgba(136, 192, 208, 0.15);
+	--tag-text-accent: #8fbcbb;
+
+	--selection-bg: rgba(136, 192, 208, 0.25);
+	--accent-subtle: rgba(136, 192, 208, 0.08);
+	
+	--hex-cyan: #88c0d0;
+	--hex-blue: #81a1c1;
+	--hex-green: #a3be8c;
+	--hex-yellow: #ebcb8b;
+	--hex-orange: #d08770;
+	--hex-red: #bf616a;
+	--hex-purple: #b48ead;
+	
+	--font-hex-accent: #88c0d0;
+	--font-hex-secondary: #81a1c1;
+	--font-hex-tertiary: #a3be8c;
+	--font-hex-success: #a3be8c;
+	--font-hex-warning: #ebcb8b;
+	--font-hex-error: #bf616a;
+	--font-hex-info: #88c0d0;
+}
+
+[data-theme="nord"] input:focus,
+[data-theme="nord"] .input:focus,
+[data-theme="nord"] textarea:focus,
+[data-theme="nord"] select:focus {
+	border-color: var(--accent);
+	border-radius: 8px;
+}
+
+/* ===== Catppuccin Mocha - Warm Pastel Colors ===== */
+[data-theme="catppuccin-mocha"] {
+	--bg-deepest: #16161e;
+	--bg-deep: #1e1e2e;
+	--bg-surface: #2a2a38;
+	--bg-elevated: #313244;
+	--bg-highlight: #3a3b4f;
+	--bg-hover: #404255;
+
+	--text-primary: #cdd6f4;
+	--text-secondary: #a6adc8;
+	--text-tertiary: #7f849c;
+	--text-inverse: #1e1e2e;
+
+	--accent: #f5c2e7;
+	--accent-hover: #f5c2e7;
+	--accent-dim: rgba(245, 194, 231, 0.15);
+
+	--status-new: #f9e2af;
+	--status-in-progress: #fab387;
+	--status-checked-in: #a6e3a1;
+	--status-completed: #a6e3a1;
+	--status-blocked: #f38ba8;
+	--status-cancelled: #7f849c;
+	--status-deployed: #89b4fa;
+
+	--priority-urgent: #f38ba8;
+	--priority-high: #fab387;
+	--priority-normal: #f9e2af;
+	--priority-low: #a6e3a1;
+	--priority-trivial: #7f849c;
+
+	--border-subtle: #313244;
+	--border-default: #45475a;
+	--border-focus: #f5c2e7;
+	--border-panel: #313244;
+	--border-focused: #f5c2e780;
+	--border-active: #f5c2e7;
+
+	--scrollbar-thumb: #45475a;
+
+	--tag-bg: #45475a;
+	--tag-bg-accent: rgba(245, 194, 231, 0.15);
+	--tag-text-accent: #f5c2e7;
+
+	--selection-bg: rgba(245, 194, 231, 0.25);
+	--accent-subtle: rgba(245, 194, 231, 0.08);
+	
+	--hex-pink: #f5c2e7;
+	--hex-peach: #fab387;
+	--hex-yellow: #f9e2af;
+	--hex-green: #a6e3a1;
+	--hex-blue: #89b4fa;
+	--hex-red: #f38ba8;
+	--hex-mauve: #cba6f7;
+	
+	--font-hex-accent: #f5c2e7;
+	--font-hex-secondary: #89b4fa;
+	--font-hex-tertiary: #a6e3a1;
+	--font-hex-success: #a6e3a1;
+	--font-hex-warning: #f9e2af;
+	--font-hex-error: #f38ba8;
+	--font-hex-info: #89b4fa;
+}
+
+[data-theme="catppuccin-mocha"] input:focus,
+[data-theme="catppuccin-mocha"] .input:focus,
+[data-theme="catppuccin-mocha"] textarea:focus,
+[data-theme="catppuccin-mocha"] select:focus {
+	border-color: var(--accent);
+	border-radius: 8px;
+}
+
+/* ===== Tokyo Night - Deep Purple/Blue ===== */
+[data-theme="tokyo-night"] {
+	--bg-deepest: #12131a;
+	--bg-deep: #1a1b26;
+	--bg-surface: #202330;
+	--bg-elevated: #24283b;
+	--bg-highlight: #2d3146;
+	--bg-hover: #33384e;
+
+	--text-primary: #c0caf5;
+	--text-secondary: #a9b1d6;
+	--text-tertiary: #787c99;
+	--text-inverse: #1a1b26;
+
+	--accent: #7aa2f7;
+	--accent-hover: #7aa2f7;
+	--accent-dim: rgba(122, 162, 247, 0.15);
+
+	--status-new: #e0af68;
+	--status-in-progress: #ff9e64;
+	--status-checked-in: #9ece6a;
+	--status-completed: #9ece6a;
+	--status-blocked: #f7768e;
+	--status-cancelled: #787c99;
+	--status-deployed: #7dcfff;
+
+	--priority-urgent: #f7768e;
+	--priority-high: #ff9e64;
+	--priority-normal: #e0af68;
+	--priority-low: #9ece6a;
+	--priority-trivial: #787c99;
+
+	--border-subtle: #24283b;
+	--border-default: #292e42;
+	--border-focus: #7aa2f7;
+	--border-panel: #24283b;
+	--border-focused: #7aa2f780;
+	--border-active: #7aa2f7;
+
+	--scrollbar-thumb: #292e42;
+
+	--tag-bg: #292e42;
+	--tag-bg-accent: rgba(122, 162, 247, 0.15);
+	--tag-text-accent: #7aa2f7;
+
+	--selection-bg: rgba(122, 162, 247, 0.25);
+	--accent-subtle: rgba(122, 162, 247, 0.08);
+	
+	--hex-blue: #7aa2f7;
+	--hex-purple: #9d7cd8;
+	--hex-pink: #bb9af7;
+	--hex-green: #9ece6a;
+	--hex-orange: #ff9e64;
+	--hex-red: #f7768e;
+	--hex-yellow: #e0af68;
+	
+	--font-hex-accent: #7aa2f7;
+	--font-hex-secondary: #9d7cd8;
+	--font-hex-tertiary: #9ece6a;
+	--font-hex-success: #9ece6a;
+	--font-hex-warning: #e0af68;
+	--font-hex-error: #f7768e;
+	--font-hex-info: #7aa2f7;
+}
+
+[data-theme="tokyo-night"] input:focus,
+[data-theme="tokyo-night"] .input:focus,
+[data-theme="tokyo-night"] textarea:focus,
+[data-theme="tokyo-night"] select:focus {
+	border-color: var(--accent);
+	border-radius: 8px;
+}
+
+/* ===== Monokai Pro - High Contrast Vibrant ===== */
+[data-theme="monokai-pro"] {
+	--bg-deepest: #1e1e1a;
+	--bg-deep: #272822;
+	--bg-surface: #2e2f28;
+	--bg-elevated: #3e3d32;
+	--bg-highlight: #444338;
+	--bg-hover: #4d4c3f;
+
+	--text-primary: #f8f8f2;
+	--text-secondary: #d9d9d9;
+	--text-tertiary: #969696;
+	--text-inverse: #272822;
+
+	--accent: #fd971f;
+	--accent-hover: #f98b1e;
+	--accent-dim: rgba(253, 151, 31, 0.15);
+
+	--status-new: #f4bf75;
+	--status-in-progress: #fd971f;
+	--status-checked-in: #a6e22e;
+	--status-completed: #a6e22e;
+	--status-blocked: #f92672;
+	--status-cancelled: #969696;
+	--status-deployed: #66d9ef;
+
+	--priority-urgent: #f92672;
+	--priority-high: #fd971f;
+	--priority-normal: #f4bf75;
+	--priority-low: #a6e22e;
+	--priority-trivial: #969696;
+
+	--border-subtle: #3e3d32;
+	--border-default: #49483e;
+	--border-focus: #fd971f;
+	--border-panel: #3e3d32;
+	--border-focused: #fd971f80;
+	--border-active: #f98b1e;
+
+	--scrollbar-thumb: #49483e;
+
+	--tag-bg: #49483e;
+	--tag-bg-accent: rgba(253, 151, 31, 0.15);
+	--tag-text-accent: #f98b1e;
+
+	--selection-bg: rgba(253, 151, 31, 0.25);
+	--accent-subtle: rgba(253, 151, 31, 0.08);
+	
+	--hex-orange: #fd971f;
+	--hex-green: #a6e22e;
+	--hex-red: #f92672;
+	--hex-blue: #66d9ef;
+	--hex-yellow: #f4bf75;
+	--hex-purple: #ae81ff;
+	--hex-cyan: #a1efe4;
+	
+	--font-hex-accent: #fd971f;
+	--font-hex-secondary: #a6e22e;
+	--font-hex-tertiary: #66d9ef;
+	--font-hex-success: #a6e22e;
+	--font-hex-warning: #f4bf75;
+	--font-hex-error: #f92672;
+	--font-hex-info: #66d9ef;
+}
+
+[data-theme="monokai-pro"] input:focus,
+[data-theme="monokai-pro"] .input:focus,
+[data-theme="monokai-pro"] textarea:focus,
+[data-theme="monokai-pro"] select:focus {
+	border-color: var(--accent);
+	border-radius: 8px;
+}
+
+/* ===== Neon Cyberpunk Theme - Glowing Neon Colors ===== */
+[data-theme="neon-cyberpunk"] {
+	/* Backgrounds with deep contrast */
+	--bg-deepest: #0d0d12;
+	--bg-deep: #12121a;
+	--bg-surface: #1a1a24;
+	--bg-elevated: #242432;
+	--bg-highlight: #2a2a3a;
+	--bg-hover: #323244;
+
+	/* Text with neon glow */
+	--text-primary: #ffffff;
+	--text-secondary: #e0e0e0;
+	--text-tertiary: #a0a0b0;
+	--text-inverse: #12121a;
+
+	/* Neon Accent Colors with Glow */
+	--accent: #00f3ff;
+	--accent-hover: #00ffff;
+	--accent-dim: rgba(0, 243, 255, 0.15);
+
+	/* Neon Status Colors */
+	--status-new: #ff00ff;
+	--status-in-progress: #00ff88;
+	--status-checked-in: #00f3ff;
+	--status-completed: #00ff88;
+	--status-blocked: #ff0055;
+	--status-cancelled: #a0a0b0;
+	--status-deployed: #ffcc00;
+
+	/* Neon Priority Colors */
+	--priority-urgent: #ff0055;
+	--priority-high: #ff6600;
+	--priority-normal: #ff00ff;
+	--priority-low: #00ff88;
+	--priority-trivial: #a0a0b0;
+
+	/* Neon Borders with Glow Effect */
+	--border-subtle: #1a1a24;
+	--border-default: #2a2a3a;
+	--border-focus: #00f3ff;
+	--border-panel: #1a1a24;
+	--border-focused: #00f3ff;
+	--border-active: #00ffff;
+
+	/* Scrollbar with neon accent */
+	--scrollbar-thumb: #2a2a3a;
+
+	/* Neon Tags */
+	--tag-bg: #2a2a3a;
+	--tag-bg-accent: rgba(0, 243, 255, 0.15);
+	--tag-text-accent: #00f3ff;
+
+	/* Selection with neon glow */
+	--selection-bg: rgba(0, 243, 255, 0.25);
+	--accent-subtle: rgba(0, 243, 255, 0.08);
+	
+	--hex-cyan: #00f3ff;
+	--hex-magenta: #ff00ff;
+	--hex-green: #00ff88;
+	--hex-red: #ff0055;
+	--hex-orange: #ff6600;
+	--hex-yellow: #ffcc00;
+	--hex-purple: #bd00ff;
+	
+	--font-hex-accent: #00f3ff;
+	--font-hex-secondary: #ff00ff;
+	--font-hex-tertiary: #00ff88;
+	--font-hex-success: #00ff88;
+	--font-hex-warning: #ffcc00;
+	--font-hex-error: #ff0055;
+	--font-hex-info: #00f3ff;
+}
+
+/* Neon Glow Effects - Applied to Neon Cyberpunk theme */
+[data-theme="neon-cyberpunk"] .btn-primary,
+[data-theme="neon-cyberpunk"] .pill,
+[data-theme="neon-cyberpunk"] .tag-accent {
+}
+
+[data-theme="neon-cyberpunk"] .btn-primary:hover {
+}
+
+[data-theme="neon-cyberpunk"] .accent-glow {
+	box-shadow: 0 0 10px var(--accent), 0 0 20px var(--accent);
+}
+
+[data-theme="neon-cyberpunk"] .text-glow {
+	text-shadow: 0 0 5px var(--accent), 0 0 10px var(--accent);
+}
+
+[data-theme="neon-cyberpunk"] .panel-glow {
+}
+
+[data-theme="neon-cyberpunk"] .status-new {
+}
+
+[data-theme="neon-cyberpunk"] .status-in-progress,
+[data-theme="neon-cyberpunk"] .status-checked-in,
+[data-theme="neon-cyberpunk"] .status-completed {
+}
+
+[data-theme="neon-cyberpunk"] .status-blocked {
+}
+
+[data-theme="neon-cyberpunk"] input:focus,
+[data-theme="neon-cyberpunk"] .input:focus,
+[data-theme="neon-cyberpunk"] textarea:focus,
+[data-theme="neon-cyberpunk"] select:focus {
+	border-color: var(--accent);
+	border-radius: 8px;
+}
+
+[data-theme="neon-cyberpunk"] .avatar {
+	box-shadow: 0 0 10px var(--accent);
+}
+
+/* ===== Tokyo Night - Deep Purple/Blue ===== */
+[data-theme="obsidian-dark"] {
+	/* Deep Tech Backgrounds */
+	--bg-deepest: #050508;
+	--bg-deep: #0a0a0f;
+	--bg-surface: #0f0f14;
+	--bg-elevated: #14141a;
+	--bg-highlight: #1a1a20;
+	--bg-hover: #202028;
+
+	/* Text Colors */
+	--text-primary: #ffffff;
+	--text-secondary: #b0b0b0;
+	--text-tertiary: #808080;
+	--text-inverse: #121212;
+
+	/* Obsidian Primary - Vibrant Red from outer hexagons */
+	--accent: #e53935;
+	--accent-hover: #d32f2f;
+	--accent-active: #c62828;
+	--accent-dim: rgba(229, 57, 53, 0.15);
+	--accent-glow: rgba(229, 57, 53, 0.4);
+
+	/* Obsidian Secondary - Deep Blue from central hexagon */
+	--accent-secondary: #2962ff;
+	--accent-secondary-hover: #0039cb;
+	--accent-secondary-active: #0029a3;
+	--accent-secondary-dim: rgba(41, 98, 255, 0.15);
+	--accent-secondary-glow: rgba(41, 98, 255, 0.4);
+
+	/* Light variants for subtle backgrounds */
+	--accent-light: #ffcdd2;
+	--accent-secondary-light: #bbdefb;
+
+	/* Status Colors */
+	--status-new: #e53935;
+	--status-new-glow: rgba(229, 57, 53, 0.5);
+	--status-in-progress: #2962ff;
+	--status-in-progress-glow: rgba(41, 98, 255, 0.5);
+	--status-checked-in: #00c853;
+	--status-checked-in-glow: rgba(0, 200, 83, 0.5);
+	--status-completed: #00c853;
+	--status-completed-glow: rgba(0, 200, 83, 0.5);
+	--status-blocked: #ff5252;
+	--status-blocked-glow: rgba(255, 82, 82, 0.5);
+	--status-cancelled: #808080;
+	--status-deployed: #7c4dff;
+	--status-deployed-glow: rgba(124, 77, 255, 0.5);
+
+	/* Priority Colors */
+	--priority-urgent: #e53935;
+	--priority-urgent-glow: rgba(229, 57, 53, 0.6);
+	--priority-high: #ff6d00;
+	--priority-high-glow: rgba(255, 109, 0, 0.5);
+	--priority-normal: #e53935;
+	--priority-normal-glow: rgba(229, 57, 53, 0.4);
+	--priority-low: #00c853;
+	--priority-low-glow: rgba(0, 200, 83, 0.4);
+	--priority-trivial: #808080;
+
+	/* Borders — focus tokens NEUTRAL (2026-12): the blue #2962ff focus
+	   highlight was removed from the Obsidian brand themes at the user's
+	   request; focused inputs keep the resting border instead. */
+	--border-subtle: #1e1e1e;
+	--border-default: #333333;
+	--border-focus: #333333;
+	--border-focus-glow: transparent;
+	--border-panel: #1e1e1e;
+	--border-focused: #333333;
+	--border-active: #e53935;
+
+	/* Scrollbar */
+	--scrollbar-thumb: #333333;
+	--scrollbar-thumb-glow: rgba(41, 98, 255, 0.2);
+	--scrollbar-track: #121212;
+
+	/* Tags */
+	--tag-bg: #333333;
+	--tag-bg-accent: rgba(229, 57, 53, 0.15);
+	--tag-text-accent: #e53935;
+	--tag-glow: rgba(229, 57, 53, 0.15);
+
+	/* Selection */
+	--selection-bg: rgba(41, 98, 255, 0.25);
+	--accent-subtle: rgba(229, 57, 53, 0.08);
+}
+
+/* Obsidian Dark Glow Effects */
+[data-theme="obsidian-dark"] .btn-primary,
+[data-theme="obsidian-dark"] .pill-accent,
+[data-theme="obsidian-dark"] .tag-accent {
+	box-shadow: 
+		0 0 8px var(--accent-glow),
+		0 0 16px rgba(229, 57, 53, 0.2);
+	border: 1px solid var(--border-default);
+}
+
+[data-theme="obsidian-dark"] .btn-primary:hover {
+	box-shadow: 
+		0 0 15px var(--glow-red),
+		0 0 24px rgba(229, 57, 53, 0.3),
+		0 0 36px rgba(229, 57, 53, 0.2);
+	transform: translateY(-1px);
+}
+
+[data-theme="obsidian-dark"] .accent-glow {
+	box-shadow: 
+		0 0 10px var(--accent),
+		0 0 20px var(--accent),
+		0 0 30px rgba(229, 57, 53, 0.3);
+}
+
+[data-theme="obsidian-dark"] .text-glow {
+	text-shadow: 
+		0 0 5px var(--accent),
+		0 0 10px var(--accent),
+		0 0 15px rgba(229, 57, 53, 0.3);
+}
+
+[data-theme="obsidian-dark"] .panel-glow {
+	box-shadow: 
+		0 0 20px rgba(229, 57, 53, 0.1),
+		0 0 40px rgba(41, 98, 255, 0.05),
+		inset 0 0 30px rgba(229, 57, 53, 0.05);
+}
+
+[data-theme="obsidian-dark"] .avatar {
+	box-shadow: 
+		0 0 0 2px var(--bg-surface),
+		0 0 0 4px var(--accent-secondary),
+		0 0 15px rgba(41, 98, 255, 0.4);
+}
+
+[data-theme="obsidian-dark"] .avatar.online {
+	box-shadow: 
+		0 0 0 2px var(--bg-surface),
+		0 0 0 4px var(--accent-tertiary),
+		0 0 20px rgba(0, 200, 83, 0.5);
+}
+
+[data-theme="obsidian-dark"] input:focus,
+[data-theme="obsidian-dark"] .input:focus,
+[data-theme="obsidian-dark"] textarea:focus,
+[data-theme="obsidian-dark"] select:focus {
+	border-color: var(--accent);
+	border-radius: 8px;
+}
+
+/* Obsidian Gradient Accents (Red to Blue gradient like logo) */
+[data-theme="obsidian-dark"] .gradient-accent {
+	background: linear-gradient(
+		135deg,
+		var(--accent),
+		var(--accent-secondary)
+	);
+	box-shadow: 
+		0 0 15px rgba(229, 57, 53, 0.4),
+		0 0 30px rgba(41, 98, 255, 0.3);
+}
+
+/* Obsidian Status Indicators */
+[data-theme="obsidian-dark"] .status-new {
+	box-shadow: 0 0 10px var(--status-new-glow);
+}
+
+[data-theme="obsidian-dark"] .status-in-progress,
+[data-theme="obsidian-dark"] .status-checked-in,
+[data-theme="obsidian-dark"] .status-completed {
+	box-shadow: 0 0 10px var(--status-in-progress-glow);
+}
+
+[data-theme="obsidian-dark"] .status-blocked {
+	box-shadow: 0 0 10px var(--status-blocked-glow);
+}
+
+/* Obsidian Card Border Accent */
+[data-theme="obsidian-dark"] .card {
+	border-left: 3px solid var(--accent);
+}
+
+[data-theme="obsidian-dark"] .card.accent-blue {
+	border-left-color: var(--accent-secondary);
+}
+
+/* ===== Obsidian Vibrant Theme - Bold Tech Colors (Logo Inspired) ===== */
+[data-theme="obsidian-vibrant"] {
+	/* Vibrant Tech Backgrounds */
+	--bg-deepest: #050508;
+	--bg-deep: #0a0a0f;
+	--bg-surface: #0f0f14;
+	--bg-elevated: #14141a;
+	--bg-highlight: #1a1a20;
+	--bg-hover: #202028;
+
+	/* Text */
+	--text-primary: #ffffff;
+	--text-secondary: #c0c0c0;
+	--text-tertiary: #909090;
+	--text-inverse: #121212;
+
+	/* Vibrant Primary - Electric Red (Logo) */
+	--accent: #e53935;
+	--accent-hover: #ff5252;
+	--accent-active: #ff1744;
+	--accent-dim: rgba(229, 57, 53, 0.15);
+	--accent-glow: rgba(229, 57, 53, 0.5);
+
+	/* Vibrant Secondary - Electric Blue (Logo) */
+	--accent-secondary: #2962ff;
+	--accent-secondary-hover: #537bff;
+	--accent-secondary-active: #0039cb;
+	--accent-secondary-dim: rgba(41, 98, 255, 0.15);
+	--accent-secondary-glow: rgba(41, 98, 255, 0.5);
+
+	/* Vibrant Tertiary - Neon Green */
+	--accent-tertiary: #00e676;
+	--accent-tertiary-dim: rgba(0, 230, 118, 0.15);
+
+	/* Status Colors */
+	--status-new: #e53935;
+	--status-new-glow: rgba(229, 57, 53, 0.6);
+	--status-in-progress: #2962ff;
+	--status-in-progress-glow: rgba(41, 98, 255, 0.6);
+	--status-checked-in: #00e676;
+	--status-checked-in-glow: rgba(0, 230, 118, 0.6);
+	--status-completed: #00c853;
+	--status-completed-glow: rgba(0, 200, 83, 0.6);
+	--status-blocked: #ff1744;
+	--status-blocked-glow: rgba(255, 23, 68, 0.6);
+	--status-cancelled: #909090;
+	--status-deployed: #7c4dff;
+	--status-deployed-glow: rgba(124, 77, 255, 0.6);
+
+	/* Priority */
+	--priority-urgent: #ff1744;
+	--priority-urgent-glow: rgba(255, 23, 68, 0.7);
+	--priority-high: #ff6d00;
+	--priority-high-glow: rgba(255, 109, 0, 0.6);
+	--priority-normal: #e53935;
+	--priority-normal-glow: rgba(229, 57, 53, 0.5);
+	--priority-low: #00e676;
+	--priority-low-glow: rgba(0, 230, 118, 0.5);
+	--priority-trivial: #909090;
+
+	/* Borders — focus tokens NEUTRAL (2026-12): blue focus highlight
+	   removed from the Obsidian brand themes (user ask). */
+	--border-subtle: #1e1e1e;
+	--border-default: #333333;
+	--border-focus: #333333;
+	--border-focus-glow: transparent;
+	--border-panel: #1e1e1e;
+	--border-focused: #333333;
+	--border-active: #e53935;
+
+	/* Scrollbar */
+	--scrollbar-thumb: #333333;
+	--scrollbar-thumb-glow: rgba(41, 98, 255, 0.3);
+	--scrollbar-track: #121212;
+
+	/* Tags */
+	--tag-bg: #333333;
+	--tag-bg-accent: rgba(229, 57, 53, 0.15);
+	--tag-text-accent: #e53935;
+	--tag-glow: rgba(229, 57, 53, 0.2);
+
+	/* Selection */
+	--selection-bg: rgba(41, 98, 255, 0.25);
+	--accent-subtle: rgba(229, 57, 53, 0.08);
+}
+
+/* Obsidian Vibrant Glow Effects */
+[data-theme="obsidian-vibrant"] .btn-primary,
+[data-theme="obsidian-vibrant"] .pill-accent,
+[data-theme="obsidian-vibrant"] .tag-accent {
+	box-shadow: 
+		0 0 10px var(--accent-glow),
+		0 0 20px rgba(229, 57, 53, 0.3);
+	border: 1px solid var(--border-default);
+}
+
+[data-theme="obsidian-vibrant"] .btn-primary:hover {
+	box-shadow: 
+		0 0 15px var(--accent-glow),
+		0 0 30px rgba(229, 57, 53, 0.4),
+		0 0 45px rgba(229, 57, 53, 0.2);
+}
+
+[data-theme="obsidian-vibrant"] .accent-glow {
+	box-shadow: 
+		0 0 12px var(--accent),
+		0 0 24px var(--accent),
+		0 0 36px rgba(229, 57, 53, 0.4);
+}
+
+[data-theme="obsidian-vibrant"] .text-glow {
+	text-shadow: 
+		0 0 6px var(--accent),
+		0 0 12px var(--accent),
+		0 0 18px rgba(229, 57, 53, 0.4);
+}
+
+[data-theme="obsidian-vibrant"] .panel-glow {
+	box-shadow: 
+		0 0 25px rgba(229, 57, 53, 0.15),
+		0 0 50px rgba(41, 98, 255, 0.08),
+		inset 0 0 35px rgba(229, 57, 53, 0.08);
+}
+
+[data-theme="obsidian-vibrant"] .avatar {
+	box-shadow: 
+		0 0 0 2px var(--bg-surface),
+		0 0 0 4px var(--accent-secondary),
+		0 0 20px rgba(41, 98, 255, 0.5);
+}
+
+[data-theme="obsidian-vibrant"] .gradient-accent {
+	background: linear-gradient(
+		135deg,
+		var(--accent),
+		var(--accent-secondary)
+	);
+	box-shadow: 
+		0 0 20px rgba(229, 57, 53, 0.5),
+		0 0 40px rgba(41, 98, 255, 0.3);
+}
+
+[data-theme="obsidian-vibrant"] .status-new {
+	box-shadow: 0 0 12px var(--status-new-glow);
+}
+
+[data-theme="obsidian-vibrant"] .status-in-progress,
+[data-theme="obsidian-vibrant"] .status-checked-in,
+[data-theme="obsidian-vibrant"] .status-completed {
+	box-shadow: 0 0 12px var(--status-in-progress-glow);
+}
+
+[data-theme="obsidian-vibrant"] .status-blocked {
+	box-shadow: 0 0 12px var(--status-blocked-glow);
+}
+
+/* OmniBar & Command Palette Focus Glow - All Themes */
+[data-theme="dracula"] .omni-container:focus-within,
+[data-theme="dracula"] .cmd-palette:focus-within {
+	box-shadow: 
+		0 0 15px rgba(255, 121, 198, 0.4),
+		0 0 30px rgba(255, 121, 198, 0.3),
+		0 0 45px rgba(255, 121, 198, 0.2) !important;
+}
+
+[data-theme="nord"] .omni-container:focus-within,
+[data-theme="nord"] .cmd-palette:focus-within {
+	box-shadow: 
+		0 0 15px rgba(136, 192, 208, 0.4),
+		0 0 30px rgba(136, 192, 208, 0.3),
+		0 0 45px rgba(136, 192, 208, 0.2) !important;
+}
+
+[data-theme="catppuccin-mocha"] .omni-container:focus-within,
+[data-theme="catppuccin-mocha"] .cmd-palette:focus-within {
+	box-shadow: 
+		0 0 15px rgba(245, 194, 231, 0.4),
+		0 0 30px rgba(245, 194, 231, 0.3),
+		0 0 45px rgba(245, 194, 231, 0.15) !important;
+}
+
+[data-theme="tokyo-night"] .omni-container:focus-within,
+[data-theme="tokyo-night"] .cmd-palette:focus-within {
+	box-shadow: 
+		0 0 15px rgba(122, 162, 247, 0.4),
+		0 0 30px rgba(122, 162, 247, 0.3),
+		0 0 45px rgba(122, 162, 247, 0.2) !important;
+}
+
+[data-theme="monokai-pro"] .omni-container:focus-within,
+[data-theme="monokai-pro"] .cmd-palette:focus-within {
+	box-shadow: 
+		0 0 15px rgba(253, 151, 31, 0.4),
+		0 0 30px rgba(253, 151, 31, 0.3),
+		0 0 45px rgba(253, 151, 31, 0.2) !important;
+}
+
+[data-theme="neon-cyberpunk"] .omni-container:focus-within,
+[data-theme="neon-cyberpunk"] .cmd-palette:focus-within {
+	box-shadow: 
+		0 0 15px rgba(0, 243, 255, 0.5),
+		0 0 30px rgba(0, 243, 255, 0.4),
+		0 0 45px rgba(0, 243, 255, 0.3) !important;
+}
+
+/* Red-only glow (2026-12): the blue halo tail was removed — blue focus
+   highlights are gone from the Obsidian brand themes (user ask). */
+[data-theme="obsidian-dark"] .omni-container:focus-within,
+[data-theme="obsidian-dark"] .cmd-palette:focus-within {
+	box-shadow: 
+		0 0 15px rgba(229, 57, 53, 0.4),
+		0 0 20px rgba(229, 57, 53, 0.3) !important;
+}
+
+[data-theme="dracula"] .omni-bar:focus-within {
+	box-shadow: 
+		0 0 15px rgba(255, 121, 198, 0.4),
+		0 0 30px rgba(255, 121, 198, 0.3),
+		0 0 45px rgba(255, 121, 198, 0.2) !important;
+	border-color: var(--accent) !important;
+}
+
+[data-theme="nord"] .omni-bar:focus-within {
+	box-shadow: 
+		0 0 15px rgba(136, 192, 208, 0.4),
+		0 0 30px rgba(136, 192, 208, 0.3),
+		0 0 45px rgba(136, 192, 208, 0.2) !important;
+	border-color: var(--accent) !important;
+}
+
+[data-theme="catppuccin-mocha"] .omni-bar:focus-within {
+	box-shadow: 
+		0 0 15px rgba(245, 194, 231, 0.4),
+		0 0 30px rgba(245, 194, 231, 0.3),
+		0 0 45px rgba(245, 194, 231, 0.15) !important;
+	border-color: var(--accent) !important;
+}
+
+[data-theme="tokyo-night"] .omni-bar:focus-within {
+	box-shadow: 
+		0 0 15px rgba(122, 162, 247, 0.4),
+		0 0 30px rgba(122, 162, 247, 0.3),
+		0 0 45px rgba(122, 162, 247, 0.2) !important;
+	border-color: var(--accent) !important;
+}
+
+[data-theme="monokai-pro"] .omni-bar:focus-within {
+	box-shadow: 
+		0 0 15px rgba(253, 151, 31, 0.4),
+		0 0 30px rgba(253, 151, 31, 0.3),
+		0 0 45px rgba(253, 151, 31, 0.2) !important;
+	border-color: var(--accent) !important;
+}
+
+[data-theme="neon-cyberpunk"] .omni-bar:focus-within {
+	box-shadow: 
+		0 0 15px rgba(0, 243, 255, 0.5),
+		0 0 30px rgba(0, 243, 255, 0.4),
+		0 0 45px rgba(0, 243, 255, 0.3) !important;
+	border-color: var(--accent) !important;
+}
+
+/* Red-only glow (2026-12): blue halo tail removed with the other blue
+   focus highlights on the Obsidian brand themes. */
+[data-theme="obsidian-dark"] .omni-bar:focus-within {
+	box-shadow: 
+		0 0 15px rgba(229, 57, 53, 0.4),
+		0 0 20px rgba(229, 57, 53, 0.3) !important;
+	border-color: var(--accent) !important;
+}
+
+/* Panel Borders - All Themes */
+[data-theme="dracula"] .panel,
+[data-theme="dracula"] .card,
+[data-theme="dracula"] .detail-panel {
+  border: 1px solid var(--border-default);
+}
+
+[data-theme="nord"] .panel,
+[data-theme="nord"] .card,
+[data-theme="nord"] .detail-panel {
+  border: 1px solid var(--border-default);
+}
+
+[data-theme="catppuccin-mocha"] .panel,
+[data-theme="catppuccin-mocha"] .card,
+[data-theme="catppuccin-mocha"] .detail-panel {
+  border: 1px solid var(--border-default);
+}
+
+[data-theme="tokyo-night"] .panel,
+[data-theme="tokyo-night"] .card,
+[data-theme="tokyo-night"] .detail-panel {
+  border: 1px solid var(--border-default);
+}
+
+[data-theme="monokai-pro"] .panel,
+[data-theme="monokai-pro"] .card,
+[data-theme="monokai-pro"] .detail-panel {
+  border: 1px solid var(--border-default);
+}
+
+[data-theme="neon-cyberpunk"] .panel,
+[data-theme="neon-cyberpunk"] .card,
+[data-theme="neon-cyberpunk"] .detail-panel {
+  border: 1px solid var(--border-default);
+}
+
+[data-theme="obsidian-dark"] .panel,
+[data-theme="obsidian-dark"] .card,
+[data-theme="obsidian-dark"] .detail-panel {
+  border: 1px solid var(--border-default);
+}

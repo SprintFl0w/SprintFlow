@@ -1,0 +1,126 @@
+/**
+ * Alien Clouds — frosted glass over a slow drift through a dark alien
+ * nebula: layered cloud masses passing on one steady travel vector,
+ * bioluminescent spore motes and faint glowing wisps (PixiJS engine —
+ * see ambient-background/_pixi-engine).
+ *
+ * Recipe:
+ *  - Background: the canvas scene animates behind everything; a static
+ *    CSS abyssal wash sits underneath as the pre-canvas fallback.
+ *  - Surfaces: translucent abyssal glass with backdrop blur, specular
+ *    top edge — the same frost structure as the other living themes.
+ *  - Accents: bioluminescence (alien green → teal → spore violet).
+ *
+ * The main stage stays near-transparent so the cloud travel breathes
+ * through; chrome and cards float above it as frosted panes. The canvas
+ * handles ALL motion — these styles are deliberately static.
+ */
+
+html[data-theme="alien-clouds"] {
+	/* Abyssal base — surfaces stay readable over the dark nebula */
+	--bg-deepest: #020705;
+	--bg-deep: rgba(3, 12, 9, 0.68);
+	--bg-surface: rgba(5, 18, 14, 0.62);
+	--bg-elevated: rgba(8, 26, 21, 0.6);
+	--bg-highlight: rgba(12, 36, 30, 0.64);
+	--bg-hover: rgba(16, 46, 38, 0.7);
+
+	/* Text — sporelit green-white */
+	--text-primary: #eafff5;
+	--text-secondary: #9fc9b8;
+	--text-tertiary: #5c8578;
+	--text-inverse: #04120d;
+
+	/* Accents — bioluminescence: alien green → teal → spore violet */
+	--accent: #4ade9d;
+	--accent-hover: #7dffb8;
+	--accent-dim: rgba(74, 222, 157, 0.14);
+	--accent-subtle: rgba(34, 211, 238, 0.1);
+	--accent-2: #22d3ee;
+	--accent-3: #a78bfa;
+
+	/* Status tuned for the abyssal palette */
+	--status-new: #fde047;
+	--status-in-progress: #fb923c;
+	--status-checked-in: #22d3ee;
+	--status-completed: #34d399;
+	--status-blocked: #ff5d7a;
+	--status-cancelled: #94a3b8;
+	--status-deployed: #a78bfa;
+
+	--priority-urgent: #ff5d7a;
+	--priority-high: #fb923c;
+	--priority-normal: #fde047;
+	--priority-low: #34d399;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(190, 255, 228, 0.15);
+	--border-subtle: rgba(190, 255, 228, 0.08);
+
+	/* Shadows: abyss drop + spore bloom */
+	--shadow-sm: 0 1px 2px rgba(0, 6, 4, 0.55);
+	--shadow-md: 0 4px 18px rgba(0, 6, 4, 0.46);
+	--shadow-lg: 0 14px 44px rgba(0, 6, 4, 0.56);
+	--shadow-glow: 0 0 24px rgba(74, 222, 157, 0.15);
+	--shadow-glow-strong: 0 0 34px rgba(34, 211, 238, 0.22);
+
+	/* Apple frost recipe — abyssal green tint */
+	--frost-blur: 30px;
+	--frost-saturate: 165%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.07),
+			rgba(255, 255, 255, 0.02) 38%,
+			rgba(90, 200, 170, 0.045)
+		),
+		rgba(4, 14, 11, 0.38);
+	/* Specular top edge — light falls from above */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.14),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.2),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.08),
+			rgba(255, 255, 255, 0.026) 40%,
+			rgba(90, 200, 170, 0.055)
+		),
+		rgba(5, 15, 12, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.16),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(6, 19, 15, 0.82);
+	--composer-tint-focus: rgba(8, 24, 19, 0.92);
+
+	color-scheme: dark;
+}
+
+/* Alien-Clouds-specific layers (palette-tinted; not part of frost-base) */
+html[data-theme="alien-clouds"] ::selection {
+	background: rgba(74, 222, 157, 0.28);
+	color: #f2fff9;
+}
+
+/* ── Static abyssal wash (pre-canvas fallback / depth layer) ─────── */
+/* Deliberately NOT animated — all motion lives in the canvas layer. */
+html[data-theme="alien-clouds"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(40% 34% at 50% 55%, rgba(13, 43, 34, 0.5) 0%, transparent 72%),
+		radial-gradient(30% 26% at 68% 38%, rgba(34, 211, 238, 0.05) 0%, transparent 62%),
+		radial-gradient(46% 40% at 14% 86%, rgba(52, 211, 153, 0.06) 0%, transparent 72%),
+		radial-gradient(42% 36% at 86% 12%, rgba(167, 139, 250, 0.05) 0%, transparent 74%);
+}

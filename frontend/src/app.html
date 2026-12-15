@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SprintFlow</title>
+    <link rel="icon" href="%sveltekit.assets%/Sprintflow.png" />
+    <link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%sveltekit.assets%/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      // Let the native WebView keep its entire viewport inside the system
+      // bars and display cutouts. This also contains fixed-position dialogs
+      // and controls, and lets Android resize the viewport for the keyboard.
+      // Web and installed PWAs retain their existing edge-to-edge viewport.
+      if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+        document.querySelector('meta[name="viewport"]').setAttribute(
+          'content', 'width=device-width, initial-scale=1, viewport-fit=auto'
+        );
+      }
+    </script>
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="SprintFlow" />
+    <link rel="stylesheet" href="/phosphor-icons/css/icons.css" />
+    <script>
+      // Older Android WebViews do not provide replaceAll, which the Svelte
+      // runtime uses while mounting the application. Modern browsers retain
+      // their native implementation.
+      if (!String.prototype.replaceAll) {
+        Object.defineProperty(String.prototype, "replaceAll", {
+          configurable: true,
+          writable: true,
+          value: function (search, replacement) {
+            if (search instanceof RegExp) {
+              if (!search.global) throw new TypeError("replaceAll requires a global regular expression");
+              return String(this).replace(search, replacement);
+            }
+            var escaped = String(search).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            return String(this).replace(new RegExp(escaped, "g"), replacement);
+          },
+        });
+      }
+      // Apply the saved theme (or the SprintFlow brand default) before first
+      // paint to avoid a flash of unstyled content — runs before any CSS/theme
+      // JS. "zulip" is a legacy id (renamed to "sprintflow") — migrate it so
+      // old sessions don't paint an unknown (unstyled) theme.
+      try {
+        var savedTheme = localStorage.getItem("sprintflow-theme");
+        if (savedTheme === "zulip") {
+          savedTheme = "sprintflow";
+          localStorage.setItem("sprintflow-theme", "sprintflow");
+        }
+        document.documentElement.setAttribute(
+          "data-theme",
+          savedTheme || "sprintflow",
+        );
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "sprintflow");
+      }
+      // Desktop UI mode (Settings → Appearance): expert (absent) / compact /
+      // minimal — set pre-paint so the density/declutter CSS in ui-modes.css
+      // never flashes the wrong chrome. Phones ignore the attribute (the
+      // mobile layout owns ≤767px). Validation mirrors
+      // lib/utils/ui-mode.svelte.ts.
+      try {
+        var uiMode = localStorage.getItem("sprintflow.ui.desktopMode");
+        if (uiMode === "compact" || uiMode === "minimal") {
+          document.documentElement.setAttribute("data-ui-mode", uiMode);
+        }
+      } catch (e) {
+        /* storage unavailable — expert default */
+      }
+    </script>
+    %sveltekit.head%
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

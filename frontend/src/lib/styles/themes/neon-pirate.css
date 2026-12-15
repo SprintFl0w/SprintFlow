@@ -1,0 +1,781 @@
+/**
+ * Neon Pirate Theme
+ * 
+ * A rebellious, high-energy theme inspired by cyberpunk aesthetics and
+ * classic Atom editor neon themes. Features advanced neon glow effects,
+ * blur filters, and dynamic lighting.
+ * 
+ * Breaking traditional color theme rules - pure pirate energy!
+ */
+
+[data-theme="neon-pirate"] {
+  /* ============================================
+     CORE NEON PALETTE - Multi-layered glow system
+     ============================================ */
+  
+  /* Deep Space Backgrounds */
+  --bg-deepest: #050508;
+  --bg-deep: #0a0a12;
+  --bg-surface: #0f0f1a;
+  --bg-elevated: #151525;
+  --bg-highlight: #1a1a30;
+  --bg-hover: #20203a;
+  
+  /* Neon Glow Layers (for multi-tiered effects) */
+  --neon-glow-core: #00f3ff;
+  --neon-glow-mid: #ff00ff;
+  --neon-glow-outer: #00ff88;
+  --neon-glow-accent: #ffcc00;
+  
+  /* Text with neon illumination */
+  --text-primary: #ffffff;
+  --text-secondary: #e0e0f0;
+  --text-tertiary: #a0a0c0;
+  --text-inverse: #0a0a12;
+  --text-glow: rgba(0, 243, 255, 0.8);
+  
+  /* Primary Neon Accents (Cyan - Main Pirate Color) */
+  --accent: #00f3ff;
+  --accent-hover: #00ffff;
+  --accent-active: #00e5ff;
+  --accent-dim: rgba(0, 243, 255, 0.12);
+  --accent-glow: rgba(0, 243, 255, 0.4);
+  
+  /* Secondary Neon (Magenta - Pirate Flag) */
+  --accent-secondary: #ff00ff;
+  --accent-secondary-hover: #ff33ff;
+  --accent-secondary-dim: rgba(255, 0, 255, 0.12);
+  
+  /* Tertiary Neon (Green - Success/Active) */
+  --accent-tertiary: #00ff88;
+  --accent-tertiary-dim: rgba(0, 255, 136, 0.12);
+  
+  /* Status Colors with Neon Glow */
+  --status-new: #ff00ff;
+  --status-new-glow: rgba(255, 0, 255, 0.5);
+  --status-in-progress: #00f3ff;
+  --status-in-progress-glow: rgba(0, 243, 255, 0.5);
+  --status-checked-in: #00ff88;
+  --status-checked-in-glow: rgba(0, 255, 136, 0.5);
+  --status-completed: #00ff88;
+  --status-completed-glow: rgba(0, 255, 136, 0.5);
+  --status-blocked: #ff0055;
+  --status-blocked-glow: rgba(255, 0, 85, 0.5);
+  --status-cancelled: #a0a0b0;
+  --status-deployed: #ffcc00;
+  --status-deployed-glow: rgba(255, 204, 0, 0.5);
+  
+  /* Priority Neon Colors */
+  --priority-urgent: #ff0055;
+  --priority-urgent-glow: rgba(255, 0, 85, 0.6);
+  --priority-high: #ff6600;
+  --priority-high-glow: rgba(255, 102, 0, 0.5);
+  --priority-normal: #ff00ff;
+  --priority-normal-glow: rgba(255, 0, 255, 0.4);
+  --priority-low: #00ff88;
+  --priority-low-glow: rgba(0, 255, 136, 0.4);
+  --priority-trivial: #a0a0b0;
+  
+  /* Advanced Border System with Glow */
+  --border-subtle: #1a1a2a;
+  --border-default: #2a2a40;
+  --border-focus: #00f3ff;
+  --border-focus-glow: rgba(0, 243, 255, 0.4);
+  --border-panel: #151525;
+  --border-focused: #00f3ff;
+  --border-active: #00ffff;
+  --border-neon: #ff00ff;
+  
+  /* Scrollbar with neon accent */
+  --scrollbar-thumb: #2a2a40;
+  --scrollbar-thumb-glow: rgba(0, 243, 255, 0.3);
+  --scrollbar-track: #0a0a12;
+  
+  /* Tag System with Neon */
+  --tag-bg: #1a1a2a;
+  --tag-bg-accent: rgba(0, 243, 255, 0.15);
+  --tag-text-accent: #00f3ff;
+  --tag-glow: rgba(0, 243, 255, 0.2);
+  
+  /* Selection with Neon Glow */
+  --selection-bg: rgba(0, 243, 255, 0.25);
+  --selection-glow: rgba(0, 243, 255, 0.15);
+  
+  /* Accent Variants for Layering */
+  --accent-subtle: rgba(0, 243, 255, 0.08);
+  --accent-shimmer: rgba(0, 255, 255, 0.15);
+  
+  /* ============================================
+     ADVANCED NEON EFFECTS
+     ============================================ */
+  
+  /* Glow Intensities */
+  --glow-intensity-weak: 0 0 5px currentColor;
+  --glow-intensity-medium: 0 0 10px currentColor, 0 0 20px currentColor;
+  --glow-intensity-strong: 0 0 15px currentColor, 0 0 30px currentColor, 0 0 45px currentColor;
+  --glow-intensity-max: 0 0 20px currentColor, 0 0 40px currentColor, 0 0 60px currentColor, 0 0 80px currentColor;
+  
+  /* Blur Effects */
+  --blur-soft: blur(2px);
+  --blur-medium: blur(4px);
+  --blur-strong: blur(8px);
+  --blur-intense: blur(12px);
+  
+  /* Light Effects */
+  --light-spot: 0 10px 40px rgba(0, 243, 255, 0.3);
+  --light-ambient: 0 5px 20px rgba(0, 243, 255, 0.15);
+  --light-beam: 0 20px 60px rgba(0, 243, 255, 0.4);
+  
+  /* Multi-color Neon Glow (Pirate Signature) */
+  --neon-multicolor: 
+    0 0 5px var(--neon-glow-core),
+    0 0 10px var(--neon-glow-mid),
+    0 0 20px var(--neon-glow-outer);
+  
+  --neon-multicolor-strong:
+    0 0 10px var(--neon-glow-core),
+    0 0 20px var(--neon-glow-mid),
+    0 0 40px var(--neon-glow-outer),
+    0 0 60px var(--neon-glow-accent);
+  
+  /* Text Shadow Variants */
+  --text-shadow-neon: 
+    0 0 5px currentColor,
+    0 0 10px currentColor;
+  --text-shadow-glow:
+    0 0 3px currentColor,
+    0 0 7px currentColor,
+    0 0 12px currentColor;
+}
+
+/* ============================================
+   ADVANCED NEON PIRATE EFFECTS
+   ============================================ */
+
+/* Primary Neon Glow Elements */
+[data-theme="neon-pirate"] .btn-primary,
+[data-theme="neon-pirate"] .pill-accent,
+[data-theme="neon-pirate"] .tag-neon {
+  box-shadow: 
+    0 0 8px var(--accent-glow),
+    0 0 16px var(--accent-glow),
+    0 0 24px rgba(0, 243, 255, 0.2);
+  border: 1px solid var(--accent);
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+
+[data-theme="neon-pirate"] .btn-primary:hover,
+[data-theme="neon-pirate"] .pill-accent:hover,
+[data-theme="neon-pirate"] .tag-neon:hover {
+  box-shadow: 
+    0 0 12px var(--accent-glow),
+    0 0 24px rgba(0, 243, 255, 0.3),
+    0 0 36px rgba(0, 243, 255, 0.2);
+  transform: scale(1.02);
+}
+
+/* Multi-Color Neon Effect (Pirate Signature) */
+[data-theme="neon-pirate"] .neon-pirate-glow {
+  box-shadow: var(--neon-multicolor-strong);
+  position: relative;
+}
+
+[data-theme="neon-pirate"] .neon-pirate-glow::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(
+    45deg,
+    var(--neon-glow-core),
+    var(--neon-glow-mid),
+    var(--neon-glow-outer)
+  );
+  z-index: -1;
+  filter: blur(10px);
+  opacity: 0.5;
+}
+
+/* Text Glow Effects */
+[data-theme="neon-pirate"] .text-neon {
+  text-shadow: var(--text-shadow-neon);
+  position: relative;
+}
+
+[data-theme="neon-pirate"] .text-neon-glow {
+  text-shadow: var(--text-shadow-glow);
+  animation: neon-flicker 3s infinite alternate;
+}
+
+@keyframes neon-flicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+    text-shadow: 
+      0 0 4px currentColor,
+      0 0 8px currentColor,
+      0 0 12px currentColor;
+    opacity: 1;
+  }
+  20%, 24%, 55% {
+    text-shadow: none;
+    opacity: 0.5;
+  }
+}
+
+/* Panel Glow Effects */
+[data-theme="neon-pirate"] .panel-neon {
+  box-shadow: 
+    0 0 20px rgba(0, 243, 255, 0.1),
+    0 0 40px rgba(0, 243, 255, 0.05),
+    inset 0 0 30px rgba(0, 243, 255, 0.05);
+  border: 1px solid var(--border-focus);
+  position: relative;
+}
+
+[data-theme="neon-pirate"] .panel-neon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent),
+    transparent
+  );
+}
+
+/* Neon Border Effects */
+[data-theme="neon-pirate"] .border-neon {
+  border: 1px solid var(--accent);
+  box-shadow: 
+    0 0 8px var(--accent-glow),
+    inset 0 0 8px var(--accent-glow);
+}
+
+[data-theme="neon-pirate"] .border-neon-strong {
+  border: 2px solid var(--accent);
+  box-shadow: 
+    0 0 12px var(--accent-glow),
+    0 0 24px rgba(0, 243, 255, 0.3),
+    inset 0 0 12px var(--accent-glow);
+}
+
+/* Status Glow Indicators */
+[data-theme="neon-pirate"] .status-new,
+[data-theme="neon-pirate"] .badge-new {
+  box-shadow: 0 0 10px var(--status-new-glow);
+  animation: neon-pulse 2s infinite;
+}
+
+[data-theme="neon-pirate"] .status-in-progress,
+[data-theme="neon-pirate"] .status-checked-in,
+[data-theme="neon-pirate"] .status-completed {
+  box-shadow: 0 0 10px var(--status-in-progress-glow);
+}
+
+[data-theme="neon-pirate"] .status-blocked {
+  box-shadow: 0 0 10px var(--status-blocked-glow);
+  animation: neon-alert 1.5s infinite;
+}
+
+@keyframes neon-pulse {
+  0%, 100% {
+    box-shadow: 0 0 8px var(--status-new-glow);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 20px var(--status-new-glow);
+    opacity: 0.8;
+  }
+}
+
+@keyframes neon-alert {
+  0%, 100% {
+    box-shadow: 0 0 10px var(--status-blocked-glow);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 20px var(--status-blocked-glow), 0 0 30px rgba(255, 0, 85, 0.3);
+    opacity: 0.7;
+  }
+}
+
+/* Input Focus Glow - Outer glow only, no inner borders */
+[data-theme="neon-pirate"] input:focus,
+[data-theme="neon-pirate"] .input:focus,
+[data-theme="neon-pirate"] textarea:focus {
+  border-color: transparent;
+  outline: none;
+}
+
+/* Avatar with Neon Ring */
+[data-theme="neon-pirate"] .avatar {
+  box-shadow: 
+    0 0 0 2px var(--bg-surface),
+    0 0 0 4px var(--accent),
+    0 0 15px var(--accent-glow);
+  position: relative;
+}
+
+[data-theme="neon-pirate"] .avatar.online {
+  box-shadow: 
+    0 0 0 2px var(--bg-surface),
+    0 0 0 4px var(--accent-tertiary),
+    0 0 20px rgba(0, 255, 136, 0.5);
+}
+
+/* Neon Hover Effects */
+[data-theme="neon-pirate"] .neon-hover:hover {
+  position: relative;
+}
+
+[data-theme="neon-pirate"] .neon-hover:hover::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  bottom: -5px;
+  background: radial-gradient(
+    circle,
+    transparent 50%,
+    var(--accent-glow) 100%
+  );
+  z-index: -1;
+  filter: blur(10px);
+  opacity: 0.5;
+}
+
+/* Glowing Dividers */
+[data-theme="neon-pirate"] .divider-neon {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent),
+    transparent
+  );
+  box-shadow: 0 0 10px var(--accent-glow);
+  margin: 16px 0;
+}
+
+/* Neon Card Effect */
+[data-theme="neon-pirate"] .card-neon {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.5),
+    0 0 30px rgba(0, 243, 255, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="neon-pirate"] .card-neon::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 243, 255, 0.1),
+    transparent
+  );
+  animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+/* Neon Icon Effects */
+[data-theme="neon-pirate"] .icon-neon {
+  filter: drop-shadow(0 0 5px var(--accent));
+  transition: filter 0.3s ease;
+}
+
+[data-theme="neon-pirate"] .icon-neon:hover {
+  filter: drop-shadow(0 0 10px var(--accent)) drop-shadow(0 0 20px var(--accent));
+}
+
+/* Gradient Neon Borders */
+[data-theme="neon-pirate"] .gradient-border {
+  position: relative;
+  background: var(--bg-surface);
+  border-radius: 8px;
+}
+
+[data-theme="neon-pirate"] .gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  padding: 2px;
+  background: linear-gradient(
+    135deg,
+    var(--neon-glow-core),
+    var(--neon-glow-mid),
+    var(--neon-glow-outer)
+  );
+  -webkit-mask: 
+    linear-gradient(#fff 0 0) content-box, 
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Ambient Background Glow */
+[data-theme="neon-pirate"] .ambient-glow {
+  position: relative;
+}
+
+[data-theme="neon-pirate"] .ambient-glow::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 243, 255, 0.08) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ============================================
+   ENHANCED USER INTERFACE ELEMENTS
+   ============================================ */
+
+/* User Icons with Multi-Layer Glow */
+[data-theme="neon-pirate"] .avatar,
+[data-theme="neon-pirate"] .user-icon {
+  position: relative;
+  filter: drop-shadow(0 0 8px var(--accent-glow))
+          drop-shadow(0 0 16px var(--accent-glow))
+          drop-shadow(0 0 24px rgba(0, 243, 255, 0.3));
+  transition: all 0.3s ease;
+}
+
+[data-theme="neon-pirate"] .avatar:hover,
+[data-theme="neon-pirate"] .user-icon:hover {
+  filter: drop-shadow(0 0 12px var(--accent))
+          drop-shadow(0 0 24px var(--accent))
+          drop-shadow(0 0 36px rgba(0, 243, 255, 0.5));
+  transform: scale(1.05);
+}
+
+/* Online Status Indicator with Pulsing Glow */
+[data-theme="neon-pirate"] .avatar.online::after,
+[data-theme="neon-pirate"] .status-indicator.online {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(0, 255, 136, 0.6) 0%,
+    rgba(0, 255, 136, 0.3) 50%,
+    transparent 70%
+  );
+  animation: status-pulse 2s infinite;
+  pointer-events: none;
+}
+
+@keyframes status-pulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* User Badges with Neon Glow */
+[data-theme="neon-pirate"] .badge,
+[data-theme="neon-pirate"] .user-badge {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    var(--accent-dim),
+    rgba(0, 243, 255, 0.2)
+  );
+  border: 1px solid var(--accent);
+  box-shadow: 
+    0 0 8px var(--accent-glow),
+    0 0 16px rgba(0, 243, 255, 0.2),
+    inset 0 0 8px rgba(0, 243, 255, 0.1);
+  text-shadow: 0 0 5px var(--accent);
+  transition: all 0.3s ease;
+}
+
+[data-theme="neon-pirate"] .badge:hover,
+[data-theme="neon-pirate"] .user-badge:hover {
+  box-shadow: 
+    0 0 12px var(--accent),
+    0 0 24px rgba(0, 243, 255, 0.4),
+    inset 0 0 12px rgba(0, 243, 255, 0.2);
+  transform: translateY(-2px);
+}
+
+[data-theme="neon-pirate"] input:focus,
+[data-theme="neon-pirate"] .input:focus,
+[data-theme="neon-pirate"] textarea:focus,
+[data-theme="neon-pirate"] select:focus {
+  border-color: var(--accent);
+  border-radius: 8px;
+}
+
+/* Connection Status Indicators */
+[data-theme="neon-pirate"] .connection-status {
+  position: relative;
+}
+
+[data-theme="neon-pirate"] .connection-status.connected {
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+  animation: connection-glow 2s infinite alternate;
+}
+
+[data-theme="neon-pirate"] .connection-status.disconnected {
+  box-shadow: 0 0 10px rgba(255, 0, 85, 0.5);
+  animation: connection-alert 1.5s infinite alternate;
+}
+
+[data-theme="neon-pirate"] .connection-status.reconnecting {
+  box-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+  animation: connection-warn 1s infinite alternate;
+}
+
+@keyframes connection-glow {
+  from {
+    box-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+  }
+  to {
+    box-shadow: 0 0 20px rgba(0, 255, 136, 0.6), 0 0 30px rgba(0, 255, 136, 0.3);
+  }
+}
+
+@keyframes connection-alert {
+  from {
+    box-shadow: 0 0 8px rgba(255, 0, 85, 0.4);
+  }
+  to {
+    box-shadow: 0 0 20px rgba(255, 0, 85, 0.6), 0 0 30px rgba(255, 0, 85, 0.3);
+  }
+}
+
+@keyframes connection-warn {
+  from {
+    box-shadow: 0 0 8px rgba(255, 204, 0, 0.4);
+  }
+  to {
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.6), 0 0 30px rgba(255, 204, 0, 0.3);
+  }
+}
+
+/* Enhanced Badges for Status */
+[data-theme="neon-pirate"] .badge-new {
+  background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(255, 0, 255, 0.1));
+  border: 1px solid var(--status-new);
+  box-shadow: 
+    0 0 10px var(--status-new-glow),
+    0 0 20px rgba(255, 0, 255, 0.3),
+    inset 0 0 8px rgba(255, 0, 255, 0.1);
+  animation: badge-pulse 2s infinite;
+}
+
+[data-theme="neon-pirate"] .badge-urgent {
+  background: linear-gradient(135deg, rgba(255, 0, 85, 0.2), rgba(255, 0, 85, 0.1));
+  border: 1px solid var(--status-blocked);
+  box-shadow: 
+    0 0 12px var(--status-blocked-glow),
+    0 0 24px rgba(255, 0, 85, 0.3),
+    inset 0 0 10px rgba(255, 0, 85, 0.1);
+  animation: badge-alert 1.5s infinite;
+}
+
+@keyframes badge-pulse {
+  0%, 100% {
+    box-shadow: 0 0 8px var(--status-new-glow);
+  }
+  50% {
+    box-shadow: 0 0 16px var(--status-new-glow), 0 0 24px rgba(255, 0, 255, 0.2);
+  }
+}
+
+@keyframes badge-alert {
+  0%, 100% {
+    box-shadow: 0 0 10px var(--status-blocked-glow);
+  }
+  50% {
+    box-shadow: 0 0 20px var(--status-blocked-glow), 0 0 30px rgba(255, 0, 85, 0.3);
+  }
+}
+
+/* Icon Badges with Glow Ring */
+[data-theme="neon-pirate"] .icon-badge {
+  position: relative;
+}
+
+[data-theme="neon-pirate"] .icon-badge::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: linear-gradient(
+    45deg,
+    var(--neon-glow-core),
+    var(--neon-glow-mid),
+    var(--neon-glow-outer)
+  );
+  filter: blur(4px);
+  opacity: 0.6;
+  animation: badge-rotate 3s linear infinite;
+  z-index: -1;
+}
+
+@keyframes badge-rotate {
+  0% {
+    filter: blur(4px) hue-rotate(0deg);
+  }
+  100% {
+    filter: blur(4px) hue-rotate(360deg);
+  }
+}
+
+/* Enhanced Menu Items with Hover Glow */
+[data-theme="neon-pirate"] .menu-item:hover {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent-dim),
+    transparent
+  );
+  box-shadow: inset 0 0 20px rgba(0, 243, 255, 0.1);
+  text-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* Enhanced Sidebar Items */
+[data-theme="neon-pirate"] .sidebar-item.active {
+  border-left: 2px solid var(--accent);
+  box-shadow: 
+    inset 10px 0 20px rgba(0, 243, 255, 0.1),
+    0 0 15px var(--accent-glow);
+}
+
+[data-theme="neon-pirate"] .sidebar-item:hover {
+  box-shadow: inset 10px 0 15px rgba(0, 243, 255, 0.05);
+}
+
+/* Enhanced Chat Message Bubbles */
+[data-theme="neon-pirate"] .message-bubble {
+  position: relative;
+  background: linear-gradient(
+    135deg,
+    var(--bg-elevated),
+    var(--bg-surface)
+  );
+  border: 1px solid var(--border-default);
+  box-shadow: 
+    0 4px 15px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(0, 243, 255, 0.05);
+}
+
+[data-theme="neon-pirate"] .message-bubble.own {
+  border: 1px solid var(--accent);
+  box-shadow: 
+    0 4px 20px rgba(0, 0, 0, 0.4),
+    0 0 25px var(--accent-glow),
+    inset 0 0 10px rgba(0, 243, 255, 0.1);
+}
+
+/* Enhanced Tooltips with Glow */
+[data-theme="neon-pirate"] .tooltip {
+  background: linear-gradient(
+    135deg,
+    var(--bg-elevated),
+    var(--bg-surface)
+  );
+  border: 1px solid var(--accent);
+  box-shadow: 
+    0 0 15px var(--accent-glow),
+    0 0 30px rgba(0, 243, 255, 0.2);
+  text-shadow: 0 0 5px var(--accent);
+}
+
+/* Enhanced Dropdown Menus */
+[data-theme="neon-pirate"] .dropdown-menu {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  box-shadow: 
+    0 0 20px rgba(0, 243, 255, 0.1),
+    0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="neon-pirate"] .dropdown-item:hover {
+  background: var(--accent-dim);
+  box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.1);
+  text-shadow: 0 0 5px var(--accent);
+}
+
+[data-theme="neon-pirate"] .omni-container:focus-within,
+[data-theme="neon-pirate"] .cmd-palette:focus-within {
+  box-shadow: 
+    0 0 15px var(--accent-glow),
+    0 0 30px rgba(0, 243, 255, 0.3),
+    0 0 45px rgba(0, 243, 255, 0.2) !important;
+}
+
+[data-theme="neon-pirate"] .omni-bar:focus-within {
+  box-shadow: 
+    0 0 15px var(--accent-glow),
+    0 0 30px rgba(0, 243, 255, 0.3),
+    0 0 45px rgba(0, 243, 255, 0.2) !important;
+  border-color: var(--accent) !important;
+}
+
+/* Enhanced Focused Buttons */
+[data-theme="neon-pirate"] .btn-primary:focus,
+[data-theme="neon-pirate"] .btn-secondary:focus,
+[data-theme="neon-pirate"] button:focus {
+  box-shadow: 
+    0 0 0 2px var(--bg-surface),
+    0 0 15px var(--accent-glow),
+    0 0 30px rgba(0, 243, 255, 0.4),
+    0 0 45px rgba(0, 243, 255, 0.2) !important;
+  outline: none;
+}
+
+/* Text color using accent for neon-pirate */
+[data-theme="neon-pirate"] .text-accent,
+[data-theme="neon-pirate"] .btn-primary,
+[data-theme="neon-pirate"] .link {
+  color: var(--accent);
+}
+
+/* Panel Borders */
+[data-theme="neon-pirate"] .panel,
+[data-theme="neon-pirate"] .card,
+[data-theme="neon-pirate"] .detail-panel {
+  border: 1px solid var(--border-default);
+}

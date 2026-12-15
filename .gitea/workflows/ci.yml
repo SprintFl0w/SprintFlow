@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches-ignore:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+# The runner executes jobs directly on the host (hostexecutor) — CI ports
+# and databases are shared between runs, so serialize them.
+concurrency:
+  group: sprintflow-ci
+  cancel-in-progress: false
+
+env:
+  SECRET_KEY: ci-test-secret-key-for-pipeline-only
+  # db 5 — the production SAQ worker on this host consumes 6379/0; sharing a
+# db let it steal CI's queued jobs (and CI jobs could execute on prod data)
+  ALLOWED_CORS_ORIGINS: '["http://localhost:8000","http://localhost:3006"]'
+  SPRINTFLOW_VITE_ENABLED: "false"
+  VITE_DEV_MODE: "false"
+
+jobs:
+  frontend-checks:
+    name: Frontend — typecheck + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: bun install --frozen-lockfile
+
+      - name: svelte-check (errors fail the job)
+        working-directory: frontend
+        run: bun run check
+
+      - name: Build SPA
+        working-directory: frontend
+        run: bun run build
+
+      - name: Build email templates
+        working-directory: backend/src/js/templates
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+

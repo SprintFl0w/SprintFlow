@@ -1,0 +1,312 @@
+/* ═══════════════════════════════════════════════════════════════════
+   GFM markdown body styles — the shared `.md-gfm` surface class.
+
+   renderMarkdown() (markdown-it + tables + task-checkbox + GitHub
+   alerts) produces correct GFM *markup* everywhere, but the full
+   element styling previously existed ONLY under `.message-text`
+   (app.css, chat surfaces). Every other surface — the task view /
+   topic-header description, the dashboard panels, board description
+   previews, edit previews — rendered the same HTML into a
+   stylesheet-stripped container:
+
+   - the global reset (`ul, ol { list-style: none }`, tailwind
+     preflight on top) killed every bullet/number,
+   - the global `input { appearance: none }` made task-list checkboxes
+     invisible (no box, no checkmark),
+   - tables came out borderless and frameless,
+   - `> [!NOTE]` alert divs had no chrome at all.
+
+   This file restyles that markup once, keyed on one class, sized in
+   `em` so it scales with whatever font-size the host surface uses.
+   Per-component scoped rules may still tighten spacing; they win on
+   specificity and this file intentionally stays the complete floor.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Block rhythm + first/last child trim */
+.md-gfm > :first-child {
+	margin-top: 0;
+}
+.md-gfm > :last-child {
+	margin-bottom: 0;
+}
+.md-gfm p {
+	margin: 0.5em 0;
+}
+
+/* Headings */
+.md-gfm h1,
+.md-gfm h2,
+.md-gfm h3,
+.md-gfm h4,
+.md-gfm h5,
+.md-gfm h6 {
+	margin: 1em 0 0.4em;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--text-primary);
+}
+.md-gfm h1 { font-size: 1.4em; }
+.md-gfm h2 { font-size: 1.25em; }
+.md-gfm h3 { font-size: 1.15em; }
+.md-gfm h4 { font-size: 1.05em; }
+.md-gfm h5 { font-size: 1em; }
+.md-gfm h6 { font-size: 0.95em; color: var(--text-secondary); }
+
+/* Inline */
+.md-gfm a {
+	color: var(--accent);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+.md-gfm a:hover {
+	text-decoration: underline;
+}
+.md-gfm strong {
+	font-weight: 600;
+	color: var(--text-primary);
+}
+.md-gfm del {
+	color: var(--text-tertiary);
+}
+.md-gfm code {
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: 0.9em;
+	background: var(--bg-highlight);
+	border-radius: 4px;
+	padding: 0.15em 0.4em;
+}
+
+/* Code fences */
+.md-gfm pre {
+	background: var(--bg-highlight);
+	border-radius: 6px;
+	padding: 0.7em 0.9em;
+	margin: 0.7em 0;
+	overflow-x: auto;
+}
+.md-gfm pre code {
+	background: none;
+	padding: 0;
+	line-height: 1.5;
+}
+
+/* Quotes & rules */
+.md-gfm blockquote {
+	border-left: 3px solid var(--accent);
+	padding-left: 0.9em;
+	margin: 0.7em 0;
+	color: var(--text-secondary);
+}
+.md-gfm hr {
+	border: none;
+	border-top: 1px solid var(--border-subtle);
+	margin: 1em 0;
+}
+.md-gfm img {
+	max-width: 100%;
+	border-radius: 6px;
+}
+
+/* Lists — the global reset strips ALL markers, so restore them here.
+   (Task lists are excluded via :not(.task-list) — see below.) */
+.md-gfm ul:not(.task-list) {
+	list-style: disc;
+	padding-left: 1.6em;
+	margin: 0.5em 0;
+}
+.md-gfm ul:not(.task-list) ul:not(.task-list) { list-style: circle; }
+.md-gfm ul:not(.task-list) ul:not(.task-list) ul:not(.task-list) { list-style: square; }
+.md-gfm ol {
+	list-style: decimal;
+	padding-left: 1.6em;
+	margin: 0.5em 0;
+}
+.md-gfm ol ol { list-style: lower-alpha; }
+.md-gfm ol ol ol { list-style: lower-roman; }
+.md-gfm li {
+	margin: 0.25em 0;
+}
+.md-gfm li > p {
+	margin: 0.25em 0;
+}
+
+/* Task lists (markdown-it-task-checkbox emits
+   <ul class="task-list"><li class="task-list-item">
+     <input type="checkbox" disabled><label>…</label></li></ul>
+   — note: the input carries NO class, so style the element itself).
+   The global `input { appearance: none }` reset leaves an invisible
+   0-decoration box; draw the full checkbox + checkmark explicitly. */
+.md-gfm ul.task-list {
+	list-style: none;
+	padding-left: 0;
+	margin: 0.5em 0;
+}
+.md-gfm li.task-list-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.45em;
+	margin: 0.3em 0;
+	list-style: none;
+}
+.md-gfm li.task-list-item > p {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.45em;
+	margin: 0;
+	flex: 1;
+	min-width: 0;
+}
+.md-gfm li.task-list-item label {
+	flex: 1;
+	min-width: 0;
+	cursor: default;
+	overflow-wrap: anywhere;
+}
+.md-gfm li.task-list-item input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 1em;
+	height: 1em;
+	min-width: 13px;
+	min-height: 13px;
+	margin-top: 0.2em;
+	border: 1.5px solid var(--status-completed);
+	border-radius: 3px;
+	background: var(--bg-highlight);
+	flex-shrink: 0;
+	position: relative;
+	cursor: default;
+}
+.md-gfm li.task-list-item input[type="checkbox"]:checked {
+	background: var(--status-completed);
+	border-color: var(--status-completed);
+}
+.md-gfm li.task-list-item input[type="checkbox"]:checked::after {
+	content: "✓";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -52%);
+	color: #fff;
+	font-size: 0.8em;
+	font-weight: 700;
+	line-height: 1;
+}
+
+/* Tables (GFM pipe tables) — block+overflow keeps wide tables from
+   blowing out narrow panels, matching the chat surfaces. */
+.md-gfm table {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	border-collapse: collapse;
+	margin: 0.8em 0;
+	overflow-x: auto;
+}
+.md-gfm th,
+.md-gfm td {
+	border: 1px solid var(--border-default);
+	padding: 0.35em 0.7em;
+	text-align: left;
+	vertical-align: top;
+}
+.md-gfm th {
+	background: var(--bg-highlight);
+	font-weight: 600;
+	color: var(--text-primary);
+}
+.md-gfm tr:nth-child(even) {
+	background: var(--bg-surface);
+}
+
+/* GitHub-style alerts (markdown-it-github-alerts → .markdown-alert),
+   mirroring the .message-text mapping so note/tip/etc. look the same
+   on every surface. */
+.md-gfm .markdown-alert {
+	padding: 0.6em 0.9em;
+	margin: 0.8em 0;
+	border-left: 3px solid;
+	border-radius: 4px;
+	background: var(--bg-surface);
+}
+.md-gfm .markdown-alert > :first-child { margin-top: 0; }
+.md-gfm .markdown-alert > :last-child { margin-bottom: 0; }
+.md-gfm .markdown-alert-note {
+	border-color: var(--accent);
+	background: var(--accent-dim);
+}
+.md-gfm .markdown-alert-warning {
+	border-color: var(--status-new);
+	background: rgba(251, 191, 36, 0.1);
+}
+.md-gfm .markdown-alert-tip {
+	border-color: var(--status-completed);
+	background: rgba(52, 211, 153, 0.1);
+}
+.md-gfm .markdown-alert-important {
+	border-color: var(--status-blocked);
+	background: rgba(248, 113, 113, 0.1);
+}
+.md-gfm .markdown-alert-caution {
+	border-color: var(--priority-urgent);
+	background: rgba(251, 146, 60, 0.1);
+}
+.md-gfm .markdown-alert-title {
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+	font-weight: 600;
+	margin: 0 0 0.4em;
+	color: var(--text-primary);
+}
+.md-gfm .markdown-alert-title svg {
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+	flex-shrink: 0;
+}
+
+/* ── Mermaid diagrams (```mermaid fences → hydrated SVG figures) ──────
+   renderMarkdown() emits pre.sf-mermaid > code.sf-mermaid-src; the
+   mermaidEnhance action swaps the source for div.sf-mermaid-figure > svg.
+   The marker mirrors the plain code-fence look (.sf-mermaid-src = the
+   pre code contract above) so a diagram reads as a code block until the
+   SVG lands — and keeps that look when it FAILS to parse (never a blank
+   box). The figure area scrolls horizontally; the svg never stretches. */
+.md-gfm pre.sf-mermaid {
+	margin: 0.8em 0;
+	padding: 0.7em 0.9em;
+	background: var(--bg-highlight);
+	border: 1px solid var(--border-default);
+	border-radius: 6px;
+	overflow-x: auto;
+}
+.md-gfm pre.sf-mermaid .sf-mermaid-src {
+	display: block;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: 0.9em;
+	line-height: 1.5;
+	background: none;
+	padding: 0;
+	white-space: pre;
+}
+.md-gfm pre.sf-mermaid.sf-mermaid-failed .sf-mermaid-src {
+	color: var(--text-tertiary);
+}
+.md-gfm pre.sf-mermaid.sf-mermaid-failed::before {
+	content: "⚠ Diagram failed to render — source below";
+	display: block;
+	margin-bottom: 0.4em;
+	font-size: 0.85em;
+	color: var(--text-tertiary);
+}
+.md-gfm pre.sf-mermaid .sf-mermaid-figure {
+	display: block;
+	line-height: 0;
+}
+.md-gfm pre.sf-mermaid .sf-mermaid-figure svg {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 0 auto;
+}

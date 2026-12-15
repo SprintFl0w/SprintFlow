@@ -1,0 +1,131 @@
+/**
+ * Photon Duality — frosted glass floating over a living canvas of wave-
+ * particle duality: yellow and blue photons drift over a near-black
+ * field, each cycling between a collapsed localized point and a spread
+ * standing-wave packet (particles become waves, waves become particles;
+ * AmbientBackground engine, "duality" GPU scene — WebGPU → WebGL2,
+ * Canvas2D fallback).
+ *
+ * Recipe:
+ *  - Background: the canvas scene animates behind everything; a static
+ *    CSS wash sits underneath as the pre-canvas fallback — a warm pool
+ *    and a cool pool facing each other across the dark.
+ *  - Surfaces: translucent neutral-black glass with backdrop blur,
+ *    specular top edge — the same frost structure as the other living
+ *    themes.
+ *  - Accents: the duality palette (photon yellow ↔ photon blue).
+ *
+ * The main stage stays near-transparent so the photons breathe through;
+ * chrome and cards float above it as frosted panes. The canvas handles
+ * ALL motion — these styles are deliberately static.
+ */
+
+html[data-theme="photon-duality"] {
+	/* Near-black neutral base — the photons are the only light */
+	--bg-deepest: #050409;
+	--bg-deep: rgba(9, 8, 14, 0.66);
+	--bg-surface: rgba(12, 11, 18, 0.6);
+	--bg-elevated: rgba(18, 16, 26, 0.58);
+	--bg-highlight: rgba(26, 23, 36, 0.62);
+	--bg-hover: rgba(34, 30, 46, 0.68);
+
+	/* Text — warm white under photon light */
+	--text-primary: #f5f2ea;
+	--text-secondary: #b9c0cf;
+	--text-tertiary: #6f7688;
+	--text-inverse: #0a0910;
+
+	/* Accents — the duality: photon yellow ↔ photon blue */
+	--accent: #ffd65a;
+	--accent-hover: #ffe38a;
+	--accent-dim: rgba(255, 214, 90, 0.14);
+	--accent-subtle: rgba(96, 165, 250, 0.1);
+	--accent-2: #60a5fa;
+	--accent-3: #9cc8ff;
+
+	/* Status tuned for the photon palette */
+	--status-new: #fde047;
+	--status-in-progress: #ffcf4d;
+	--status-checked-in: #60a5fa;
+	--status-completed: #34d399;
+	--status-blocked: #ff5d7a;
+	--status-cancelled: #9aa0ae;
+	--status-deployed: #8ab8ff;
+
+	--priority-urgent: #ff5d7a;
+	--priority-high: #ff9d5c;
+	--priority-normal: #fde047;
+	--priority-low: #34d399;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(255, 236, 200, 0.14);
+	--border-subtle: rgba(255, 236, 200, 0.08);
+
+	/* Shadows: near-black drop + dual photon bloom */
+	--shadow-sm: 0 1px 2px rgba(2, 2, 4, 0.5);
+	--shadow-md: 0 4px 18px rgba(2, 2, 4, 0.42);
+	--shadow-lg: 0 14px 44px rgba(2, 2, 4, 0.52);
+	--shadow-glow: 0 0 24px rgba(255, 214, 90, 0.14);
+	--shadow-glow-strong: 0 0 34px rgba(96, 165, 250, 0.26);
+
+	/* Apple frost recipe — neutral-black tint with a warm/cool split */
+	--frost-blur: 30px;
+	--frost-saturate: 160%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 244, 214, 0.06),
+			rgba(255, 255, 255, 0.02) 38%,
+			rgba(96, 165, 250, 0.05)
+		),
+		rgba(8, 7, 13, 0.4);
+	/* Specular top edge — light falls from above */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.14),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.2),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 244, 214, 0.07),
+			rgba(255, 255, 255, 0.022) 40%,
+			rgba(96, 165, 250, 0.055)
+		),
+		rgba(9, 8, 14, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.16),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(11, 10, 17, 0.8);
+	--composer-tint-focus: rgba(14, 13, 22, 0.92);
+
+	color-scheme: dark;
+}
+
+/* Photon-Duality-specific layers (palette-tinted; not part of frost-base) */
+html[data-theme="photon-duality"] ::selection {
+	background: rgba(255, 214, 90, 0.3);
+	color: #fffdf4;
+}
+
+/* ── Static dual-photon wash (pre-canvas fallback / depth layer) ──── */
+/* A warm pool and a cool pool facing each other across the dark — the
+   canvas takes over with the living photons; this only shows pre-boot.
+   Deliberately NOT animated — all motion lives in the canvas layer. */
+html[data-theme="photon-duality"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(34% 30% at 30% 32%, rgba(255, 214, 90, 0.06) 0%, transparent 70%),
+		radial-gradient(34% 30% at 70% 68%, rgba(96, 165, 250, 0.07) 0%, transparent 70%),
+		radial-gradient(46% 40% at 50% 50%, rgba(255, 246, 220, 0.03) 0%, transparent 74%);
+}

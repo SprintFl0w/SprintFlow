@@ -1,0 +1,283 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+./frontend/.svelte-kit
+./frontend/playwright-report
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+poetry.toml
+.pdm-python
+# PyInstaller
+#  Usually these files are written by a python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+.python-version
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+#Pipfile.lock
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env*
+!.env.*.example
+!.env.testing
+!tools/deploy/docker/.env.docker
+!deploy/voice/.env.template
+# committed build-time default: the multi-host analytics website id (public —
+# it is baked into every served page anyway; no secrets)
+!frontend/.env.production
+
+# transcribe-server — standalone open-source repo, nested here for convenience
+# (own git history; lives at ../transcribe-server when published)
+/transcribe-server/
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.venv
+/media/
+!media/.gitkeep
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+.cursor/
+# vscode
+# .vscode
+.venv
+TODO.md
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+tsconfig.tsbuildinfo
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# temporary files
+tmp/
+temp/
+
+# built files from the web UI
+src/py/app/server/static/web/*
+.vite
+public/hot
+public/bundle
+
+pdm-python
+db.duckdb
+local.duckdb
+
+requirements.txt
+!deploy/voice/requirements.txt
+dist-ssr
+*.local
+src/js/web/.litestar.json
+src/js/web/public/hot
+
+# Email template build output
+src/py/app/server/static/email/
+src/js/templates/node_modules/
+src/js/py/app/server/static/
+
+# AI agent symlinks (AGENTS.md is tracked, tool-specific symlinks are not)
+CLAUDE.md
+GEMINI.md
+AGENT.md
+.gemini/
+.claude/
+.agent/
+.geminiignore
+specs/
+.venv
+# SvelteKit build output
+backend/src/js/svelte-web/.svelte-kit/
+
+# AI agent continuation files
+.omo/
+
+# Static build artifacts
+backend/static/
+
+
+# webhook e2e scratch dir (throwaway tokens/keys)
+.tmp-e2e/
+
+# theme/e2e screenshot captures (theme-light-shots.tmp.mjs output)
+.tmp-shots/
+
+# CI deploy keys / local secrets (never commit)
+.deploy_key_ci*
+.admin-pw.tmp
+.login-b64.tmp
+.known_hosts
+.tmp-ar/
+
+# local secrets
+.parakeet-stt-key
+.livekit-key.tmp
+.livekit-secret.tmp
+
+# CI/QA token caches
+backend/scripts/.tmp-qa-token
+headers.txt
+
+# Runtime-uploaded files (never commit test uploads again — 2026/10:
+# feat/universal-attachments accidentally tracked backend/storage/attachments)
+backend/storage/
+
+# doodle renderer visual harness (esbuild bundle — regenerate from
+# frontend/.tmp-doodle-verify: bunx esbuild src/lib/services/calls/doodle-render.ts
+#   --bundle --format=iife --global-name=DoodleRender --outfile=.tmp-doodle-verify/doodle-render.js)
+frontend/.tmp-doodle-verify/doodle-render.js
+
+# throwaway e2e run artifacts (arrival-*.png, fixture dumps)
+frontend/.tmprun/
+
+# generated scaffold accidentally nested under backend/src/js
+backend/src/js/svelte-web/src/
+
+test_screenshots
+tmp-align/
+.ak-upgrade/
+.wt-*
+
+# marketing site build artifacts (marketing/web, SvelteKit + bun)
+marketing/web/.svelte-kit/
+marketing/web/.bun-install/
+marketing/web/.bun-tmp/
+# gitframes film render artifacts (regenerate: npm run render in marketing/video)
+marketing/video/output/
+
+# --- secret hygiene (purged via git-filter-repo 2026-12-12) ---
+# SSH keypair that was accidentally committed; keep it out forever.
+.ssh/
+# one-off session/token artifacts captured during the 2026-09 CI incident
+.prod-session.json
+.lobby-test-token
+.tmp-deploy-note.md
+backend/.tmp-qa-token
+backend/scripts/.tmp-qa-token
+frontend/.lk-admin.tmp
+frontend/.lk-join.tmp
+*.tmp-qa-token
+.lk-*.tmp

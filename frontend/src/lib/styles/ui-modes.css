@@ -1,0 +1,261 @@
+/* ══════════════════════════════════════════════════════════════════════
+   ui-modes.css — DESKTOP UI MODES (Settings → Appearance)
+
+   CONTRACT
+   ────────
+   The mode lands as `data-ui-mode="compact|minimal"` on <html> (see
+   lib/utils/ui-mode.svelte.ts), set pre-paint. ABSENCE of the attribute
+   IS the default "expert" chrome — expert therefore needs ZERO CSS here,
+   and first runs / invalid stored values degrade to it safely.
+
+   • expert   no attribute → no rules in this file apply → today's layout.
+   • compact  density pass: everything stays visible, paddings/gaps shrink.
+   • minimal  low-priority chrome hidden — a mirror of the merged mobile
+              hide-list (phones diet) at ALL desktop widths.
+
+   PHONES (≤767px) IGNORE THE MODE: every rule below lives inside a
+   `@media (min-width: 768px)` gate, so even if the pre-paint script sets
+   the attribute on a phone (it cannot know the width yet), the mobile
+   foundation in app.css + the components' own ≤767px blocks always win.
+   (No max-width media queries in this file by design — desktop modes only.)
+
+   SPECIFICITY / !important POLICY
+   ───────────────────────────────
+   Plain overrides first: `html[data-ui-mode=…] .class` (0,2,1) already
+   out-ranks a Svelte-scoped single-compound rule (`.class.svelte-x` =
+   0,2,0). `!important` is added ONLY where it is provably required:
+   a) the component's own rule carries extra compounds (hash-boosted
+      beyond the override, e.g. `.message.bot .message-avatar` → 0,5,0),
+   b) the value is set INLINE (avatar `size={36}` → style="width:36px"),
+   c) two scoped rules tie with ours and the later-injected component
+      style would win the source-order race.
+   Themes define colors/tokens, never these layout properties, and no
+   theme sets --topbar-h — the attribute-scoped :root override is safe.
+
+   Selector notes: every class below was verified against the component
+   markup (Svelte scope hashes don't block a global match — the plain
+   class names survive into the DOM).
+   ══════════════════════════════════════════════════════════════════════ */
+
+@media (min-width: 768px) {
+	/* ══════════════════════════════════════════════════════════════
+	   COMPACT — same chrome, tighter density
+	   ══════════════════════════════════════════════════════════════ */
+
+	/* Top strip + sidebar logo block consume --topbar-h (base 40px). */
+	html[data-ui-mode="compact"] {
+		--topbar-h: 34px;
+	}
+
+	/* ── Task rows: 7px 10px → 4px 8px (TaskCard .card-main) ─────────── */
+	html[data-ui-mode="compact"] .task-card .card-main {
+		padding: 4px 8px;
+	}
+
+	/* ── Board section headers + sub-headers: −2px block spacing,
+	      caps title one step (StreamTaskBoard .section-header /
+	      .sub-header / .section-title; the Sidebar reuses .section-title
+	      and densifies identically) ─────────────────────────────────── */
+	html[data-ui-mode="compact"] .section-header {
+		margin-bottom: 4px;
+	}
+	html[data-ui-mode="compact"] .section-title {
+		font-size: 10px;
+	}
+	html[data-ui-mode="compact"] .sub-header {
+		margin: 4px 0;
+		font-size: 9px;
+	}
+
+	/* ── Chat rows: gap 12 → 8, bot/mention rails −1px, list rhythm
+	      −25% (ChatBox .message / ChatMessageList .messages-list).
+	      !important on the list box: the compact-composer rule
+	      (`.chat-container.compact .messages-list.svelte-x`, 0,3,1) ties
+	      ours and would win the injection-order race. Padding-BLOCK only
+	      — the horizontal side keeps the chat's own centered 880px
+	      column (`.chat-container.compact`) intact, so density comes
+	      from the vertical rhythm + the tightened composer, not from
+	      breaking the chat's signature centering. The composer overlay
+	      + input also tighten (SharedComposer .composer-overlay
+	      0 16px 14px → 0 12px 8px; .input-container 10px 12px 8px →
+	      6px 10px 5px, radius 20 → 14). ─────────────────────────────── */
+	html[data-ui-mode="compact"] .chat-container .message {
+		gap: 8px;
+	}
+	html[data-ui-mode="compact"] .chat-container .message.bot,
+	html[data-ui-mode="compact"] .chat-container .message.mentioned {
+		padding: 4px 8px;
+	}
+	html[data-ui-mode="compact"] .chat-container .messages-list {
+		padding-top: 10px !important;
+		/* The bottom reserve tracks the floating composer's REAL height
+		   (--sf-composer-h, published by chat/composer-reserve.ts) — a
+		   static pad let the typing pill / reply banner grow the overlay
+		   over the newest rows in this density too. 26px = the base gap
+		   the static 104px left for compact's tighter composer (base
+		   overlay 78px), so the base layout is byte-identical. */
+		padding-bottom: max(104px, calc(var(--sf-composer-h, 0px) + 26px)) !important;
+	}
+	html[data-ui-mode="compact"] .composer-overlay {
+		padding: 0 12px 8px !important;
+	}
+	html[data-ui-mode="compact"] .composer-overlay .input-container {
+		padding: 6px 10px 5px;
+		border-radius: 14px;
+	}
+
+	/* ── Meta line + list rhythm: the visible density levers. The meta
+	      classes live in ChatMessageMeta (scoped); the sender/time sizes
+	      mirror its own ≤767px block minus a pixel. The text line-height
+	      (ChatMessageBody .message-text 1.5 → 1.32) is what actually
+	      shrinks multi-line rows. ───────────────────────────────────── */
+	html[data-ui-mode="compact"] .chat-container .messages-list {
+		gap: 2px !important;
+	}
+	html[data-ui-mode="compact"] .chat-container .message-meta {
+		margin-bottom: 1px;
+	}
+	html[data-ui-mode="compact"] .chat-container .message-sender {
+		font-size: 13px;
+	}
+	html[data-ui-mode="compact"] .chat-container .message-time {
+		font-size: 10px;
+	}
+	html[data-ui-mode="compact"] .chat-container .message-text {
+		font-size: 12.5px;
+		line-height: 1.32;
+	}
+
+	/* ── Avatars 30px slot → 24px (the row-height lever: a single-line
+	      row is content-driven, so only a smaller avatar + tighter meta
+	      line actually shrink it). The wrapper is scoped AND hash-boosted
+	      for bots (.message.bot .message-avatar.svelte-x → 0,5,0), and
+	      the inner size comes from the `size={36}` prop as an INLINE
+	      style — both need !important. SprintyAvatar sizes via an inline
+	      custom property (--sprinty-size). ──────────────────────────── */
+	html[data-ui-mode="compact"] .chat-container .message-avatar {
+		width: 24px !important;
+		height: 24px !important;
+	}
+	html[data-ui-mode="compact"] .message-avatar .user-avatar-wrap {
+		width: 24px !important;
+		height: 24px !important;
+	}
+	html[data-ui-mode="compact"] .message-avatar .sprinty-avatar {
+		--sprinty-size: 24px !important;
+	}
+
+	/* ── Sidebar tree rows: vertical padding −2px (SidebarStreamRow
+	      .stream-item 6px → 4px, SidebarTopicRow .topic-item 3px → 1px)
+	      ────────────────────────────────────────────────────────────── */
+	html[data-ui-mode="compact"] .stream-item {
+		padding-top: 4px;
+		padding-bottom: 4px;
+	}
+	html[data-ui-mode="compact"] .topic-item {
+		padding-top: 1px;
+		padding-bottom: 1px;
+	}
+
+	/* ── Sprint strip: 5px 16px → 3px 12px ───────────────────────────── */
+	html[data-ui-mode="compact"] .sprint-strip {
+		padding: 3px 12px;
+	}
+
+	/* ── Stream view header: 8px 16px → 6px 12px ─────────────────────── */
+	html[data-ui-mode="compact"] .stream-view-header {
+		padding: 6px 12px;
+	}
+
+	/* ── Dialogs: body 20px → 16px (−20%); header/footer untouched ───── */
+	html[data-ui-mode="compact"] .dialog-body {
+		padding: 16px;
+	}
+
+	/* ══════════════════════════════════════════════════════════════
+	   MINIMAL — low-priority chrome hidden (desktop mirror of the
+	   merged mobile hide-list). Function is KEPT: progress/status
+	   triggers, title, 💬 unread + desc pills, filters, menus.
+	   display:none must be !important — the same elements carry
+	   scoped display:flex rules that would out-rank a plain hide.
+	   ══════════════════════════════════════════════════════════════ */
+
+	/* ── Stream header (+page.svelte): description + inline stats ────── */
+	html[data-ui-mode="minimal"] .stream-desc-wrap,
+	html[data-ui-mode="minimal"] .stream-stats-inline {
+		display: none !important;
+	}
+
+	/* ── Task rows (TaskCard + TaskCardMenus — the exact classes the
+	      ≤767px blocks hide): participants, assignee, due (anchor +
+	      chip), hover-only icon chrome, updated stamp, spacer, and the
+	      priority trigger ENTIRELY (2026-10 user ask: on Minimal the
+	      priority reads as ROW COLOR — see the .priority-urgent/.high
+	      accent rules below — never as an icon). The 💬 desc/unread
+	      meta-chips and the status/progress triggers stay. ─────────── */
+	html[data-ui-mode="minimal"] .task-card .people,
+	html[data-ui-mode="minimal"] .task-card .assignee-anchor,
+	html[data-ui-mode="minimal"] .task-card .due-anchor,
+	html[data-ui-mode="minimal"] .task-card .meta-chip.due,
+	html[data-ui-mode="minimal"] .task-card .desc-slot-spacer,
+	html[data-ui-mode="minimal"] .task-card .updated,
+	html[data-ui-mode="minimal"] .task-card .icon-btn.subtle,
+	html[data-ui-mode="minimal"] .task-card .front-meta {
+		display: none !important;
+	}
+
+	/* Priority as ROW COLOR (2026-10 user ask, same as mobile): RAISED
+	   priorities (urgent #F44336 / high #FFCC32 — the PRIORITY_META
+	   palette the emoji dots already use) carry a 3px inset accent bar +
+	   faint tint on the row. Normal/low/trivial stay neutral. Colors are
+	   the canonical priority palette (emoji-utils PRIORITY_META). */
+	html[data-ui-mode="minimal"] .task-card.priority-urgent { --priority-color: #f44336; }
+	html[data-ui-mode="minimal"] .task-card.priority-high { --priority-color: #ffcc32; }
+	html[data-ui-mode="minimal"] .task-card.priority-urgent .card-main,
+	html[data-ui-mode="minimal"] .task-card.priority-high .card-main {
+		/* (0,4,1) — out-specificifies every .card-main rule in TaskCard */
+		border-left: 3px solid var(--priority-color, var(--accent));
+		background: color-mix(in srgb, var(--priority-color, var(--accent)) 7%, transparent);
+		border-radius: 4px;
+	}
+
+	/* Tag chip row: informational-only on the row (board filtering lives
+	   in the filter bar). The mobile "+n 🏷" expander (.tags-more) only
+	   renders ≤767px, so there is nothing to keep on desktop — the chips
+	   go the way the mobile diet took them. ─────────────────────────── */
+	html[data-ui-mode="minimal"] .task-card .tag-anchor {
+		display: none !important;
+	}
+
+	/* ── SprintStrip: keep name, ACTIVE badge, the % meta and the menu
+	      buttons; hide the meta TAIL (left-days · velocity · date range),
+	      the progress bar and the planner toggle. The sibling selector
+	      keeps the FIRST .sprint-meta (the % one) alive. ─────────────── */
+	html[data-ui-mode="minimal"] .sprint-strip .sprint-meta ~ .sprint-meta,
+	html[data-ui-mode="minimal"] .sprint-strip .progress-track,
+	html[data-ui-mode="minimal"] .sprint-strip .planner-toggle {
+		display: none !important;
+	}
+
+	/* ── Board: the keyboard-mode dot in the list toolbar (an empty,
+	      title-only span — purely informational) ─────────────────────── */
+	html[data-ui-mode="minimal"] .list-toolbar .board-mode {
+		display: none !important;
+	}
+
+	/* ── Composer/keyboard hint chrome (SharedComposer .composer-hints,
+	      chat + lobby .input-hint kbd rows). Message META is identity —
+	      it stays; only hints go. ───────────────────────────────────── */
+	html[data-ui-mode="minimal"] .composer-hints,
+	html[data-ui-mode="minimal"] .input-hint {
+		display: none !important;
+	}
+
+	/* ── Lobby #short-id chips (LobbyFeed .msg-short-id — same hide the
+	      mobile pass shipped). Chat rows keep theirs (message identity).
+	      Scoped to the lobby via its .lobby root so the chat's chips are
+	      untouched. ─────────────────────────────────────────────────── */
+	html[data-ui-mode="minimal"] .lobby .msg-short-id {
+		display: none !important;
+	}
+}

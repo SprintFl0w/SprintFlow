@@ -1,0 +1,120 @@
+/**
+ * Code syntax highlighting theme (highlight.js) — SprintFlow dark palette.
+ *
+ * Token colors are derived from the design system (design-system.css):
+ * purples for keywords, oranges/ambers for literals, blues for types,
+ * greens for strings, grays for comments. Scoped under the containers
+ * that render markdown so plain <code> chips are unaffected.
+ *
+ * Every token color rides a --hljs-* variable (defaults = the original
+ * dark palette, so existing themes are untouched); light themes override
+ * the variables in themes/light.css. Inline <code> chips keep
+ * var(--tag-*) — they are NOT part of this palette.
+ */
+
+/* Token palette — DARK defaults at :root (the original hardcoded colors,
+ * untouched for existing themes). Light themes re-declare these on
+ * html[data-theme=…] which out-ranks :root regardless of import order. */
+:root {
+	--hljs-comment: #5c5f73;
+	--hljs-keyword: #a78bfa;
+	--hljs-type: #60a5fa;
+	--hljs-function: #818cf8;
+	--hljs-string: #34d399;
+	--hljs-number: #fb923c;
+	--hljs-punctuation: #8b8fa3;
+	--hljs-deletion: #f87171;
+}
+
+/* Base code text; token colors inherit the palette above. */
+.markdown-content pre code,
+.message-text pre code,
+.sf-code pre code {
+	display: block;
+	overflow-x: auto;
+	padding: 0;
+	background: transparent;
+	color: var(--text-primary, #f0f0f3);
+	/* Follow the UI's mono token: this used to hard-code "Space Mono", which
+	   the app no longer loads (the UI face is DM Mono now), so code blocks
+	   silently fell back to whatever monospace the OS happened to have. */
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+/* Comments, quotes, meta */
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+	color: var(--hljs-comment, #5c5f73);
+	font-style: italic;
+}
+
+/* Keywords, selectors, tags, literals like true/false/None */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag,
+.hljs-formula {
+	color: var(--hljs-keyword, #a78bfa);
+}
+
+/* Built-ins, class names, types, titles */
+.hljs-name,
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-title.class_,
+.hljs-built_in,
+.hljs-builtin-name {
+	color: var(--hljs-type, #60a5fa);
+}
+
+/* Function/method names */
+.hljs-title,
+.hljs-title.function_,
+.hljs-section {
+	color: var(--hljs-function, #818cf8);
+}
+
+/* Strings, chars, template substitutions */
+.hljs-string,
+.hljs-regexp,
+.hljs-symbol,
+.hljs-addition {
+	color: var(--hljs-string, #34d399);
+}
+
+/* Numbers, booleans, constants, attributes */
+.hljs-number,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-selector-attr,
+.hljs-selector-class,
+.hljs-selector-id {
+	color: var(--hljs-number, #fb923c);
+}
+
+/* Punctuation, operators, bullets — slightly dimmer than text */
+.hljs-punctuation,
+.hljs-operator,
+.hljs-bullet,
+.hljs-link {
+	color: var(--hljs-punctuation, #8b8fa3);
+}
+
+/* Emphasis tokens */
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: 700;
+}
+
+/* Diff-ish and removal */
+.hljs-deletion {
+	color: var(--hljs-deletion, #f87171);
+}

@@ -1,0 +1,128 @@
+/**
+ * Spice Flow — frosted glass floating over a living canvas desert
+ * night: a black eclipse wearing a hot amber photon ring and a wide
+ * burnt-orange corona, while melange dust drifts on the wind (the
+ * "spice" GPU scene — WebGPU → WebGL2, Canvas2D fallback). Inspired by
+ * the DUNE mark. "The spice must flow."
+ *
+ * Recipe:
+ *  - Background: the canvas scene animates behind everything; a static
+ *    CSS desert-night wash sits underneath as the pre-canvas fallback.
+ *  - Surfaces: translucent smoked-glass with backdrop blur, specular
+ *    top edge — the same frost structure as the other living themes,
+ *    tinted warm instead of midnight.
+ *  - Accents: spice palette (amber → burnt orange → melange gold).
+ *
+ * The main stage stays near-transparent so the desert breathes
+ * through; chrome and cards float above it as frosted panes. The
+ * canvas handles ALL motion — these styles are deliberately static.
+ */
+
+html[data-theme="spice-flow"] {
+	/* Desert-night base — surfaces stay readable over the eclipse */
+	--bg-deepest: #060302;
+	--bg-deep: rgba(10, 5, 3, 0.66);
+	--bg-surface: rgba(16, 9, 5, 0.6);
+	--bg-elevated: rgba(24, 13, 7, 0.58);
+	--bg-highlight: rgba(36, 20, 10, 0.62);
+	--bg-hover: rgba(48, 27, 14, 0.68);
+
+	/* Text — warm sand under amber light */
+	--text-primary: #fdf3e3;
+	--text-secondary: #d4b896;
+	--text-tertiary: #8a6f52;
+	--text-inverse: #140903;
+
+	/* Accents — spice: amber → burnt orange → melange gold */
+	--accent: #ffa94d;
+	--accent-hover: #ffc078;
+	--accent-dim: rgba(255, 169, 77, 0.14);
+	--accent-subtle: rgba(255, 122, 26, 0.1);
+	--accent-2: #ff7a1a;
+	--accent-3: #e8c47a;
+
+	/* Status tuned for the spice palette */
+	--status-new: #ffd166;
+	--status-in-progress: #ff9d5c;
+	--status-checked-in: #67e8f9;
+	--status-completed: #34d399;
+	--status-blocked: #ff5d7a;
+	--status-cancelled: #b8a58c;
+	--status-deployed: #c48bfa;
+
+	--priority-urgent: #ff5d7a;
+	--priority-high: #ff9d5c;
+	--priority-normal: #ffd166;
+	--priority-low: #34d399;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(255, 214, 165, 0.16);
+	--border-subtle: rgba(255, 214, 165, 0.09);
+
+	/* Shadows: deep desert drop + spice bloom */
+	--shadow-sm: 0 1px 2px rgba(2, 1, 0, 0.5);
+	--shadow-md: 0 4px 18px rgba(2, 1, 0, 0.42);
+	--shadow-lg: 0 14px 44px rgba(2, 1, 0, 0.52);
+	--shadow-glow: 0 0 24px rgba(255, 169, 77, 0.16);
+	--shadow-glow-strong: 0 0 34px rgba(255, 122, 26, 0.28);
+
+	/* Apple frost recipe — smoked-amber tint */
+	--frost-blur: 30px;
+	--frost-saturate: 170%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 244, 224, 0.07),
+			rgba(255, 244, 224, 0.02) 38%,
+			rgba(210, 130, 60, 0.05)
+		),
+		rgba(14, 7, 3, 0.36);
+	/* Specular top edge — light falls from above */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 236, 204, 0.15),
+		inset 0 -1px 0 rgba(255, 236, 204, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 236, 204, 0.21),
+		inset 0 -1px 0 rgba(255, 236, 204, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 244, 224, 0.08),
+			rgba(255, 244, 224, 0.025) 40%,
+			rgba(210, 130, 60, 0.055)
+		),
+		rgba(12, 6, 3, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 236, 204, 0.17),
+		inset 0 -1px 0 rgba(255, 236, 204, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(18, 10, 5, 0.8);
+	--composer-tint-focus: rgba(22, 12, 6, 0.92);
+
+	color-scheme: dark;
+}
+
+/* Spice-Flow-specific layers (palette-tinted; not part of frost-base) */
+html[data-theme="spice-flow"] ::selection {
+	background: rgba(255, 169, 77, 0.3);
+	color: #fff8ec;
+}
+
+/* ── Static desert-night wash (pre-canvas fallback / depth layer) ── */
+/* Deliberately NOT animated — all motion lives in the canvas layer. */
+html[data-theme="spice-flow"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(30% 26% at 50% 50%, rgba(255, 122, 26, 0.1) 0%, transparent 62%),
+		radial-gradient(24% 20% at 50% 50%, rgba(255, 179, 71, 0.07) 0%, transparent 55%),
+		radial-gradient(46% 40% at 14% 86%, rgba(201, 111, 46, 0.06) 0%, transparent 72%),
+		radial-gradient(42% 36% at 86% 12%, rgba(232, 196, 122, 0.05) 0%, transparent 74%);
+}

@@ -1,0 +1,193 @@
+services:
+  cache:
+    image: valkey/valkey:latest
+    ports:
+      - "16379:6379"
+    hostname: cache
+    command: redis-server --appendonly yes
+    volumes:
+      - cache-data:/data
+    environment:
+      ALLOW_EMPTY_PASSWORD: "yes"
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      interval: 1s
+      timeout: 3s
+      retries: 30
+  db:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "15432:5432"
+    hostname: db
+    environment:
+      POSTGRES_PASSWORD: "app"
+      POSTGRES_USER: "app"
+      POSTGRES_DB: "app"
+    volumes:
+      - db-data:/var/lib/postgresql
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test:
+        - CMD
+        - pg_isready
+        - -U
+        - app
+      interval: 2s
+      timeout: 3s
+      retries: 40
+  caddy:
+    image: caddy:latest
+    restart: unless-stopped
+    network_mode: "host"
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./frontend/static:/static
+      # - ./deploy/caddy/cert.pem:/etc/caddy/cert.pem
+      # - ./deploy/caddy/key.pem:/etc/caddy/key.pem
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data  # Mounts a local directory named 'caddy_data'
+    env_file:
+      - ./backend/.env
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "18025:8025"  # Web UI
+      - "11025:1025"  # SMTP server
+    hostname: mailpit
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test:
+        - CMD
+        - sh
+        - -c
+        - "wget --no-verbose --tries=1 --spider http://localhost:8025/livez || exit 1"
+      interval: 10s
+      timeout: 5s
+      retries: 3
+  storage:
+    # PGSTY Silo — S3-compatible object storage (community-maintained MinIO
+    # fork; 100% S3/MinIO-compatible: MINIO_* env, /minio/* routes, .minio.sys).
+    # https://github.com/pgsty/silo — releases are pinned, never :latest, per
+    # the silo ops guide.
+    image: pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+    command: server /data --console-address ":9001"
+    ports:
+      - "19000:9000"   # S3 API
+      - "19001:9001"   # Web Console
+    hostname: storage
+    environment:
+      # silo enforces the MinIO root-credential policy: user >= 3 chars,
+      # password >= 8 chars (rustfs accepted "app"/"app" — silo does not).
+      MINIO_ROOT_USER: "app"
+      MINIO_ROOT_PASSWORD: "appdev12345"
+    volumes:
+      - storage-data:/data
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -f
+        - http://localhost:9000/minio/health/live
+      interval: 10s
+      timeout: 5s
+      retries: 3
+  # ── Self-hosted analytics (Umami) ──────────────────────────────────────────
+  # Cookieless, aggregate-only. The browser NEVER reaches umami directly:
+  # the Litestar backend proxies /script.js + /api/send same-origin
+  # (backend/src/py/app/lib/analytics.py) — see docs/ANALYTICS.md.
+  # Requires in backend/.env BEFORE first `up -d umami` (the DB volume
+  # initializes from it once; changing later is ignored until wiped):
+  #   UMAMI_DB_PASSWORD=<openssl rand -hex 16>
+  #   UMAMI_APP_SECRET=<openssl rand -hex 32>
+  umami:
+    image: ghcr.io/umami-software/umami:postgresql-latest
+    restart: unless-stopped
+    ports:
+      - "13111:3000" # dashboard only — tracking itself is same-origin proxied
+    expose:
+      - "3000"
+    environment:
+      DATABASE_TYPE: postgresql
+      DATABASE_URL: postgresql://umami:${UMAMI_DB_PASSWORD}@umami-db:5432/umami
+      PORT: "3000"
+      # Mandatory on current releases; boot-loops without it.
+      APP_SECRET: ${UMAMI_APP_SECRET}
+    depends_on:
+      - umami-db
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: 0.5
+          memory: 256M
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  umami-db:
+    # Internal analytics store — no published ports.
+    image: postgres:16-alpine
+    restart: unless-stopped
+    expose:
+      - "5432"
+    environment:
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${UMAMI_DB_PASSWORD}
+      POSTGRES_DB: umami
+    volumes:
+      - umami-db-data:/var/lib/postgresql/data
+    # Postgres's entrypoint switches to the postgres user and owns its data
+    # dir; these five caps are the minimum that works under cap_drop: ALL.
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: 0.5
+          memory: 256M
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  db-data: {}
+  cache-data: {}
+  storage-data: {}
+  caddy_data: {}
+  umami-db-data: {}

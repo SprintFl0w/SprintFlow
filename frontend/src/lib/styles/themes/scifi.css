@@ -1,0 +1,204 @@
+/**
+ * SciFi set — the two deep-space themes that survived the catalog
+ * prune, under neutral sci-fi names (no franchise references):
+ *
+ *  - void-tempest: a turbulent storm of raw energy swirling around a
+ *    dark maw (the `warp` scene).
+ *  - astral-beacon: a colossal column of golden light rising from the
+ *    base with expanding ripples (the `beacon` scene).
+ *
+ * Both are frost themes; the canvas handles ALL motion — these styles
+ * are deliberately static.
+ */
+
+/* ===== Void Tempest — the storm at the edge of spacetime ===== */
+html[data-theme="void-tempest"] {
+	--bg-deepest: #0a0112;
+	--bg-deep: rgba(16, 4, 28, 0.66);
+	--bg-surface: rgba(24, 6, 40, 0.6);
+	--bg-elevated: rgba(34, 10, 54, 0.58);
+	--bg-highlight: rgba(46, 16, 70, 0.62);
+	--bg-hover: rgba(58, 22, 86, 0.68);
+
+	--text-primary: #f3e8ff;
+	--text-secondary: #cda8e8;
+	--text-tertiary: #8a63a8;
+	--text-inverse: #14041f;
+
+	--accent: #e040fb;
+	--accent-hover: #f068ff;
+	--accent-dim: rgba(224, 64, 251, 0.14);
+	--accent-subtle: rgba(124, 77, 255, 0.1);
+	--accent-2: #7c4dff;
+	--accent-3: #00e5ff;
+
+	--status-new: #ff6ec7;
+	--status-in-progress: #b388ff;
+	--status-checked-in: #00e5ff;
+	--status-completed: #69f0ae;
+	--status-blocked: #ff1744;
+	--status-cancelled: #9a8ab0;
+	--status-deployed: #e040fb;
+
+	--priority-urgent: #ff1744;
+	--priority-high: #b388ff;
+	--priority-normal: #ff6ec7;
+	--priority-low: #69f0ae;
+
+	--border-default: rgba(220, 160, 255, 0.16);
+	--border-subtle: rgba(220, 160, 255, 0.09);
+
+	--shadow-sm: 0 1px 2px rgba(4, 0, 8, 0.5);
+	--shadow-md: 0 4px 18px rgba(4, 0, 8, 0.42);
+	--shadow-lg: 0 14px 44px rgba(4, 0, 8, 0.52);
+	--shadow-glow: 0 0 24px rgba(224, 64, 251, 0.16);
+	--shadow-glow-strong: 0 0 34px rgba(124, 77, 255, 0.28);
+
+	--frost-blur: 30px;
+	--frost-saturate: 175%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(248, 235, 255, 0.08),
+			rgba(248, 235, 255, 0.022) 38%,
+			rgba(150, 80, 255, 0.055)
+		),
+		rgba(12, 2, 20, 0.36);
+	--frost-edge:
+		inset 0 1px 0 rgba(240, 220, 255, 0.15),
+		inset 0 -1px 0 rgba(240, 220, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(240, 220, 255, 0.21),
+		inset 0 -1px 0 rgba(240, 220, 255, 0.06);
+
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(248, 235, 255, 0.09),
+			rgba(248, 235, 255, 0.028) 40%,
+			rgba(150, 80, 255, 0.06)
+		),
+		rgba(8, 1, 14, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(240, 220, 255, 0.17),
+		inset 0 -1px 0 rgba(240, 220, 255, 0.05);
+
+	--composer-tint: rgba(18, 5, 30, 0.8);
+	--composer-tint-focus: rgba(22, 7, 36, 0.92);
+
+	color-scheme: dark;
+}
+
+html[data-theme="void-tempest"] ::selection {
+	background: rgba(224, 64, 251, 0.3);
+	color: #fdf2ff;
+}
+
+html[data-theme="void-tempest"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(32% 28% at 50% 50%, rgba(255, 62, 200, 0.08) 0%, transparent 62%),
+		radial-gradient(48% 42% at 50% 50%, rgba(124, 77, 255, 0.1) 0%, transparent 72%),
+		radial-gradient(40% 34% at 14% 88%, rgba(0, 229, 255, 0.05) 0%, transparent 72%);
+}
+
+/* ===== Astral Beacon — the lighthouse of the void ===== */
+html[data-theme="astral-beacon"] {
+	--bg-deepest: #0a0803;
+	--bg-deep: rgba(18, 14, 6, 0.66);
+	--bg-surface: rgba(26, 20, 9, 0.6);
+	--bg-elevated: rgba(36, 28, 12, 0.58);
+	--bg-highlight: rgba(48, 38, 17, 0.62);
+	--bg-hover: rgba(60, 47, 22, 0.68);
+
+	--text-primary: #fdf3d8;
+	--text-secondary: #d8c48e;
+	--text-tertiary: #96825a;
+	--text-inverse: #140f04;
+
+	--accent: #d4af37;
+	--accent-hover: #ecc45c;
+	--accent-dim: rgba(212, 175, 55, 0.14);
+	--accent-subtle: rgba(201, 143, 46, 0.1);
+	--accent-2: #b8860b;
+	--accent-3: #ffefc0;
+
+	--status-new: #ffd166;
+	--status-in-progress: #e8a33d;
+	--status-checked-in: #67e8f9;
+	--status-completed: #c9a227;
+	--status-blocked: #e05252;
+	--status-cancelled: #a09070;
+	--status-deployed: #f0c75e;
+
+	--priority-urgent: #e05252;
+	--priority-high: #e8a33d;
+	--priority-normal: #ffd166;
+	--priority-low: #9ccc65;
+
+	--border-default: rgba(240, 210, 150, 0.16);
+	--border-subtle: rgba(240, 210, 150, 0.09);
+
+	--shadow-sm: 0 1px 2px rgba(3, 2, 0, 0.5);
+	--shadow-md: 0 4px 18px rgba(3, 2, 0, 0.42);
+	--shadow-lg: 0 14px 44px rgba(3, 2, 0, 0.52);
+	--shadow-glow: 0 0 24px rgba(212, 175, 55, 0.15);
+	--shadow-glow-strong: 0 0 34px rgba(201, 143, 46, 0.26);
+
+	--frost-blur: 30px;
+	--frost-saturate: 165%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 246, 220, 0.08),
+			rgba(255, 246, 220, 0.022) 38%,
+			rgba(200, 150, 60, 0.05)
+		),
+		rgba(14, 11, 4, 0.36);
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 238, 200, 0.16),
+		inset 0 -1px 0 rgba(255, 238, 200, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 238, 200, 0.22),
+		inset 0 -1px 0 rgba(255, 238, 200, 0.06);
+
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 246, 220, 0.09),
+			rgba(255, 246, 220, 0.028) 40%,
+			rgba(200, 150, 60, 0.055)
+		),
+		rgba(10, 8, 3, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 238, 200, 0.17),
+		inset 0 -1px 0 rgba(255, 238, 200, 0.05);
+
+	--composer-tint: rgba(20, 16, 7, 0.8);
+	--composer-tint-focus: rgba(24, 19, 9, 0.92);
+
+	color-scheme: dark;
+}
+
+html[data-theme="astral-beacon"] ::selection {
+	background: rgba(212, 175, 55, 0.3);
+	color: #fffbe8;
+}
+
+html[data-theme="astral-beacon"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(26% 60% at 50% 100%, rgba(255, 215, 122, 0.1) 0%, transparent 68%),
+		radial-gradient(46% 40% at 50% 100%, rgba(201, 143, 46, 0.08) 0%, transparent 72%),
+		radial-gradient(38% 32% at 12% 90%, rgba(212, 175, 55, 0.05) 0%, transparent 72%);
+}

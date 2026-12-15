@@ -1,0 +1,1615 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Oxygen+Mono&display=swap");
+
+@import "tailwindcss";
+
+/* Import Theme Files */
+@import "./lib/styles/themes/frost-base.css";
+@import "./lib/styles/ui-modes.css";
+@import "./lib/styles/themes/classic.css";
+@import "./lib/styles/themes/light.css";
+@import "./lib/styles/themes/vibrant.css";
+@import "./lib/styles/themes/neon-pirate.css";
+@import "./lib/styles/themes/aurora-frost.css";
+@import "./lib/styles/themes/sprintflow-frost.css";
+@import "./lib/styles/themes/obsidian-hex.css";
+@import "./lib/styles/themes/lava-lamp.css";
+@import "./lib/styles/themes/nebula.css";
+@import "./lib/styles/themes/obsidian-glass.css";
+@import "./lib/styles/themes/nebula-glass.css";
+@import "./lib/styles/themes/star-field.css";
+@import "./lib/styles/themes/sprintflow-flow.css";
+@import "./lib/styles/themes/spice-flow.css";
+@import "./lib/styles/themes/ion-stream.css";
+@import "./lib/styles/themes/cherenkov-pond.css";
+@import "./lib/styles/themes/photon-duality.css";
+@import "./lib/styles/themes/obsidian-variants.css";
+@import "./lib/styles/themes/scifi.css";
+@import "./lib/styles/themes/obsidian-blue.css";
+@import "./lib/styles/themes/obsidian-dual.css";
+@import "./lib/styles/themes/universe-travel.css";
+@import "./lib/styles/themes/alien-clouds.css";
+@import "./lib/styles/themes/rainfall-glass.css";
+@import "./lib/styles/themes/abyssal-glow.css";
+@import "./lib/styles/themes/eventide.css";
+@import "./lib/styles/themes/sunlit-shallows.css";
+@import "./lib/styles/themes/firefly-hollow.css";
+@import "./lib/styles/themes/kaleido-drift.css";
+@import "./lib/styles/themes/silk-mesh.css";
+
+/* Code syntax highlighting (highlight.js tokens) — SprintFlow palette */
+@import "./lib/styles/code-highlight.css";
+
+/* Shared GFM body styles (.md-gfm) for every non-chat markdown surface
+   — task view description, dashboard panels, board/edit previews. */
+@import "./lib/styles/markdown-gfm.css";
+
+/* Iosevka (2026-10-15 font request) is NOT on Google Fonts — its faces come
+   from jsDelivr serving the Fontsource package (@fontsource/iosevka, OFL).
+   FULL weight ramp 100–900 + real italics; the browser fetches a ~1MB face
+   only when a selected Iosevka UI actually renders that weight (same lazy
+   contract as the Google import above — font-display: swap + fallback). */
+@font-face {
+	font-family: "Iosevka";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 100;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-100-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: italic;
+	font-display: swap;
+	font-weight: 100;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-100-italic.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 200;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-200-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: italic;
+	font-display: swap;
+	font-weight: 200;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-200-italic.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 300;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-300-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: italic;
+	font-display: swap;
+	font-weight: 300;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-300-italic.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 400;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: italic;
+	font-display: swap;
+	font-weight: 400;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 500;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: italic;
+	font-display: swap;
+	font-weight: 500;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-500-italic.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 600;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: italic;
+	font-display: swap;
+	font-weight: 600;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-600-italic.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 700;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: italic;
+	font-display: swap;
+	font-weight: 700;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-700-italic.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 800;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-800-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: italic;
+	font-display: swap;
+	font-weight: 800;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-800-italic.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: normal;
+	font-display: swap;
+	font-weight: 900;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-900-normal.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Iosevka";
+	font-style: italic;
+	font-display: swap;
+	font-weight: 900;
+	src: url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/files/iosevka-latin-900-italic.woff2") format("woff2");
+}
+
+/* Default font settings (applied to all themes) */
+:root {
+	/* IBM Plex Mono replaced Space Mono (2026-09-30). Space Mono ships only
+	   400 and 700, so every 500/600 request in the app was matched to the
+	   400 face and the whole UI read as one thin sheet. Plex ships
+	   300/400/500/600/700 (plus italics to SemiBold), so the ramp below is
+	   answered by real cut faces top to bottom — measured per weight at
+	   16px: 400 → 8.9% ink, 500 → 11.5%, 600 → 12.4%, 700 → 14.3%, and an
+	   800 request clamps to the 700 face instead of synthesising one.
+	   Advance width is the same 0.6em grid Space Mono used, so no metric
+	   reflow came with the swap. */
+	--font: "IBM Plex Mono", ui-monospace, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+	/* Weight ramp. These four tokens are what 45 declarations across the app
+	   consume (`font-weight: var(--font-semibold)` …), and they were ONLY ever
+	   declared in design-system.css / typography.css — files no entry point
+	   imports. Every one of those declarations was therefore invalid at
+	   computed-value time and fell back to the inherited 400: the medium and
+	   semibold tiers never painted, most visibly in the sidebar and the
+	   doc/dashboard chrome. Defining them here (the stylesheet the layout
+	   actually imports) is the fix, with the values the design system always
+	   documented — now honoured, because the face covers the range. */
+	--font-normal: 400;
+	--font-medium: 500;
+	--font-semibold: 600;
+	--font-bold: 700;
+
+	/* Focus ring for form controls (tokenized 2026-10 — was hardcoded
+	   rgba(110,86,207,…) in 7+ component copies; themes may override). */
+	--focus-ring: 0 0 0 3px rgba(110, 86, 207, 0.15);
+
+	/* User @mention color — deliberately DISTINCT from --accent (2026-12-12
+	   user report: the own-name accent and @Name mentions read as the same
+	   color). A violet that holds across dark and light themes; themes may
+	   override. Team mentions keep --status-completed (green). */
+	--mention-user: #c084fc;
+
+	/* Radius tokens — same story as the weight ramp above: they were only
+	   ever declared in design-system.css, which no entry point imports, so
+	   every bare var(--rounded-*) computed to 0 and avatar/initials chips
+	   rendered as SQUARES ("sidebar avatars now screwed"). Declared here,
+	   the stylesheet the layout actually imports. */
+	--rounded-xs: 3px;
+	--rounded-sm: 4px;
+	--rounded-md: 6px;
+	--rounded-lg: 8px;
+	--rounded-xl: 12px;
+	--rounded-full: 9999px;
+
+	/* Unified top-strip height: the TopBar AND the sidebar's logo block
+	   share it so they read as ONE seamless bar across the full width. */
+	--topbar-h: 40px;
+
+	/* Brand logo plate — the Sprintflow mark's pale orbit ring vanishes
+	   on light chrome (and the red/blue glyph was drawn against dark),
+	   so the logo ALWAYS sits on its own dark app-icon tile: brand
+	   identity, not a theme surface. Tokens exist so a theme CAN adapt
+	   it, but the default is deliberately theme-independent. */
+	--logo-plate-bg: linear-gradient(145deg, #1e2d4b, #0f1930);
+	--logo-plate-border: 1px solid rgba(148, 178, 255, 0.18);
+	--logo-plate-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.1),
+		0 1px 4px rgba(8, 14, 28, 0.4);
+}
+
+/* User-selected UI font (ThemeSelector → Font). data-font is set on <html>
+   by themeService.setFont(); each override swaps ONLY the face — the weight
+   ramp and the mono metric grid stay untouched. plex-mono is the default
+   declared in :root above, so it needs no override rule. */
+:root[data-font="space-mono"] {
+	--font: "Space Mono", ui-monospace, monospace;
+	--font-mono: "Space Mono", ui-monospace, monospace;
+}
+:root[data-font="jetbrains-mono"] {
+	--font: "JetBrains Mono", ui-monospace, monospace;
+	--font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+:root[data-font="dm-mono"] {
+	--font: "DM Mono", ui-monospace, monospace;
+	--font-mono: "DM Mono", ui-monospace, monospace;
+}
+:root[data-font="oxygen-mono"] {
+	/* Oxygen Mono ships ONLY a 400 weight (single-cut Google family) — a
+	   500/600/700 request matches the 400 face rather than synthesising
+	   per-glyph faux bold. The app's weight ramp reads flatter on it; that
+	   is the family's nature, not a loading bug. Same 0.6em grid as Plex. */
+	--font: "Oxygen Mono", ui-monospace, monospace;
+	--font-mono: "Oxygen Mono", ui-monospace, monospace;
+}
+:root[data-font="iosevka-mono"] {
+	/* Iosevka: full 100–900 ramp + real italics (jsDelivr-served Fontsource
+	   faces, declared above). ⚠ Its signature HALF-width 0.5em advance grid
+	   (was the narrowest mono here) — text reads denser than the 0.6em grid
+	   the other faces use; that narrowness IS the font's identity. */
+	--font: "Iosevka", ui-monospace, monospace;
+	--font-mono: "Iosevka", ui-monospace, monospace;
+}
+
+[data-theme="neon-cyberpunk"] .avatar {
+	box-shadow: 0 0 10px var(--accent);
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+}
+
+body {
+	font-family: var(--font);
+	background: var(--bg-deep);
+	color: var(--text-secondary);
+	font-size: 12px;
+	-webkit-font-smoothing: antialiased;
+}
+
+button {
+	font-family: inherit;
+	cursor: pointer;
+	border: none;
+	background: none;
+	color: inherit;
+}
+
+input,
+textarea,
+select {
+	font-family: inherit;
+	box-shadow: none;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+ul,
+ol {
+	list-style: none;
+}
+
+/* Typography */
+.h1 {
+	font-size: 1.5rem;
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: -0.015em;
+	color: var(--text-primary);
+}
+
+.h2 {
+	font-size: 1.125rem;
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: -0.01em;
+	color: var(--text-primary);
+}
+
+.h3 {
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--text-primary);
+}
+
+.body-lg {
+	font-size: 0.9375rem;
+	font-weight: 400;
+	line-height: 1.57;
+	color: var(--text-primary);
+}
+
+.body-md {
+	font-size: 0.875rem;
+	font-weight: 400;
+	line-height: 1.57;
+	color: var(--text-secondary);
+}
+
+.body-sm {
+	font-size: 0.8125rem;
+	font-weight: 400;
+	line-height: 1.54;
+	color: var(--text-secondary);
+}
+
+.label-sm {
+	font-size: 0.6875rem;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: 0.04em;
+}
+
+.label-caps {
+	font-size: 0.625rem;
+	font-weight: 600;
+	line-height: 1.4;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--text-tertiary);
+}
+
+.mono {
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: 0.8125rem;
+	font-weight: 400;
+	line-height: 1.5;
+}
+
+/* Spacing */
+.p-xs {
+	padding: 4px;
+}
+.p-sm {
+	padding: 8px;
+}
+.p-md {
+	padding: 12px;
+}
+.p-lg {
+	padding: 16px;
+}
+.p-xl {
+	padding: 24px;
+}
+
+.m-xs {
+	margin: 4px;
+}
+.m-sm {
+	margin: 8px;
+}
+.m-md {
+	margin: 12px;
+}
+.m-lg {
+	margin: 16px;
+}
+.m-xl {
+	margin: 24px;
+}
+
+/* Border radius */
+.rounded-xs {
+	border-radius: 3px;
+}
+.rounded-sm {
+	border-radius: 4px;
+}
+.rounded-md {
+	border-radius: 6px;
+}
+.rounded-lg {
+	border-radius: 8px;
+}
+.rounded-xl {
+	border-radius: 12px;
+}
+.rounded-full {
+	border-radius: 9999px;
+}
+
+/* Utility classes */
+.text-primary {
+	color: var(--text-primary);
+}
+.text-secondary {
+	color: var(--text-secondary);
+}
+.text-tertiary {
+	color: var(--text-tertiary);
+}
+.text-accent {
+	color: var(--accent);
+}
+
+.bg-surface {
+	background: var(--bg-surface);
+}
+.bg-elevated {
+	background: var(--bg-elevated);
+}
+.bg-highlight {
+	background: var(--bg-highlight);
+}
+
+.border-subtle {
+	border-color: var(--border-subtle);
+}
+.border-default {
+	border-color: var(--border-default);
+}
+
+.cursor-pointer {
+	cursor: pointer;
+}
+.flex {
+	display: flex;
+}
+.flex-col {
+	flex-direction: column;
+}
+.items-center {
+	align-items: center;
+}
+.justify-center {
+	justify-content: center;
+}
+.justify-between {
+	justify-content: space-between;
+}
+.gap-xs {
+	gap: 4px;
+}
+.gap-sm {
+	gap: 8px;
+}
+.gap-md {
+	gap: 12px;
+}
+.gap-lg {
+	gap: 16px;
+}
+
+.overflow-hidden {
+	overflow: hidden;
+}
+.overflow-y-auto {
+	overflow-y: auto;
+}
+.flex-1 {
+	flex: 1;
+}
+
+/* ── Themed scrollbars (WebKit + Firefox) ──────────────────────────
+   ONE recipe for every scroll container in the app — pages, panels,
+   dialogs, top-layer popovers. Colors come from the theme tokens:
+   themes may define --scrollbar-thumb / --scrollbar-track /
+   --scrollbar-thumb-hover / --scrollbar-thumb-glow, and every one of
+   them falls back to core palette tokens when a theme doesn't (the
+   frost themes rely on the fallbacks). Firefox ignores the WebKit
+   pseudo-elements below, so the same look is declared via the
+   INHERITED scrollbar-color pair on :root. */
+:root {
+	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb, var(--border-default, #3a3f4b))
+		var(--scrollbar-track, transparent);
+}
+
+::-webkit-scrollbar {
+	width: 4px;
+	height: 4px;
+}
+
+::-webkit-scrollbar-track {
+	background: var(--scrollbar-track, transparent);
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--scrollbar-thumb, var(--border-default, #3a3f4b));
+	border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(
+		--scrollbar-thumb-hover,
+		var(--accent, var(--border-default, #3a3f4b))
+	);
+	/* Themes with a glow token (vibrant / neon-pirate / obsidian-*) get their
+	   halo here; the rest resolve the var to transparent. */
+	box-shadow: 0 0 6px var(--scrollbar-thumb-glow, transparent);
+}
+
+::-webkit-scrollbar-corner {
+	background: transparent;
+}
+
+/* Markdown Styles */
+.message-text p,
+.message-text h1,
+.message-text h2,
+.message-text h3,
+.message-text h4,
+.message-text h5,
+.message-text h6,
+.message-text blockquote,
+.message-text ul,
+.message-text ol,
+.message-text pre,
+.message-text table {
+	margin: 0.5em 0;
+}
+
+.message-text h1,
+.message-text h2 {
+	font-size: 1.25em;
+	font-weight: 600;
+	border-bottom: 1px solid var(--border-subtle);
+	padding-bottom: 0.3em;
+	margin-top: 1em;
+	color: var(--text-primary);
+}
+
+.message-text h3 {
+	font-size: 1.1em;
+	font-weight: 600;
+	color: var(--text-primary);
+}
+
+.message-text a {
+	color: var(--accent);
+	text-decoration: none;
+}
+
+.message-text a:hover {
+	text-decoration: underline;
+}
+
+.message-text code {
+	background: var(--bg-highlight);
+	padding: 0.2em 0.4em;
+	border-radius: 4px;
+	font-family: var(--font-mono, ui-monospace, monospace);
+	font-size: 0.9em;
+}
+
+.message-text pre {
+	background: var(--bg-deep);
+	padding: 1em;
+	border-radius: 6px;
+	overflow-x: auto;
+	margin: 1em 0;
+}
+
+.message-text pre code {
+	background: none;
+	padding: 0;
+	font-size: 0.85em;
+	line-height: 1.5;
+}
+
+.message-text blockquote {
+	border-left: 4px solid var(--accent);
+	padding: 0.5em 1em;
+	margin: 1em 0;
+	background: var(--bg-surface);
+	border-radius: 0 4px 4px 0;
+	color: var(--text-secondary);
+}
+
+.message-text ul,
+.message-text ol {
+	margin: 1em 0;
+	padding-left: 2em;
+}
+
+.message-text li {
+	margin: 0.5em 0;
+}
+
+.message-text table {
+	border-collapse: collapse;
+	width: 100%;
+	margin: 1em 0;
+	display: block;
+	overflow-x: auto;
+}
+
+.message-text th,
+.message-text td {
+	border: 1px solid var(--border-default);
+	padding: 0.5em 1em;
+	text-align: left;
+}
+
+.message-text th {
+	background: var(--bg-highlight);
+	font-weight: 600;
+}
+
+.message-text tr:nth-child(even) {
+	background: var(--bg-surface);
+}
+
+/* GitHub-style alerts */
+.message-text .markdown-alert {
+	padding: 1em;
+	margin: 1em 0;
+	border-left: 4px solid;
+	border-radius: 4px;
+	background: var(--bg-surface);
+}
+
+.message-text .markdown-alert-note {
+	border-color: var(--accent);
+	background: var(--accent-dim);
+}
+
+.message-text .markdown-alert-warning {
+	border-color: var(--status-new);
+	background: rgba(251, 191, 36, 0.1);
+}
+
+.message-text .markdown-alert-tip {
+	border-color: var(--status-completed);
+	background: rgba(52, 211, 153, 0.1);
+}
+
+.message-text .markdown-alert-important {
+	border-color: var(--status-blocked);
+	background: rgba(248, 113, 113, 0.1);
+}
+
+.message-text .markdown-alert-caution {
+	border-color: var(--priority-urgent);
+	background: rgba(251, 146, 60, 0.1);
+}
+
+.message-text .markdown-alert-title {
+	font-weight: 600;
+	margin-bottom: 0.5em;
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+}
+
+/* Task lists */
+.message-text ul.task-list {
+	list-style: none;
+	padding-left: 0;
+}
+
+.message-text .task-list-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5em;
+	margin: 0.5em 0;
+}
+
+.message-text .task-list-item p {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5em;
+	margin: 0;
+	flex: 1;
+}
+
+/* Custom checkbox styling for better browser support */
+.message-text .task-list-item input[type="checkbox"] {
+	appearance: none;
+	-webkit-appearance: none;
+	width: 16px;
+	height: 16px;
+	margin-top: 2px;
+	border: 2px solid var(--status-completed);
+	border-radius: 3px;
+	background: var(--bg-highlight);
+	cursor: default;
+	flex-shrink: 0;
+	position: relative;
+}
+
+.message-text .task-list-item input[type="checkbox"]:checked {
+	background: var(--status-completed);
+	border-color: var(--status-completed);
+}
+
+.message-text .task-list-item input[type="checkbox"]:checked::after {
+	content: "✓";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	color: white;
+	font-size: 11px;
+	font-weight: bold;
+}
+
+.message-text .task-list-item input[type="checkbox"]:not(:checked) {
+	opacity: 0.6;
+}
+
+.message-text .task-list-item input[type="checkbox"]:checked {
+	opacity: 1;
+}
+
+/* Regular unordered lists with bullets */
+.message-text ul:not(.task-list) {
+	list-style: disc;
+	padding-left: 2em;
+}
+
+.message-text ul:not(.task-list) li {
+	margin: 0.5em 0;
+}
+
+.message-text ul ul:not(.task-list) {
+	list-style: circle;
+}
+
+.message-text ul ul ul:not(.task-list) {
+	list-style: square;
+}
+
+/* Ordered lists */
+.message-text ol {
+	list-style: decimal;
+	padding-left: 2em;
+}
+
+.message-text ol li {
+	margin: 0.5em 0;
+}
+
+.message-text ol ol {
+	list-style: lower-alpha;
+}
+
+.message-text ol ol ol {
+	list-style: lower-roman;
+}
+
+/* Regular unordered lists with bullets */
+.message-text ul:not(.task-list) {
+	list-style: disc;
+	padding-left: 2em;
+}
+
+.message-text ul ul:not(.task-list) {
+	list-style: circle;
+}
+
+.message-text ul ul ul:not(.task-list) {
+	list-style: square;
+}
+
+/* Ordered lists */
+.message-text ol {
+	list-style: decimal;
+	padding-left: 2em;
+}
+
+.message-text ol ol {
+	list-style: lower-alpha;
+}
+
+.message-text ol ol ol {
+	list-style: lower-roman;
+}
+
+/* App layout */
+.app {
+	display: flex;
+	height: 100vh;
+	overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+	width: 260px;
+	min-width: 260px;
+	background: var(--bg-deep);
+	border-right: 1px solid var(--border-subtle);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	transition:
+		width 0.2s,
+		min-width 0.2s;
+}
+
+.sidebar.collapsed {
+	width: 48px;
+	min-width: 48px;
+}
+
+.sidebar.collapsed .org-name,
+.sidebar.collapsed .stream-name,
+.sidebar.collapsed .stream-badge,
+.sidebar.collapsed .topic-title,
+.sidebar.collapsed .topic-id,
+.sidebar.collapsed .topic-meta-text,
+.sidebar.collapsed .dm-name,
+.sidebar.collapsed .dm-preview,
+.sidebar.collapsed .dm-badge,
+.sidebar.collapsed .user-info,
+.sidebar.collapsed .saved-name,
+.sidebar.collapsed .saved-count {
+	display: none;
+}
+
+/* Main area */
+.main {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	overflow: hidden;
+}
+
+/* Detail panel */
+.detail-panel {
+	width: 380px;
+	min-width: 380px;
+	background: var(--bg-surface);
+	border-left: 1px solid var(--border-subtle);
+	overflow-y: auto;
+	padding: 16px;
+	transition: all 0.2s;
+}
+
+.detail-panel.hidden {
+	width: 0;
+	min-width: 0;
+	padding: 0;
+	overflow: hidden;
+	border-left: none;
+}
+
+/* Buttons */
+.btn {
+	padding: 6px 14px;
+	border-radius: 4px;
+	font-size: 11px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.15s;
+	border: 1px solid var(--border-default);
+}
+
+.btn-primary {
+	background: var(--accent);
+	color: white;
+	border-color: var(--accent);
+}
+
+.btn-primary:hover {
+	background: var(--accent-hover);
+}
+
+.btn-secondary {
+	background: transparent;
+	color: var(--text-secondary);
+}
+
+.btn-secondary:hover {
+	background: var(--bg-highlight);
+	color: var(--text-primary);
+}
+
+.btn-icon {
+	width: 28px;
+	height: 28px;
+	border-radius: 4px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-tertiary);
+	cursor: pointer;
+	transition: all 0.15s;
+}
+
+.btn-icon:hover {
+	background: var(--bg-highlight);
+	color: var(--text-secondary);
+}
+
+/* Inputs */
+.input {
+	background: var(--bg-surface);
+	border: 1px solid var(--border-default);
+	border-radius: 4px;
+	padding: 7px 12px;
+	color: var(--text-primary);
+	font-size: 12px;
+	outline: none;
+	transition: border-color 0.15s;
+	box-shadow: none;
+}
+
+.input:focus {
+	border-color: var(--border-focus);
+	box-shadow: none;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.input::placeholder {
+	color: var(--text-tertiary);
+}
+
+/* ── Shared UI atoms (2026-10 dedup pass) ──────────────────────────
+   These recipes were copy-pasted per component (12× error banners,
+   ~18 loading texts, 9× form-field styles, 14× modal buttons). They
+   live here once now; components consume the classes and drop their
+   local copies. */
+
+/* Inline form error banner (token colors, blocked-status tint). */
+.error-banner {
+	background: rgba(248, 113, 113, 0.12);
+	color: var(--status-blocked);
+	border: 1px solid rgba(248, 113, 113, 0.3);
+	border-radius: 8px;
+	font-size: 12px;
+	padding: 10px 14px;
+	margin-bottom: 16px;
+}
+
+/* Centered muted "Loading…" text. */
+.loading-text {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 32px 16px;
+	color: var(--text-tertiary);
+	font-size: 12px;
+}
+
+/* The single spin animation — components needing a spinner use
+   Spinner.svelte or the .ph-spin utility below. */
+@keyframes sf-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.ph-spin,
+.spinner {
+	display: inline-block;
+	border-radius: 50%;
+	animation: sf-spin 0.8s linear infinite;
+}
+
+.spinner {
+	border: 3px solid var(--border-default);
+	border-top-color: var(--accent);
+}
+
+/* Form fields: label + control recipe (layout stays per-page). */
+.form-group {
+	margin-bottom: 20px;
+}
+
+.form-group > label {
+	display: block;
+	font-size: 11px;
+	font-weight: var(--font-semibold);
+	color: var(--text-tertiary);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	margin-bottom: 8px;
+}
+
+.form-input,
+.form-textarea {
+	width: 100%;
+	background: var(--bg-elevated);
+	border: 1px solid var(--border-default);
+	border-radius: 8px;
+	padding: 10px 14px;
+	color: var(--text-primary);
+	font-size: 13px;
+	font-family: inherit;
+	outline: none;
+	transition: border-color 0.15s, box-shadow 0.15s;
+	box-sizing: border-box;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+	border-color: var(--accent);
+	box-shadow: var(--focus-ring);
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder {
+	color: var(--text-tertiary);
+}
+
+.form-hint {
+	font-size: 10.5px;
+	color: var(--text-tertiary);
+}
+
+/* Destructive + ghost button variants (app.css .btn is the compact base). */
+.btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.btn-danger {
+	background: var(--status-blocked);
+	color: white;
+	border-color: var(--status-blocked);
+}
+
+.btn-danger:hover:not(:disabled) {
+	filter: brightness(1.1);
+}
+
+.btn-ghost {
+	background: transparent;
+	border-color: transparent;
+	color: var(--text-secondary);
+}
+
+.btn-ghost:hover:not(:disabled) {
+	background: var(--bg-highlight);
+	color: var(--text-primary);
+}
+
+/* ── Shared menu panel (OptionMenu.svelte + custom item snippets) ──
+   Global (not component-scoped) so sites rendering their own rows via
+   the `item` snippet get the exact same row look. Values are the ones
+   TopicHeader/TaskCard copy-pasted — swapping a menu to OptionMenu is
+   visually a no-op. */
+.sf-menu {
+	min-width: 150px;
+	padding: 4px;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.sf-menu-list {
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto;
+	overscroll-behavior: contain; /* never chain into the pane behind */
+	outline: none;
+	min-height: 0;
+}
+
+.sf-menu-row {
+	display: block;
+	flex-shrink: 0;
+}
+
+.sf-menu-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	background: transparent;
+	border: none;
+	border-radius: 5px;
+	padding: 6px 9px;
+	font-size: 11px;
+	font-family: inherit;
+	color: var(--text-secondary);
+	cursor: pointer;
+	text-align: left;
+	white-space: nowrap;
+	width: 100%;
+}
+
+@media (max-width: 767px) {
+	.sf-menu-item { white-space: normal; overflow-wrap: anywhere; }
+}
+
+.sf-menu-item:hover:not(:disabled),
+.sf-menu-item[data-active="true"] {
+	background: var(--bg-highlight);
+	color: var(--text-primary);
+}
+
+.sf-menu-item.selected {
+	color: var(--text-primary);
+	font-weight: 600;
+}
+
+.sf-menu-item:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.sf-menu-item .check {
+	margin-left: auto;
+	color: var(--accent);
+}
+
+.sf-menu-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	flex-shrink: 0;
+}
+
+.sf-menu-empty {
+	padding: 10px;
+	color: var(--text-tertiary);
+	font-size: 11px;
+	text-align: center;
+}
+
+/* Badges and pills */
+.badge {
+	font-size: 9.5px;
+	padding: 1px 6px;
+	border-radius: 10px;
+	background: var(--bg-highlight);
+	color: var(--text-tertiary);
+	font-weight: 600;
+}
+
+.pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	border-radius: 9999px;
+	font-size: 10px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.15s;
+}
+
+.pill-new {
+	background: rgba(251, 191, 36, 0.12);
+	color: var(--status-new);
+}
+.pill-in-progress {
+	background: rgba(251, 146, 60, 0.12);
+	color: var(--status-in-progress);
+}
+.pill-checked-in {
+	background: rgba(96, 165, 250, 0.12);
+	color: var(--status-checked-in);
+}
+.pill-completed {
+	background: rgba(52, 211, 153, 0.12);
+	color: var(--status-completed);
+}
+.pill-blocked {
+	background: rgba(248, 113, 113, 0.12);
+	color: var(--status-blocked);
+}
+
+/* Tags */
+.tag {
+	background: var(--tag-bg);
+	color: var(--text-secondary);
+	font-size: 10px;
+	padding: 2px 8px;
+	border-radius: 9999px;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.tag-accent {
+	background: var(--tag-bg-accent);
+	color: var(--tag-text-accent);
+}
+
+/* Reactions */
+.reaction {
+	background: var(--tag-bg);
+	color: var(--text-tertiary);
+	font-size: 10px;
+	border-radius: 12px;
+	padding: 2px 8px;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	cursor: pointer;
+	transition: all 0.15s;
+}
+
+.reaction:hover {
+	background: var(--bg-elevated);
+	color: var(--text-secondary);
+}
+
+.reaction.active {
+	background: var(--accent-dim);
+	color: var(--accent);
+}
+
+/* Avatar */
+.avatar {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: var(--accent);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 9.5px;
+	font-weight: 600;
+	color: white;
+	flex-shrink: 0;
+}
+
+.avatar-sm {
+	width: 20px;
+	height: 20px;
+	font-size: 8px;
+}
+
+.avatar-lg {
+	width: 40px;
+	height: 40px;
+	font-size: 13px;
+}
+
+/* Progress bar */
+.progress-bar {
+	height: 3px;
+	background: var(--bg-highlight);
+	border-radius: 9999px;
+	overflow: hidden;
+}
+
+.progress-fill {
+	height: 100%;
+	background: var(--status-in-progress);
+	border-radius: 9999px;
+	transition: width 0.3s;
+}
+
+/* Animations */
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes slideIn {
+	from {
+		transform: translateX(100%);
+	}
+	to {
+		transform: translateX(0);
+	}
+}
+
+.animate-fade-in {
+	animation: fadeIn 0.15s ease;
+}
+
+/* Place mentions (#stream / #stream>topic) — pill-shaped links. */
+.mention-badge-stream,
+.mention-badge-topic {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.15s;
+}
+
+.mention-badge-stream:hover,
+.mention-badge-topic:hover {
+	text-decoration: none;
+}
+
+/* @-mentions (user/team) are PLAIN INLINE TEXT — `@Name` in accent color,
+   no avatar glyph, no pill chrome (2026-11-12 user request: "just @Name,
+   simple"). They inherit the surrounding font size instead of the old
+   shrunken 11px pill. */
+.mention-badge-user,
+.mention-badge-team {
+	display: inline;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: none;
+	font-size: inherit;
+	font-weight: 600;
+	/* --mention-user, NOT --accent — the own-sender name uses the accent
+	   and the two must never read as the same color (2026-12-12). */
+	color: var(--mention-user, #c084fc);
+	cursor: pointer;
+}
+
+.mention-badge-user:hover,
+.mention-badge-team:hover {
+	text-decoration: underline;
+}
+
+.mention-badge-team {
+	color: var(--status-completed, #34d399);
+}
+
+.mention-badge-stream {
+	background: rgba(56, 132, 255, 0.15);
+	color: #60a5fa;
+	border: 1px solid rgba(56, 132, 255, 0.3);
+}
+
+.mention-badge-stream:hover {
+	background: rgba(56, 132, 255, 0.25);
+}
+
+.mention-badge-topic {
+	background: rgba(251, 146, 60, 0.15);
+	color: #fb923c;
+	border: 1px solid rgba(251, 146, 60, 0.3);
+}
+
+.mention-badge-topic:hover {
+	background: rgba(251, 146, 60, 0.25);
+}
+
+/* Inert >>shortid chip — raw reply refs outside a feed context
+   (descriptions): no maps to resolve against, so no jump link. */
+.msg-ref-plain {
+	color: var(--accent);
+	font-weight: 600;
+	font-family: var(--font-mono, monospace);
+	font-size: 0.92em;
+	white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Motion System — butter-smooth route & content transitions
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+	--ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+	--dur-transition: 260ms;
+}
+
+/* Route transitions (View Transitions API, driven by hooks.client.ts).
+   Old view: gentle fade + 1% scale-down. New view: fade + 8px rise. */
+::view-transition-old(root) {
+	animation: vt-exit var(--dur-transition) var(--ease-out-soft) both;
+}
+
+::view-transition-new(root) {
+	animation: vt-enter var(--dur-transition) var(--ease-out-soft) both;
+}
+
+@keyframes vt-exit {
+	to {
+		opacity: 0;
+		transform: scale(0.992) translateY(-4px);
+	}
+}
+
+@keyframes vt-enter {
+	from {
+		opacity: 0;
+		transform: scale(1.004) translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* Topic container participates with its own name (see topic page). */
+::view-transition-old(topic-content),
+::view-transition-new(topic-content) {
+	animation-duration: 300ms;
+}
+
+/* Keep the root snapshot crisp during crossfade */
+::view-transition-group(root) {
+	animation-duration: var(--dur-transition);
+}
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root),
+	::view-transition-old(topic-content),
+	::view-transition-new(topic-content) {
+		animation: none !important;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+
+/* Keep mobile content within its existing pane. */
+@media (max-width: 767px) {
+  .message-text, .md-gfm { overflow-wrap: anywhere; min-width: 0; }
+  .message-text img, .message-text video, .md-gfm img, .md-gfm video { max-width: 100%; height: auto; }
+  .message-text pre, .md-gfm pre { max-width: 100%; }
+  .message-text pre:not(.sf-mermaid) code, .md-gfm pre:not(.sf-mermaid) code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MOBILE FOUNDATION (≤767px) — the breakpoint contract for the app.
+
+   JS: `viewport.isMobile` from $lib/utils/viewport.svelte uses the SAME
+   767px constant. Markup branching → the store; pure restyling → the
+   media query. Two global utility classes keep per-component rules terse:
+     .hide-mobile  — desktop-only chrome, display:none under 768px
+     .mobile-only  — mobile-only chrome, display:none at ≥768px
+   (An element needing a specific display ON mobile sets it in its own
+   component styles — the utilities only ever HIDE.)
+   ══════════════════════════════════════════════════════════════════ */
+@media (max-width: 767px) {
+	:root {
+		/* The unified top strip grows a touch for touch (44px-ish targets). */
+		--topbar-h: 48px;
+		/* Notch / home-indicator insets (Capacitor viewport-fit=cover). */
+		--safe-top: env(safe-area-inset-top, 0px);
+		--safe-bottom: env(safe-area-inset-bottom, 0px);
+		--safe-left: env(safe-area-inset-left, 0px);
+		--safe-right: env(safe-area-inset-right, 0px);
+		/* Minimum comfortable touch target (Apple HIG / WCAG 2.5.8). */
+		--tap-min: 40px;
+	}
+
+	.hide-mobile {
+		display: none !important;
+	}
+
+	/* Kill the double-tap zoom delay + tap highlight flash on controls;
+	   pinch zoom stays available. */
+	button,
+	[role="button"],
+	input[type="checkbox"],
+	label[for] {
+		touch-action: manipulation;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	/* 16px prevents iOS Safari/WebView focus-zoom (which breaks layout
+	   height math in the chat composer + filter bars). */
+	input[type="text"],
+	input[type="search"],
+	input[type="email"],
+	input[type="password"],
+	input[type="number"],
+	input[type="date"],
+	textarea,
+	select {
+		font-size: max(16px, 1em);
+	}
+
+	/* The Capacitor shell is app-like: no rubber-band on the root and no
+	   long-press text-selection ghost on chrome (content keeps selection). */
+	body {
+		overscroll-behavior: none;
+	}
+
+	button,
+	[role="button"] {
+		user-select: none;
+		-webkit-user-select: none;
+	}
+}
+
+@media (min-width: 768px) {
+	.mobile-only {
+		display: none !important;
+	}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   MEDIUM BAND (768–1024px) — tablets & small laptops. The shell keeps
+   ONE row: low-priority chrome (.medium-hide) collapses into the ⋮
+   overflow menu, and the right-hand panels + navigation tree leave the
+   flex row for off-canvas drawers (same 1024px constant as the
+   component-level rules — see viewport.svelte TABLET_BREAKPOINT).
+   ══════════════════════════════════════════════════════════════════ */
+@media (min-width: 768px) and (max-width: 1024px) {
+	.medium-hide {
+		display: none !important;
+	}
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ARRIVAL PING (sidebar wayfinding, 2026-10-30) — the one-shot highlight
+   on the row a navigation just landed on ("where am I?"). Applied by
+   Sidebar.svelte's route-sync / wayfinding via pingArrival()
+   (sidebar-wayfinding.ts), self-removed on animationend. Global because
+   the class lands on markup owned by several scoped components
+   (.topic-link, .dm-link, .sprint-row, .surface-seg, .rail-item …).
+
+   ⚠️ Paint-budget rules (the "opening a stream is janky" lesson):
+     · the flash animates `filter` — brightness/saturate are COMPOSITOR-
+       accelerated, so the flash costs zero main-thread repaints;
+     · the ring keeps a BOUNDED spread (9px) — never animate a huge
+       inset box-shadow (999px geometry repaints the whole row per frame);
+     · pingArrival() delays the start past the FLIP/glide/tree-fly window
+       so the ping never paints on top of the motion.
+   Reduced-motion skips the class entirely (pingArrival checks first).
+   ══════════════════════════════════════════════════════════════════ */
+@keyframes sf-arrival-ping {
+	0% {
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+		filter: brightness(1.55) saturate(1.3);
+	}
+	100% {
+		box-shadow: 0 0 0 9px transparent;
+		filter: brightness(1) saturate(1);
+	}
+}
+
+.sf-arrival {
+	animation: sf-arrival-ping 1.5s cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sf-arrival {
+		animation: none;
+	}
+}

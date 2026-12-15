@@ -1,0 +1,269 @@
+/**
+ * Obsidian brand variants of the two living pool/photon themes — the
+ * same AmbientBackground scenes, wearing the mark's own palette:
+ * electric red #e53935 lead + electric blue #1e88e5 center.
+ *
+ *  - cherenkov-grid: the reactor pond with RED ripple structure
+ *    radiating from a BLUE hot core, blue-and-red mist over a
+ *    brand-neutral dark ("cherenkov" scene, brand palette).
+ *  - photon-duality-grid: wave-particle duality with the photons
+ *    in the mark's red and blue ("duality" scene, brand palette).
+ *
+ * Both share the frost structure of the other living themes; the
+ * canvas handles ALL motion — these styles are deliberately static.
+ */
+
+/* ── Obsidian Cherenkov — red ripples, blue core ───────────────────── */
+html[data-theme="cherenkov-grid"] {
+	/* Brand-neutral dark base */
+	--bg-deepest: #06050a;
+	--bg-deep: rgba(10, 8, 14, 0.66);
+	--bg-surface: rgba(13, 11, 18, 0.6);
+	--bg-elevated: rgba(19, 16, 26, 0.58);
+	--bg-highlight: rgba(26, 22, 36, 0.62);
+	--bg-hover: rgba(34, 29, 46, 0.68);
+
+	/* Text — neutral white over the brand dark */
+	--text-primary: #ffffff;
+	--text-secondary: #c0c0c0;
+	--text-tertiary: #909090;
+	--text-inverse: #121212;
+
+	/* Accents — the mark: electric red lead, electric blue center */
+	--accent: #e53935;
+	--accent-hover: #ff5252;
+	--accent-dim: rgba(229, 57, 53, 0.15);
+	--accent-subtle: rgba(30, 136, 229, 0.1);
+	--accent-2: #1e88e5;
+	--accent-3: #42a5f5;
+
+	/* Status — the brand vocabulary */
+	--status-new: #e53935;
+	--status-in-progress: #1e88e5;
+	--status-checked-in: #00e676;
+	--status-completed: #00c853;
+	--status-blocked: #ff1744;
+	--status-cancelled: #909090;
+	--status-deployed: #7c4dff;
+
+	--priority-urgent: #ff1744;
+	--priority-high: #ff6d00;
+	--priority-normal: #e53935;
+	--priority-low: #00e676;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(255, 235, 235, 0.14);
+	--border-subtle: rgba(255, 235, 235, 0.08);
+
+	/* Shadows: brand dark drop + red/blue bloom */
+	--shadow-sm: 0 1px 2px rgba(4, 2, 4, 0.5);
+	--shadow-md: 0 4px 18px rgba(4, 2, 4, 0.42);
+	--shadow-lg: 0 14px 44px rgba(4, 2, 4, 0.52);
+	--shadow-glow: 0 0 24px rgba(229, 57, 53, 0.16);
+	--shadow-glow-strong: 0 0 34px rgba(30, 136, 229, 0.28);
+
+	/* Apple frost recipe — brand-neutral tint, red/blue split */
+	--frost-blur: 30px;
+	--frost-saturate: 165%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 240, 240, 0.07),
+			rgba(255, 255, 255, 0.02) 38%,
+			rgba(30, 136, 229, 0.05)
+		),
+		rgba(9, 7, 12, 0.4);
+	/* Specular top edge — light falls from above */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.14),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.2),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 240, 240, 0.08),
+			rgba(255, 255, 255, 0.024) 40%,
+			rgba(30, 136, 229, 0.055)
+		),
+		rgba(10, 8, 14, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.16),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(12, 10, 17, 0.8);
+	--composer-tint-focus: rgba(15, 12, 22, 0.92);
+
+	color-scheme: dark;
+}
+
+html[data-theme="cherenkov-grid"] ::selection {
+	background: rgba(229, 57, 53, 0.3);
+	color: #fff5f5;
+}
+
+/* Static brand wash: a red pool and a blue pool facing each other */
+html[data-theme="cherenkov-grid"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(34% 30% at 50% 52%, rgba(229, 57, 53, 0.09) 0%, transparent 70%),
+		radial-gradient(16% 14% at 50% 52%, rgba(66, 165, 245, 0.08) 0%, transparent 65%),
+		radial-gradient(26% 22% at 24% 30%, rgba(30, 136, 229, 0.05) 0%, transparent 70%),
+		radial-gradient(24% 20% at 72% 68%, rgba(239, 83, 80, 0.05) 0%, transparent 70%);
+}
+
+/* ── Obsidian Duality — red/blue photons ───────────────────────────── */
+html[data-theme="photon-duality-grid"] {
+	/* Brand-neutral near-black — the photons are the only light */
+	--bg-deepest: #060509;
+	--bg-deep: rgba(10, 9, 14, 0.66);
+	--bg-surface: rgba(13, 12, 18, 0.6);
+	--bg-elevated: rgba(19, 17, 26, 0.58);
+	--bg-highlight: rgba(26, 24, 36, 0.62);
+	--bg-hover: rgba(34, 31, 46, 0.68);
+
+	/* Text — neutral white */
+	--text-primary: #ffffff;
+	--text-secondary: #c0c0c0;
+	--text-tertiary: #909090;
+	--text-inverse: #121212;
+
+	/* Accents — the mark: red lead, blue center */
+	--accent: #e53935;
+	--accent-hover: #ff5252;
+	--accent-dim: rgba(229, 57, 53, 0.15);
+	--accent-subtle: rgba(30, 136, 229, 0.1);
+	--accent-2: #1e88e5;
+	--accent-3: #90caf9;
+
+	/* Status — the brand vocabulary */
+	--status-new: #e53935;
+	--status-in-progress: #1e88e5;
+	--status-checked-in: #00e676;
+	--status-completed: #00c853;
+	--status-blocked: #ff1744;
+	--status-cancelled: #909090;
+	--status-deployed: #7c4dff;
+
+	--priority-urgent: #ff1744;
+	--priority-high: #ff6d00;
+	--priority-normal: #e53935;
+	--priority-low: #00e676;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(255, 235, 235, 0.14);
+	--border-subtle: rgba(255, 235, 235, 0.08);
+
+	/* Shadows: brand dark drop + red/blue bloom */
+	--shadow-sm: 0 1px 2px rgba(4, 3, 5, 0.5);
+	--shadow-md: 0 4px 18px rgba(4, 3, 5, 0.42);
+	--shadow-lg: 0 14px 44px rgba(4, 3, 5, 0.52);
+	--shadow-glow: 0 0 24px rgba(229, 57, 53, 0.15);
+	--shadow-glow-strong: 0 0 34px rgba(30, 136, 229, 0.26);
+
+	/* Apple frost recipe — brand-neutral tint, red/blue split */
+	--frost-blur: 30px;
+	--frost-saturate: 160%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 240, 240, 0.06),
+			rgba(255, 255, 255, 0.02) 38%,
+			rgba(30, 136, 229, 0.05)
+		),
+		rgba(9, 8, 13, 0.4);
+	/* Specular top edge — light falls from above */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.14),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.2),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 240, 240, 0.07),
+			rgba(255, 255, 255, 0.022) 40%,
+			rgba(30, 136, 229, 0.055)
+		),
+		rgba(10, 9, 14, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.16),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(12, 11, 17, 0.8);
+	--composer-tint-focus: rgba(15, 13, 22, 0.92);
+
+	color-scheme: dark;
+}
+
+html[data-theme="photon-duality-grid"] ::selection {
+	background: rgba(229, 57, 53, 0.3);
+	color: #fff5f5;
+}
+
+/* Static brand wash: red photons one side, blue the other */
+html[data-theme="photon-duality-grid"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(34% 30% at 30% 32%, rgba(229, 57, 53, 0.07) 0%, transparent 70%),
+		radial-gradient(34% 30% at 70% 68%, rgba(30, 136, 229, 0.08) 0%, transparent 70%),
+		radial-gradient(46% 40% at 50% 50%, rgba(255, 240, 240, 0.03) 0%, transparent 74%);
+}
+
+/* ── No sky-blue focus rings on the brand ambients (2026-12 user ask) ─
+   frost-base paints a sky-blue ring around every focused input and a
+   sky border + glow on focused compose surfaces (.input-container /
+   .omni-bar) — the "internal blue input focus" the Obsidian ambients
+   must not carry. Focused inputs and compose surfaces keep the resting
+   glass border; the thicker --composer-tint-focus background stays as
+   the non-blue focus cue. Same-specificity rules win because this file
+   imports after frost-base.css. */
+html[data-theme="cherenkov-grid"] input:focus,
+html[data-theme="cherenkov-grid"] .input:focus,
+html[data-theme="cherenkov-grid"] textarea:focus,
+html[data-theme="cherenkov-grid"] select:focus {
+	border-color: var(--border-default, rgba(205, 224, 255, 0.2));
+	box-shadow: none;
+}
+
+html[data-theme="cherenkov-grid"] .input-container:focus-within,
+html[data-theme="cherenkov-grid"] .omni-bar:focus-within {
+	border-color: rgba(205, 224, 255, 0.2);
+	box-shadow:
+		0 10px 30px rgba(2, 4, 10, 0.45),
+		inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+html[data-theme="photon-duality-grid"] input:focus,
+html[data-theme="photon-duality-grid"] .input:focus,
+html[data-theme="photon-duality-grid"] textarea:focus,
+html[data-theme="photon-duality-grid"] select:focus {
+	border-color: var(--border-default, rgba(205, 224, 255, 0.2));
+	box-shadow: none;
+}
+
+html[data-theme="photon-duality-grid"] .input-container:focus-within,
+html[data-theme="photon-duality-grid"] .omni-bar:focus-within {
+	border-color: rgba(205, 224, 255, 0.2);
+	box-shadow:
+		0 10px 30px rgba(2, 4, 10, 0.45),
+		inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}

@@ -1,0 +1,69 @@
+# Caddy configuration for SprintFlow
+# Hosts are avahi mDNS names — no hardcoded LAN IPs (the old
+# `192.168.1.133:443` block broke whenever DHCP handed out a new address).
+#
+# Two ways to run this:
+#
+# 1) User-level, no root (CURRENTLY ACTIVE, tmux session `sprintflow-caddy-mdns`):
+#      ~/.local/bin/caddy run --config deploy/caddy-mdns.Caddyfile
+#    Serves http://sprintflow.local:8088 and
+#           http://0xc0d3-battlestation.local:8088
+#    The `sprintflow.local` alias is published by the `avahi-alias` tmux
+#    session (avahi-publish loop). The machine's own mDNS name
+#    `0xc0d3-battlestation.local` is always published by avahi automatically.
+#
+# 2) System-level (root): add the block below to /etc/caddy/Caddyfile and
+#    `sudo systemctl reload caddy` — serves plain HTTP on the standard port.
+#    For a persistent alias: `echo "192.168.1.107 sprintflow.local" |
+#    sudo tee -a /etc/avahi/hosts && sudo systemctl restart avahi-daemon`
+#    (replace the IP if it changes; the hostname stays correct regardless).
+
+http://sprintflow.local, http://0xc0d3-battlestation.local {
+	bind 0.0.0.0
+
+	# API proxy
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	# WebSocket proxy - Caddy auto-handles WebSocket upgrades
+	handle /ws/* {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	# Frontend - catch all other routes
+	handle {
+		reverse_proxy 127.0.0.1:3006
+	}
+}
+
+# Production mode - use environment variable for host
+# Uncomment and modify for production use:
+#
+# {SPRINTFLOW_HOST} {
+#     # Automatic TLS with Let's Encrypt
+#     tls {
+#         dns cloudflare {env.CLOUDFLARE_API_TOKEN}
+#     }
+#
+#     # Frontend static files
+#     root * /path/to/sprintflow/backend/src/py/app/server/static/web
+#
+#     # API proxy
+#     handle /api/* {
+#         reverse_proxy localhost:8000
+#     }
+#
+#     # WebSocket proxy
+#     handle /ws/* {
+#         reverse_proxy localhost:8000 {
+#             transport http {
+#                 versions h2c http2
+#             }
+#         }
+#     }
+#
+#     # Serve static files or fall back to index.html for SPA
+#     try_files {path} /index.html
+#     file_server
+# }

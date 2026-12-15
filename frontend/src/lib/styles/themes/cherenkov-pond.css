@@ -1,0 +1,132 @@
+/**
+ * Cherenkov Pond — frosted glass floating over a living canvas nuclear
+ * cooling pool: an electric-blue Cherenkov glow pool with a hotter core
+ * under concentric ripples that widen and fade as they spread, a
+ * drifting drop point, a moving surface sheen and mist motes over deep
+ * water (AmbientBackground engine, "cherenkov" GPU scene — WebGPU →
+ * WebGL2, Canvas2D fallback).
+ *
+ * Recipe:
+ *  - Background: the canvas scene animates behind everything; a static
+ *    CSS pool wash sits underneath as the pre-canvas fallback (soft
+ *    blue pools at the emitters' lanes).
+ *  - Surfaces: translucent midnight glass with backdrop blur, specular
+ *    top edge — the same frost structure as the other living themes.
+ *  - Accents: Cherenkov palette (electric blue → pale cyan core).
+ *
+ * The main stage stays near-transparent so the pool breathes through;
+ * chrome and cards float above it as frosted panes. The canvas handles
+ * ALL motion — these styles are deliberately static.
+ */
+
+html[data-theme="cherenkov-pond"] {
+	/* Deep-pool base — surfaces stay readable over the ripples */
+	--bg-deepest: #01040a;
+	--bg-deep: rgba(3, 8, 18, 0.66);
+	--bg-surface: rgba(5, 11, 24, 0.6);
+	--bg-elevated: rgba(9, 17, 34, 0.58);
+	--bg-highlight: rgba(14, 25, 48, 0.62);
+	--bg-hover: rgba(20, 33, 60, 0.68);
+
+	/* Text — cold pool light */
+	--text-primary: #e8f4ff;
+	--text-secondary: #9fb8d0;
+	--text-tertiary: #5c748f;
+	--text-inverse: #040a14;
+
+	/* Accents — Cherenkov: electric blue → pale cyan core */
+	--accent: #2ea8ff;
+	--accent-hover: #6cc4ff;
+	--accent-dim: rgba(46, 168, 255, 0.14);
+	--accent-subtle: rgba(0, 144, 255, 0.1);
+	--accent-2: #0090ff;
+	--accent-3: #8fd8ff;
+
+	/* Status tuned for the pool palette */
+	--status-new: #fde047;
+	--status-in-progress: #2ea8ff;
+	--status-checked-in: #7fd4ff;
+	--status-completed: #34d399;
+	--status-blocked: #ff5d7a;
+	--status-cancelled: #8fa3b8;
+	--status-deployed: #67e8f9;
+
+	--priority-urgent: #ff5d7a;
+	--priority-high: #ff9d5c;
+	--priority-normal: #fde047;
+	--priority-low: #34d399;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(160, 210, 255, 0.16);
+	--border-subtle: rgba(160, 210, 255, 0.09);
+
+	/* Shadows: deep-pool drop + Cherenkov bloom */
+	--shadow-sm: 0 1px 2px rgba(0, 2, 8, 0.5);
+	--shadow-md: 0 4px 18px rgba(0, 2, 8, 0.42);
+	--shadow-lg: 0 14px 44px rgba(0, 2, 8, 0.52);
+	--shadow-glow: 0 0 24px rgba(46, 168, 255, 0.16);
+	--shadow-glow-strong: 0 0 34px rgba(0, 144, 255, 0.28);
+
+	/* Apple frost recipe — midnight-pool tint */
+	--frost-blur: 30px;
+	--frost-saturate: 165%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.07),
+			rgba(255, 255, 255, 0.02) 38%,
+			rgba(60, 130, 220, 0.05)
+		),
+		rgba(3, 8, 20, 0.38);
+	/* Specular top edge — light falls from above */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.15),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.21),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.08),
+			rgba(255, 255, 255, 0.025) 40%,
+			rgba(60, 130, 220, 0.06)
+		),
+		rgba(4, 8, 18, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.17),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(5, 10, 22, 0.8);
+	--composer-tint-focus: rgba(7, 13, 28, 0.92);
+
+	color-scheme: dark;
+}
+
+/* Cherenkov-Pond-specific layers (palette-tinted; not part of frost-base) */
+html[data-theme="cherenkov-pond"] ::selection {
+	background: rgba(46, 168, 255, 0.3);
+	color: #f0faff;
+}
+
+/* ── Static pool wash (pre-canvas fallback / depth layer) ─────────── */
+/* Soft blue pools at the emitters (50%/52% pool, 24%/30% fixed drop,
+   72%/68% drifting drop) — the canvas takes over with the living
+   scene; this only shows pre-boot. Deliberately NOT animated — all
+   motion lives in the canvas layer. */
+html[data-theme="cherenkov-pond"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(34% 30% at 50% 52%, rgba(0, 144, 255, 0.1) 0%, transparent 70%),
+		radial-gradient(16% 14% at 50% 52%, rgba(191, 227, 255, 0.07) 0%, transparent 65%),
+		radial-gradient(26% 22% at 24% 30%, rgba(0, 144, 255, 0.06) 0%, transparent 70%),
+		radial-gradient(24% 20% at 72% 68%, rgba(127, 212, 255, 0.05) 0%, transparent 70%);
+}

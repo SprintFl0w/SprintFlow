@@ -1,0 +1,126 @@
+/**
+ * Universe Travel — frosted glass over a slow PixiJS starflight: three
+ * parallax starfields streaming gently outward under soft violet/
+ * magenta/cyan nebula glows (the pixijs.com-style hero, slowed to a
+ * background pace). PixiJS engine — see ambient-background/_pixi-engine.
+ *
+ * Recipe:
+ *  - Background: the canvas scene animates behind everything; a static
+ *    CSS deep-space wash sits underneath as the pre-canvas fallback.
+ *  - Surfaces: translucent midnight glass with backdrop blur, specular
+ *    top edge — the same frost structure as the other living themes.
+ *  - Accents: nebula palette (violet → magenta → photon cyan).
+ *
+ * The main stage stays near-transparent so the starflight breathes
+ * through; chrome and cards float above it as frosted panes. The canvas
+ * handles ALL motion — these styles are deliberately static.
+ */
+
+html[data-theme="universe-travel"] {
+	/* Deep space base — surfaces stay readable over the starfield */
+	--bg-deepest: #02030c;
+	--bg-deep: rgba(4, 5, 18, 0.66);
+	--bg-surface: rgba(8, 10, 28, 0.6);
+	--bg-elevated: rgba(14, 17, 40, 0.58);
+	--bg-highlight: rgba(24, 28, 60, 0.62);
+	--bg-hover: rgba(32, 36, 74, 0.68);
+
+	/* Text — starlit indigo white */
+	--text-primary: #f0f2ff;
+	--text-secondary: #a8add6;
+	--text-tertiary: #666d9c;
+	--text-inverse: #05071a;
+
+	/* Accents — nebula: violet → magenta → photon cyan */
+	--accent: #a78bfa;
+	--accent-hover: #c4b0ff;
+	--accent-dim: rgba(167, 139, 250, 0.14);
+	--accent-subtle: rgba(224, 64, 251, 0.1);
+	--accent-2: #e040fb;
+	--accent-3: #22d3ee;
+
+	/* Status tuned for the nebula palette */
+	--status-new: #fde047;
+	--status-in-progress: #e879f9;
+	--status-checked-in: #22d3ee;
+	--status-completed: #34d399;
+	--status-blocked: #ff5d7a;
+	--status-cancelled: #94a3b8;
+	--status-deployed: #a78bfa;
+
+	--priority-urgent: #ff5d7a;
+	--priority-high: #e879f9;
+	--priority-normal: #fde047;
+	--priority-low: #34d399;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(214, 208, 255, 0.16);
+	--border-subtle: rgba(214, 208, 255, 0.09);
+
+	/* Shadows: deep space drop + nebula bloom */
+	--shadow-sm: 0 1px 2px rgba(1, 2, 10, 0.5);
+	--shadow-md: 0 4px 18px rgba(1, 2, 10, 0.42);
+	--shadow-lg: 0 14px 44px rgba(1, 2, 10, 0.52);
+	--shadow-glow: 0 0 24px rgba(167, 139, 250, 0.18);
+	--shadow-glow-strong: 0 0 34px rgba(224, 64, 251, 0.26);
+
+	/* Apple frost recipe — midnight violet tint */
+	--frost-blur: 30px;
+	--frost-saturate: 170%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.08),
+			rgba(255, 255, 255, 0.022) 38%,
+			rgba(140, 120, 220, 0.05)
+		),
+		rgba(6, 8, 22, 0.36);
+	/* Specular top edge — light falls from above */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.15),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.21),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.09),
+			rgba(255, 255, 255, 0.028) 40%,
+			rgba(140, 120, 220, 0.06)
+		),
+		rgba(7, 9, 23, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.17),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(9, 12, 28, 0.8);
+	--composer-tint-focus: rgba(12, 15, 34, 0.92);
+
+	color-scheme: dark;
+}
+
+/* Universe-Travel-specific layers (palette-tinted; not part of frost-base) */
+html[data-theme="universe-travel"] ::selection {
+	background: rgba(167, 139, 250, 0.3);
+	color: #faf9ff;
+}
+
+/* ── Static deep-space wash (pre-canvas fallback / depth layer) ──── */
+/* Deliberately NOT animated — all motion lives in the canvas layer. */
+html[data-theme="universe-travel"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(38% 32% at 50% 50%, rgba(124, 77, 255, 0.1) 0%, transparent 70%),
+		radial-gradient(30% 26% at 62% 40%, rgba(224, 64, 251, 0.07) 0%, transparent 60%),
+		radial-gradient(46% 40% at 16% 88%, rgba(34, 211, 238, 0.05) 0%, transparent 72%),
+		radial-gradient(42% 36% at 84% 10%, rgba(79, 141, 247, 0.06) 0%, transparent 74%);
+}

@@ -1,0 +1,281 @@
+/**
+ * Classic Theme Set
+ * Linear Dark, SprintFlow (ex-Zulip), GitHub Dark, One Dark, Zenburn
+ */
+
+/* ===== Linear Dark Theme ===== */
+[data-theme="linear"] {
+	/* Backgrounds */
+	--bg-deepest: #0a0a0c;
+	--bg-deep: #0e0e12;
+	--bg-surface: #13131a;
+	--bg-elevated: #1a1a23;
+	--bg-highlight: #22222d;
+	--bg-hover: #2a2a36;
+
+	/* Text */
+	--text-primary: #f0f0f3;
+	--text-secondary: #8b8fa3;
+	--text-tertiary: #5c5f73;
+	--text-inverse: #0e0e12;
+
+	/* Accent */
+	--accent: #6e56cf;
+	--accent-hover: #7b65e0;
+	--accent-dim: rgba(110, 86, 207, 0.12);
+
+	/* Semantic Status */
+	--status-new: #fbbf24;
+	--status-in-progress: #fb923c;
+	--status-checked-in: #60a5fa;
+	--status-completed: #34d399;
+	--status-blocked: #f87171;
+	--status-cancelled: #9ca3af;
+	--status-deployed: #818cf8;
+
+	/* Priority */
+	--priority-urgent: #f44336;
+	--priority-high: #ffcc32;
+	--priority-normal: #1976d2;
+	--priority-low: #7cb342;
+	--priority-trivial: #e0e0e0;
+
+	/* Borders - Enhanced separation */
+	--border-subtle: #1e1e28;
+	--border-default: #2a2a36;
+	--border-focus: #6e56cf;
+	--border-panel: #22222d;
+	--border-focused: #6e56cf80;
+	--border-active: #7b65e0;
+
+	/* Scrollbar */
+	--scrollbar-thumb: #2a2a36;
+
+	/* Tags */
+	--tag-bg: #2a2a36;
+	--tag-bg-accent: rgba(110, 86, 207, 0.12);
+	--tag-text-accent: #a78bfa;
+
+	/* Selection */
+	--selection-bg: rgba(110, 86, 207, 0.25);
+	--accent-subtle: rgba(110, 86, 207, 0.07);
+
+	/* Typography — Linear keeps the shared UI face (app.css); restated so
+	   this block stays self-describing. */
+	--font: "IBM Plex Mono", ui-monospace, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ===== SprintFlow Theme (Default) — formerly "Zulip"; renamed because
+   the palette and behavior are entirely SprintFlow's own. The legacy
+   data-theme value stays as an alias so pre-rename saved preferences
+   flash correctly before the JS migration runs. ===== */
+[data-theme="sprintflow"],
+[data-theme="zulip"] {
+	--bg-deepest: #1a1f26;
+	--bg-deep: #222932;
+	--bg-surface: #2a323e;
+	--bg-elevated: #323a45;
+	--bg-highlight: #3a4452;
+	--bg-hover: #424c5a;
+
+	--text-primary: #fff;
+	--text-secondary: #c9d1d9;
+	--text-tertiary: #8b949e;
+	--text-inverse: #2b333f;
+
+	--accent: #5fb3d6;
+	--accent-hover: #7ec3e3;
+	--accent-dim: rgba(95, 179, 214, 0.15);
+
+	--status-new: #e3d36b;
+	--status-in-progress: #f9a35a;
+	--status-checked-in: #7ab8ff;
+	--status-completed: #58c98a;
+	--status-blocked: #f78585;
+	--status-cancelled: #a0a0a0;
+	--status-deployed: #9a9af7;
+
+	--priority-urgent: #f78585;
+	--priority-high: #f9a35a;
+	--priority-normal: #e3d36b;
+	--priority-low: #58c98a;
+	--priority-trivial: #a0a0a0;
+
+	--border-subtle: #323a45;
+	--border-default: #3f4958;
+	--border-focus: #5fb3d6;
+	--border-panel: #36404f;
+	--border-focused: #5fb3d680;
+	--border-active: #7ec3e3;
+
+	--scrollbar-thumb: #3f4958;
+
+	--tag-bg: #3f4958;
+	--tag-bg-accent: rgba(95, 179, 214, 0.15);
+	--tag-text-accent: #8fd6ef;
+
+	--selection-bg: rgba(95, 179, 214, 0.3);
+	--accent-subtle: rgba(95, 179, 214, 0.08);
+}
+
+/* ===== GitHub Dark Theme ===== */
+[data-theme="github-dark"] {
+	--bg-deepest: #0d1117;
+	--bg-deep: #161b22;
+	--bg-surface: #21262d;
+	--bg-elevated: #2d333b;
+	--bg-highlight: #363d47;
+	--bg-hover: #3e444f;
+
+	--text-primary: #f0f6fc;
+	--text-secondary: #c9d1d9;
+	--text-tertiary: #8b949e;
+	--text-inverse: #161b22;
+
+	--accent: #58a6ff;
+	--accent-hover: #79b8ff;
+	--accent-dim: rgba(88, 166, 255, 0.15);
+
+	--status-new: #d29922;
+	--status-in-progress: #f0883e;
+	--status-checked-in: #3fb950;
+	--status-completed: #238636;
+	--status-blocked: #f85149;
+	--status-cancelled: #8b949e;
+	--status-deployed: #a371f7;
+
+	--priority-urgent: #f85149;
+	--priority-high: #f0883e;
+	--priority-normal: #d29922;
+	--priority-low: #3fb950;
+	--priority-trivial: #8b949e;
+
+	--border-subtle: #21262d;
+	--border-default: #30363d;
+	--border-focus: #58a6ff;
+	--border-panel: #21262d;
+	--border-focused: #58a6ff80;
+	--border-active: #79b8ff;
+
+	--scrollbar-thumb: #30363d;
+
+	--tag-bg: #30363d;
+	--tag-bg-accent: rgba(88, 166, 255, 0.15);
+	--tag-text-accent: #79b8ff;
+
+	--selection-bg: rgba(88, 166, 255, 0.25);
+	--accent-subtle: rgba(88, 166, 255, 0.08);
+}
+
+/* ===== One Dark Theme (Atom Editor) ===== */
+[data-theme="one-dark"] {
+	--bg-deepest: #1a1d24;
+	--bg-deep: #21252b;
+	--bg-surface: #282c34;
+	--bg-elevated: #30353f;
+	--bg-highlight: #353b47;
+	--bg-hover: #3e4451;
+
+	--text-primary: #abb2bf;
+	--text-secondary: #828997;
+	--text-tertiary: #5c6370;
+	--text-inverse: #282c34;
+
+	--accent: #c678dd;
+	--accent-hover: #d490e8;
+	--accent-dim: rgba(198, 120, 221, 0.15);
+
+	--status-new: #e5c07b;
+	--status-in-progress: #d19a66;
+	--status-checked-in: #61afef;
+	--status-completed: #98c379;
+	--status-blocked: #e06c75;
+	--status-cancelled: #5c6370;
+	--status-deployed: #56b6c2;
+
+	--priority-urgent: #e06c75;
+	--priority-high: #d19a66;
+	--priority-normal: #e5c07b;
+	--priority-low: #98c379;
+	--priority-trivial: #5c6370;
+
+	--border-subtle: #2e3440;
+	--border-default: #3b414f;
+	--border-focus: #c678dd;
+	--border-panel: #30353f;
+	--border-focused: #c678dd80;
+	--border-active: #d490e8;
+
+	--scrollbar-thumb: #3b414f;
+
+	--tag-bg: #3b414f;
+	--tag-bg-accent: rgba(198, 120, 221, 0.15);
+	--tag-text-accent: #d490e8;
+
+	--selection-bg: rgba(198, 120, 221, 0.2);
+	--accent-subtle: rgba(198, 120, 221, 0.08);
+}
+
+/* ===== Zenburn Theme ===== */
+[data-theme="zenburn"] {
+	--bg-deepest: #1e1e1e;
+	--bg-deep: #2a2a2a;
+	--bg-surface: #333333;
+	--bg-elevated: #3f3f3f;
+	--bg-highlight: #454545;
+	--bg-hover: #4a4a4a;
+
+	--text-primary: #dcdccc;
+	--text-secondary: #bcbd88;
+	--text-tertiary: #8a8a6e;
+	--text-inverse: #3f3f3f;
+
+	--accent: #7f9f7f;
+	--accent-hover: #93b393;
+	--accent-dim: rgba(127, 159, 127, 0.15);
+
+	--status-new: #dca3a3;
+	--status-in-progress: #f0dfaf;
+	--status-checked-in: #8cb2ff;
+	--status-completed: #709060;
+	--status-blocked: #dca3a3;
+	--status-cancelled: #707070;
+	--status-deployed: #dcc68a;
+
+	--priority-urgent: #dca3a3;
+	--priority-high: #f0dfaf;
+	--priority-normal: #dca3a3;
+	--priority-low: #709060;
+	--priority-trivial: #707070;
+
+	--border-subtle: #4a4a4a;
+	--border-default: #565656;
+	--border-focus: #7f9f7f;
+	--border-panel: #4a4a4a;
+	--border-focused: #7f9f7f80;
+	--border-active: #93b393;
+
+	--scrollbar-thumb: #565656;
+
+	--tag-bg: #565656;
+	--tag-bg-accent: rgba(127, 159, 127, 0.15);
+	--tag-text-accent: #93b393;
+
+	--selection-bg: rgba(127, 159, 127, 0.2);
+	--accent-subtle: rgba(127, 159, 127, 0.08);
+}
+
+/* Panel Borders */
+[data-theme="classic"] .panel,
+[data-theme="classic"] .card,
+[data-theme="classic"] .detail-panel {
+  border: 1px solid var(--border-default);
+}
+
+/* Text color using accent */
+[data-theme="classic"] .text-accent,
+[data-theme="classic"] .btn-primary,
+[data-theme="classic"] .link {
+  color: var(--border-focus);
+}

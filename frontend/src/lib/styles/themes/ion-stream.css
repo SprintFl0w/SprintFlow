@@ -1,0 +1,130 @@
+/**
+ * Ion Stream — frosted glass floating over a living canvas of ionized
+ * plasma: three undulating streams (ion cyan → indigo → violet) with
+ * traveling ion packets, streaming ion motes and faint ionization
+ * sparks (AmbientBackground engine, "ion" GPU scene — WebGPU → WebGL2,
+ * Canvas2D fallback).
+ *
+ * Recipe:
+ *  - Background: the canvas scene animates behind everything; a static
+ *    CSS ionosphere wash sits underneath as the pre-canvas fallback
+ *    (three soft bands at the streams' lanes).
+ *  - Surfaces: translucent midnight glass with backdrop blur, specular
+ *    top edge — the same frost structure as the other living themes.
+ *  - Accents: ion palette (electric cyan → indigo → violet).
+ *
+ * The main stage stays near-transparent so the streams breathe through;
+ * chrome and cards float above it as frosted panes. The canvas handles
+ * ALL motion — these styles are deliberately static.
+ */
+
+html[data-theme="ion-stream"] {
+	/* Ionosphere base — surfaces stay readable over the streams */
+	--bg-deepest: #030510;
+	--bg-deep: rgba(5, 8, 22, 0.66);
+	--bg-surface: rgba(8, 13, 30, 0.6);
+	--bg-elevated: rgba(13, 20, 42, 0.58);
+	--bg-highlight: rgba(20, 30, 60, 0.62);
+	--bg-hover: rgba(28, 40, 76, 0.68);
+
+	/* Text — moonlit ion glow */
+	--text-primary: #ecf8ff;
+	--text-secondary: #a3bcd8;
+	--text-tertiary: #61789a;
+	--text-inverse: #050a18;
+
+	/* Accents — ion: electric cyan → indigo → violet */
+	--accent: #38bdf8;
+	--accent-hover: #7dd3fc;
+	--accent-dim: rgba(56, 189, 248, 0.14);
+	--accent-subtle: rgba(129, 140, 248, 0.1);
+	--accent-2: #818cf8;
+	--accent-3: #22d3ee;
+
+	/* Status tuned for the ion palette */
+	--status-new: #fde047;
+	--status-in-progress: #38bdf8;
+	--status-checked-in: #22d3ee;
+	--status-completed: #34d399;
+	--status-blocked: #ff5d7a;
+	--status-cancelled: #94a3b8;
+	--status-deployed: #a78bfa;
+
+	--priority-urgent: #ff5d7a;
+	--priority-high: #ff9d5c;
+	--priority-normal: #fde047;
+	--priority-low: #34d399;
+
+	/* Borders glow faintly instead of hard lines */
+	--border-default: rgba(190, 225, 255, 0.16);
+	--border-subtle: rgba(190, 225, 255, 0.09);
+
+	/* Shadows: deep ionosphere drop + plasma bloom */
+	--shadow-sm: 0 1px 2px rgba(2, 3, 10, 0.5);
+	--shadow-md: 0 4px 18px rgba(2, 3, 10, 0.42);
+	--shadow-lg: 0 14px 44px rgba(2, 3, 10, 0.52);
+	--shadow-glow: 0 0 24px rgba(56, 189, 248, 0.16);
+	--shadow-glow-strong: 0 0 34px rgba(129, 140, 248, 0.28);
+
+	/* Apple frost recipe — midnight-indigo tint */
+	--frost-blur: 30px;
+	--frost-saturate: 170%;
+	--frost-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.08),
+			rgba(255, 255, 255, 0.022) 38%,
+			rgba(110, 140, 230, 0.05)
+		),
+		rgba(5, 8, 22, 0.36);
+	/* Specular top edge — light falls from above */
+	--frost-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.15),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+	--frost-edge-hover:
+		inset 0 1px 0 rgba(255, 255, 255, 0.21),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+
+	/* Popover recipe — OPAQUE (2026-10 rule): dialogs, popovers and dropdowns never show the page through */
+	--popover-tint:
+		linear-gradient(
+			165deg,
+			rgba(255, 255, 255, 0.09),
+			rgba(255, 255, 255, 0.028) 40%,
+			rgba(110, 140, 230, 0.06)
+		),
+		rgba(6, 9, 23, 1);
+	--popover-blur: 24px;
+	--popover-edge:
+		inset 0 1px 0 rgba(255, 255, 255, 0.17),
+		inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+
+	/* Compose surfaces */
+	--composer-tint: rgba(9, 13, 30, 0.8);
+	--composer-tint-focus: rgba(11, 17, 38, 0.92);
+
+	color-scheme: dark;
+}
+
+/* Ion-Stream-specific layers (palette-tinted; not part of frost-base) */
+html[data-theme="ion-stream"] ::selection {
+	background: rgba(56, 189, 248, 0.3);
+	color: #f2fbff;
+}
+
+/* ── Static ionosphere wash (pre-canvas fallback / depth layer) ───── */
+/* Three soft bands at the streams' lanes (28% / 50% / 72%) — the
+   canvas takes over with the living scene; this only shows pre-boot.
+   Deliberately NOT animated — all motion lives in the canvas layer. */
+html[data-theme="ion-stream"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -2;
+	pointer-events: none;
+	background:
+		radial-gradient(44% 26% at 50% 28%, rgba(34, 211, 238, 0.07) 0%, transparent 70%),
+		radial-gradient(44% 26% at 50% 50%, rgba(129, 140, 248, 0.07) 0%, transparent 70%),
+		radial-gradient(44% 26% at 50% 72%, rgba(192, 132, 252, 0.06) 0%, transparent 70%),
+		radial-gradient(46% 40% at 14% 88%, rgba(56, 189, 248, 0.04) 0%, transparent 72%);
+}

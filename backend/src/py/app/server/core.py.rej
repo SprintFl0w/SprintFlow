@@ -1,0 +1,10 @@
+--- core.py
++++ core.py
+@@ -14,6 +14,7 @@ from litestar.params import Body
+ from litestar.plugins import CLIPluginProtocol, InitPluginProtocol
+ from litestar.security.jwt import OAuth2Login, Token
+ from litestar_email import EmailService
++from litestar.channels import ChannelsPlugin
+ 
+ from app import config
+ from app.__metadata__ import __version__

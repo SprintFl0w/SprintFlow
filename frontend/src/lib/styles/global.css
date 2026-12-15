@@ -1,0 +1,148 @@
+/* SprintFlow Design System - Based on Mockup */
+:root {
+	/* Fonts from mockup */
+	--font-family-sans:
+		ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+		sans-serif;
+	--font-family-mono:
+		ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+		"Courier New", monospace;
+
+	/* Colors from mockup */
+	--bg-deepest: #0a0a0c;
+	--bg-deep: #0e0e12;
+	--bg-surface: #13131a;
+	--bg-elevated: #1a1a23;
+	--bg-highlight: #22222d;
+	--bg-hover: #2a2a36;
+
+	--text-primary: #f0f0f3;
+	--text-secondary: #8b8fa3;
+	--text-tertiary: #5c5f73;
+
+	--accent: #6e56cf;
+	--accent-hover: #7b65e0;
+	--accent-dim: #6e56cf20;
+
+	--status-new: #fbbf24;
+	--status-in-progress: #fb923c;
+	--status-checked-in: #60a5fa;
+	--status-completed: #34d399;
+	--status-blocked: #f87171;
+
+	--priority-urgent: #f44336;
+	--priority-high: #ffcc32;
+	--priority-normal: #1976d2;
+	--priority-low: #7cb342;
+	--priority-trivial: #e0e0e0;
+
+	--border-subtle: #1e1e28;
+	--border-default: #2a2a36;
+
+	/* Typography */
+	--font: var(--font-family-sans);
+	--mono: var(--font-family-mono);
+}
+
+/* Global Reset */
+*,
+*::before,
+*::after {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	background: var(--bg-deep);
+	color: var(--text-secondary);
+	font-size: 12px;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	overflow: hidden;
+}
+
+button {
+	cursor: pointer;
+	border: none;
+	background: none;
+	color: inherit;
+}
+
+input,
+textarea,
+select {
+	color: inherit;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+ul {
+	list-style: none;
+}
+
+/* Typography Scale - Based on mockup */
+.text-xs {
+	font-size: 10.5px;
+}
+.text-sm {
+	font-size: 11px;
+}
+.text-md {
+	font-size: 12px;
+}
+.text-lg {
+	font-size: 13px;
+}
+.text-xl {
+	font-size: 15px;
+}
+
+.font-normal {
+	font-weight: 400;
+}
+.font-medium {
+	font-weight: 500;
+}
+.font-semibold {
+	font-weight: 600;
+}
+.font-bold {
+	font-weight: 700;
+}
+
+.text-primary {
+	color: var(--text-primary);
+}
+.text-secondary {
+	color: var(--text-secondary);
+}
+.text-tertiary {
+	color: var(--text-tertiary);
+}
+
+.mono {
+	font-family: var(--mono);
+}
+
+/* Headings */
+h1 {
+	font-size: 15px;
+	font-weight: 600;
+}
+h2 {
+	font-size: 13px;
+	font-weight: 600;
+}
+h3 {
+	font-size: 12px;
+	font-weight: 600;
+}

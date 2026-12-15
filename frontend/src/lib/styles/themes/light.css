@@ -1,0 +1,554 @@
+/**
+ * light.css — the LIGHT theme set (8 themes).
+ *
+ *  Light twins of existing dark themes:
+ *    sprintflow-light   — the default SprintFlow steel-blue, poured onto paper
+ *    github-light       — GitHub's official light palette (twin of github-dark)
+ *    catppuccin-latte   — Catppuccin's official light flavor (twin of mocha)
+ *
+ *  Unique light palettes:
+ *    solarized-light    — the classic eye-friendly Solarized cream
+ *    paper-ink          — warm paper + fountain-pen blue, e-reader calm
+ *    dawn-mist          — soft grey-lavender morning, Linear-light mood
+ *    matcha-cream       — green-tinted eye-comfort surface
+ *    sakura-bloom       — soft rose paper with raspberry accents
+ *
+ * READABILITY CONTRACT (measured, see light-contrast-check.tmp.mjs —
+ * delete that throwaway after tuning):
+ *   --text-primary   ≥ 7:1   on every one of its three surfaces
+ *   --text-secondary ≥ 4.5:1
+ *   --text-tertiary  ≥ 4:1
+ *   --accent         ≥ 4.5:1 as text AND white-on-accent ≥ 4.5:1 (btn-primary
+ *                    labels are white in app.css — every light accent is dark
+ *                    enough to carry them)
+ *   --status-*       ≥ 4:1   (badge/dot text), --tag-text-accent ≥ 4.5:1
+ * Dark-theme hues are re-derived, not reused: a dark-theme yellow (#fbbf24)
+ * on white is unreadable, so statuses use the darkened official pairs
+ * (GitHub's #9a6700 family, Solarized's own, darkened Latte accents).
+ *
+ * Layering note: in dark themes lightness rises toward "elevated"; light
+ * themes INVERT the direction of the neutrals while keeping the ROLES —
+ * --bg-deepest is the recessed well/backdrop tone (TopicHeaderTaskState,
+ * ::backdrop), --bg-deep the page, --bg-surface panels, --bg-elevated the
+ * whitest raised layer, --bg-highlight/--bg-hover hover wells.
+ *
+ * Structure: NO frost, NO ambient — these are opaque classic-style themes
+ * (not in FROST_THEMES / AMBIENT_THEMES), so nothing here depends on
+ * data-frost machinery. color-scheme: light keeps native controls,
+ * scrollbars and UA dialogs light. Code tokens override the --hljs-*
+ * variables that code-highlight.css exposes (dark defaults at :root —
+ * html[data-theme] out-ranks :root regardless of import order).
+ */
+
+/* ════════════════════════════════════════════════════════════════════
+   Shared light machinery — ink shadows + the light syntax-token palette
+   (verified ≥ 4:1 on every light code background incl. warm Solarized)
+   ════════════════════════════════════════════════════════════════════ */
+html[data-theme="sprintflow-light"],
+html[data-theme="github-light"],
+html[data-theme="catppuccin-latte"],
+html[data-theme="solarized-light"],
+html[data-theme="paper-ink"],
+html[data-theme="dawn-mist"],
+html[data-theme="matcha-cream"],
+html[data-theme="sakura-bloom"] {
+	color-scheme: light;
+
+	/* Soft daylight shadows — the frost themes' 0.4-0.5 black alphas
+	   would read as dirt on paper. */
+	--shadow-sm: 0 1px 2px rgba(40, 50, 65, 0.08);
+	--shadow-md: 0 4px 18px rgba(40, 50, 65, 0.1);
+	--shadow-lg: 0 14px 44px rgba(40, 50, 65, 0.16);
+
+	/* Light syntax palette (code-highlight.css consumes these) */
+	--hljs-comment: #5f6b79;
+	--hljs-keyword: #8a3fc9;
+	--hljs-type: #0b62c4;
+	--hljs-function: #5352cc;
+	--hljs-string: #1f7a38;
+	--hljs-number: #b4470f;
+	--hljs-punctuation: #5d6672;
+	--hljs-deletion: #c22732;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   1. SprintFlow Light — the default dark theme's steel-blue identity,
+      inverted for paper. Ink is steel-navy; accents carry the classic
+      #5fb3d6 hue darkened to link-bearing contrast.
+   ════════════════════════════════════════════════════════════════════ */
+html[data-theme="sprintflow-light"] {
+	/* Backgrounds — cool paper blue-greys */
+	--bg-deepest: #dde5ed;
+	--bg-deep: #eef2f7;
+	--bg-surface: #fafbfd;
+	--bg-elevated: #ffffff;
+	--bg-highlight: #e9eef4;
+	--bg-hover: #dfe7ef;
+
+	/* Text — steel ink */
+	--text-primary: #1f2a36;
+	--text-secondary: #46586a;
+	--text-tertiary: #5f7183;
+	--text-inverse: #ffffff;
+
+	/* Accent — the classic steel-blue, darkened for paper */
+	--accent: #1c72a6;
+	--accent-hover: #155f8d;
+	--accent-dim: rgba(28, 114, 166, 0.14);
+
+	/* Semantic Status — the dark set re-derived dark */
+	--status-new: #8a6400;
+	--status-in-progress: #b4470f;
+	--status-checked-in: #0b5cad;
+	--status-completed: #187338;
+	--status-blocked: #c22732;
+	--status-cancelled: #5d6b78;
+	--status-deployed: #6d47c4;
+
+	/* Priority */
+	--priority-urgent: #c22732;
+	--priority-high: #b4470f;
+	--priority-normal: #8a6400;
+	--priority-low: #187338;
+	--priority-trivial: #5d6b78;
+
+	/* Borders — cool steel */
+	--border-subtle: #e2e8f0;
+	--border-default: #d2dce6;
+	--border-panel: #e6ecf2;
+	--border-focus: #1c72a6;
+	--border-focused: #1c72a680;
+	--border-active: #155f8d;
+
+	/* Scrollbar */
+	--scrollbar-thumb: #c3cfda;
+
+	/* Tags */
+	--tag-bg: #e7eef5;
+	--tag-bg-accent: rgba(28, 114, 166, 0.1);
+	--tag-text-accent: #155f8d;
+
+	/* Selection */
+	--selection-bg: rgba(28, 114, 166, 0.22);
+	--accent-subtle: rgba(28, 114, 166, 0.08);
+
+	/* Accent glows — faint on paper */
+	--shadow-glow: 0 0 24px rgba(28, 114, 166, 0.1);
+	--shadow-glow-strong: 0 0 34px rgba(28, 114, 166, 0.18);
+
+	--font: "IBM Plex Mono", ui-monospace, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   2. GitHub Light — the official github.com light palette (canvas
+      #ffffff, subtle #f6f8fa, fg #1f2328, accent #0969da). The most
+      familiar light UI there is.
+   ════════════════════════════════════════════════════════════════════ */
+html[data-theme="github-light"] {
+	--bg-deepest: #e7ebf0;
+	--bg-deep: #f6f8fa;
+	--bg-surface: #ffffff;
+	--bg-elevated: #ffffff;
+	--bg-highlight: #eaeef2;
+	--bg-hover: #e2e8ef;
+
+	--text-primary: #1f2328;
+	--text-secondary: #57606a;
+	--text-tertiary: #6e7781;
+	--text-inverse: #ffffff;
+
+	--accent: #0969da;
+	--accent-hover: #0757b4;
+	--accent-dim: rgba(9, 105, 218, 0.14);
+
+	--status-new: #9a6700;
+	--status-in-progress: #bc4c00;
+	--status-checked-in: #0969da;
+	--status-completed: #1a7f37;
+	--status-blocked: #cf222e;
+	--status-cancelled: #6e7781;
+	--status-deployed: #8250df;
+
+	--priority-urgent: #cf222e;
+	--priority-high: #bc4c00;
+	--priority-normal: #9a6700;
+	--priority-low: #1a7f37;
+	--priority-trivial: #6e7781;
+
+	--border-subtle: #e7ecf1;
+	--border-default: #d0d7de;
+	--border-panel: #e7ecf1;
+	--border-focus: #0969da;
+	--border-focused: #0969da80;
+	--border-active: #0757b4;
+
+	--scrollbar-thumb: #c4cdd5;
+
+	--tag-bg: #eaeef2;
+	--tag-bg-accent: rgba(9, 105, 218, 0.1);
+	--tag-text-accent: #0550ae;
+
+	--selection-bg: rgba(9, 105, 218, 0.25);
+	--accent-subtle: rgba(9, 105, 218, 0.08);
+
+	--shadow-glow: 0 0 24px rgba(9, 105, 218, 0.1);
+	--shadow-glow-strong: 0 0 34px rgba(9, 105, 218, 0.18);
+
+	--font: "IBM Plex Mono", ui-monospace, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   3. Catppuccin Latte — the official light flavor of Catppuccin Mocha
+      (base #eff1f5, text #4c4f69 family, mauve/blue accents). Accent
+      hues sit in Catppuccin's own hue wheel, darkened only where the
+      pastel originals would smear on paper (yellow/peach statuses).
+   ════════════════════════════════════════════════════════════════════ */
+html[data-theme="catppuccin-latte"] {
+	--bg-deepest: #d6dbe4;
+	--bg-deep: #e0e4ec;
+	--bg-surface: #eff1f5;
+	--bg-elevated: #f9fafc;
+	--bg-highlight: #e4e7ee;
+	--bg-hover: #dcdfe8;
+
+	--text-primary: #424561;
+	--text-secondary: #585b73;
+	--text-tertiary: #62657d;
+	--text-inverse: #ffffff;
+
+	--accent: #1a5ce0;
+	--accent-hover: #0f4fc4;
+	--accent-dim: rgba(26, 92, 224, 0.14);
+
+	--status-new: #8a6c04;
+	--status-in-progress: #b8480b;
+	--status-checked-in: #0f57cf;
+	--status-completed: #287d12;
+	--status-blocked: #c02338;
+	--status-cancelled: #6c6f85;
+	--status-deployed: #7130d0;
+
+	--priority-urgent: #c02338;
+	--priority-high: #b8480b;
+	--priority-normal: #8a6c04;
+	--priority-low: #287d12;
+	--priority-trivial: #6c6f85;
+
+	--border-subtle: #dce0e8;
+	--border-default: #ccd0da;
+	--border-panel: #dce0e8;
+	--border-focus: #1a5ce0;
+	--border-focused: #1a5ce080;
+	--border-active: #0f4fc4;
+
+	--scrollbar-thumb: #b8bfcc;
+
+	--tag-bg: #dce0e8;
+	--tag-bg-accent: rgba(26, 92, 224, 0.1);
+	--tag-text-accent: #0f4fc4;
+
+	--selection-bg: rgba(26, 92, 224, 0.22);
+	--accent-subtle: rgba(26, 92, 224, 0.08);
+
+	--shadow-glow: 0 0 24px rgba(26, 92, 224, 0.1);
+	--shadow-glow-strong: 0 0 34px rgba(26, 92, 224, 0.18);
+
+	--font: "IBM Plex Mono", ui-monospace, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   4. Solarized Light — Ethan Schoonover's classic. Warm cream paper,
+      de-saturated ink, the canonical #268bd2 blue pulled dark enough
+      for link text. The reference "eye-friendly light" theme.
+   ════════════════════════════════════════════════════════════════════ */
+html[data-theme="solarized-light"] {
+	--bg-deepest: #e4dcc4;
+	--bg-deep: #f2ebd8;
+	--bg-surface: #fdf6e3;
+	--bg-elevated: #fffdf4;
+	--bg-highlight: #eee8d5;
+	--bg-hover: #e6dfc9;
+
+	--text-primary: #073642;
+	--text-secondary: #4d5f66;
+	--text-tertiary: #586e75;
+	--text-inverse: #ffffff;
+
+	--accent: #1a6f9e;
+	--accent-hover: #155d84;
+	--accent-dim: rgba(26, 111, 158, 0.14);
+
+	--status-new: #8f6f00;
+	--status-in-progress: #b3500f;
+	--status-checked-in: #1a6f9e;
+	--status-completed: #5c7a00;
+	--status-blocked: #b93a32;
+	--status-cancelled: #657b83;
+	--status-deployed: #5b58a8;
+
+	--priority-urgent: #b93a32;
+	--priority-high: #b3500f;
+	--priority-normal: #8f6f00;
+	--priority-low: #5c7a00;
+	--priority-trivial: #657b83;
+
+	--border-subtle: #e9e2cf;
+	--border-default: #dfd8c3;
+	--border-panel: #e9e2cf;
+	--border-focus: #1a6f9e;
+	--border-focused: #1a6f9e80;
+	--border-active: #155d84;
+
+	--scrollbar-thumb: #cdc4a9;
+
+	--tag-bg: #eee8d5;
+	--tag-bg-accent: rgba(26, 111, 158, 0.1);
+	--tag-text-accent: #155d84;
+
+	--selection-bg: rgba(26, 111, 158, 0.22);
+	--accent-subtle: rgba(26, 111, 158, 0.08);
+
+	--shadow-glow: 0 0 24px rgba(26, 111, 158, 0.1);
+	--shadow-glow-strong: 0 0 34px rgba(26, 111, 158, 0.18);
+
+	--font: "IBM Plex Mono", ui-monospace, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   5. Paper & Ink — an e-reader for a project tracker. Warm unbleached
+      paper, near-black fountain ink, ONE restrained fountain-pen blue.
+      The most "quiet" theme in the set: no brights anywhere.
+   ════════════════════════════════════════════════════════════════════ */
+html[data-theme="paper-ink"] {
+	--bg-deepest: #e6ddc9;
+	--bg-deep: #f0eada;
+	--bg-surface: #f9f5ec;
+	--bg-elevated: #fdfaf3;
+	--bg-highlight: #ede5d2;
+	--bg-hover: #e3d9c3;
+
+	--text-primary: #29241b;
+	--text-secondary: #55503f;
+	--text-tertiary: #6e6857;
+	--text-inverse: #ffffff;
+
+	--accent: #31577f;
+	--accent-hover: #274c6f;
+	--accent-dim: rgba(49, 87, 127, 0.14);
+
+	--status-new: #8a6d1a;
+	--status-in-progress: #a85312;
+	--status-checked-in: #2f5d85;
+	--status-completed: #41702f;
+	--status-blocked: #ab3030;
+	--status-cancelled: #6e6857;
+	--status-deployed: #65518f;
+
+	--priority-urgent: #ab3030;
+	--priority-high: #a85312;
+	--priority-normal: #8a6d1a;
+	--priority-low: #41702f;
+	--priority-trivial: #6e6857;
+
+	--border-subtle: #eae2cf;
+	--border-default: #dbd2bb;
+	--border-panel: #eae2cf;
+	--border-focus: #31577f;
+	--border-focused: #31577f80;
+	--border-active: #274c6f;
+
+	--scrollbar-thumb: #cfc5ab;
+
+	--tag-bg: #efe8d7;
+	--tag-bg-accent: rgba(49, 87, 127, 0.1);
+	--tag-text-accent: #274c6f;
+
+	--selection-bg: rgba(49, 87, 127, 0.2);
+	--accent-subtle: rgba(49, 87, 127, 0.07);
+
+	--shadow-glow: 0 0 24px rgba(49, 87, 127, 0.09);
+	--shadow-glow-strong: 0 0 34px rgba(49, 87, 127, 0.16);
+
+	--font: "IBM Plex Mono", ui-monospace, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   6. Dawn Mist — first light through a grey-lavender haze. Cool,
+      desaturated neutrals with a periwinkle accent; the light cousin
+      of Linear's calm.
+   ════════════════════════════════════════════════════════════════════ */
+html[data-theme="dawn-mist"] {
+	--bg-deepest: #dde1ee;
+	--bg-deep: #f0f1f7;
+	--bg-surface: #f8f9fd;
+	--bg-elevated: #ffffff;
+	--bg-highlight: #ebeef6;
+	--bg-hover: #e0e4f0;
+
+	--text-primary: #232637;
+	--text-secondary: #525770;
+	--text-tertiary: #6b7089;
+	--text-inverse: #ffffff;
+
+	--accent: #4f54c4;
+	--accent-hover: #3d42a8;
+	--accent-dim: rgba(79, 84, 196, 0.14);
+
+	--status-new: #8a6700;
+	--status-in-progress: #ad4a12;
+	--status-checked-in: #2857c9;
+	--status-completed: #237338;
+	--status-blocked: #c02c45;
+	--status-cancelled: #6b7089;
+	--status-deployed: #6d47c4;
+
+	--priority-urgent: #c02c45;
+	--priority-high: #ad4a12;
+	--priority-normal: #8a6700;
+	--priority-low: #237338;
+	--priority-trivial: #6b7089;
+
+	--border-subtle: #e4e7f2;
+	--border-default: #d3d8e8;
+	--border-panel: #e4e7f2;
+	--border-focus: #4f54c4;
+	--border-focused: #4f54c480;
+	--border-active: #3d42a8;
+
+	--scrollbar-thumb: #c2c8dd;
+
+	--tag-bg: #e9ecf5;
+	--tag-bg-accent: rgba(79, 84, 196, 0.1);
+	--tag-text-accent: #3d42a8;
+
+	--selection-bg: rgba(79, 84, 196, 0.22);
+	--accent-subtle: rgba(79, 84, 196, 0.08);
+
+	--shadow-glow: 0 0 24px rgba(79, 84, 196, 0.1);
+	--shadow-glow-strong: 0 0 34px rgba(79, 84, 196, 0.18);
+
+	--font: "IBM Plex Mono", ui-monospace, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   7. Matcha Cream — a whisper of green in the paper, the classic
+      "green is easy on the eyes" comfort cast done tastefully: sage
+      surfaces, forest ink, tea-green statuses.
+   ════════════════════════════════════════════════════════════════════ */
+html[data-theme="matcha-cream"] {
+	--bg-deepest: #dfe5d3;
+	--bg-deep: #ebefe4;
+	--bg-surface: #f6f8f0;
+	--bg-elevated: #fcfdf8;
+	--bg-highlight: #e8ecdd;
+	--bg-hover: #dde3cf;
+
+	--text-primary: #26301f;
+	--text-secondary: #4f5c44;
+	--text-tertiary: #68755a;
+	--text-inverse: #ffffff;
+
+	--accent: #33703f;
+	--accent-hover: #2a5c36;
+	--accent-dim: rgba(51, 112, 63, 0.14);
+
+	--status-new: #8a6a10;
+	--status-in-progress: #a5520f;
+	--status-checked-in: #2b5f96;
+	--status-completed: #33703f;
+	--status-blocked: #ae3230;
+	--status-cancelled: #68755a;
+	--status-deployed: #65518f;
+
+	--priority-urgent: #ae3230;
+	--priority-high: #a5520f;
+	--priority-normal: #8a6a10;
+	--priority-low: #33703f;
+	--priority-trivial: #68755a;
+
+	--border-subtle: #e3e8d6;
+	--border-default: #d1d9c2;
+	--border-panel: #e3e8d6;
+	--border-focus: #33703f;
+	--border-focused: #33703f80;
+	--border-active: #2a5c36;
+
+	--scrollbar-thumb: #c2cbb0;
+
+	--tag-bg: #e8ecdc;
+	--tag-bg-accent: rgba(51, 112, 63, 0.1);
+	--tag-text-accent: #2a5c36;
+
+	--selection-bg: rgba(51, 112, 63, 0.22);
+	--accent-subtle: rgba(51, 112, 63, 0.08);
+
+	--shadow-glow: 0 0 24px rgba(51, 112, 63, 0.1);
+	--shadow-glow-strong: 0 0 34px rgba(51, 112, 63, 0.18);
+
+	--font: "IBM Plex Mono", ui-monospace, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   8. Sakura Bloom — pale rose paper, plum ink, a raspberry accent.
+      Warm and soft without ever becoming pastel soup: text stays ink.
+   ════════════════════════════════════════════════════════════════════ */
+html[data-theme="sakura-bloom"] {
+	--bg-deepest: #ecd8dd;
+	--bg-deep: #f7eef0;
+	--bg-surface: #fdf7f8;
+	--bg-elevated: #fffdfd;
+	--bg-highlight: #f2e4e7;
+	--bg-hover: #ead6da;
+
+	--text-primary: #3a2530;
+	--text-secondary: #68505c;
+	--text-tertiary: #826874;
+	--text-inverse: #ffffff;
+
+	--accent: #b03a60;
+	--accent-hover: #9c3354;
+	--accent-dim: rgba(176, 58, 96, 0.14);
+
+	--status-new: #8a6600;
+	--status-in-progress: #aa4a10;
+	--status-checked-in: #2a5d95;
+	--status-completed: #35703c;
+	--status-blocked: #b23245;
+	--status-cancelled: #826874;
+	--status-deployed: #6f4bab;
+
+	--priority-urgent: #b23245;
+	--priority-high: #aa4a10;
+	--priority-normal: #8a6600;
+	--priority-low: #35703c;
+	--priority-trivial: #826874;
+
+	--border-subtle: #f0dfe3;
+	--border-default: #e0ccd2;
+	--border-panel: #f0dfe3;
+	--border-focus: #b03a60;
+	--border-focused: #b03a6080;
+	--border-active: #9c3354;
+
+	--scrollbar-thumb: #d9bcc4;
+
+	--tag-bg: #f3e4e8;
+	--tag-bg-accent: rgba(176, 58, 96, 0.1);
+	--tag-text-accent: #9c3354;
+
+	--selection-bg: rgba(176, 58, 96, 0.2);
+	--accent-subtle: rgba(176, 58, 96, 0.08);
+
+	--shadow-glow: 0 0 24px rgba(176, 58, 96, 0.1);
+	--shadow-glow-strong: 0 0 34px rgba(176, 58, 96, 0.18);
+
+	--font: "IBM Plex Mono", ui-monospace, monospace;
+	--font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
