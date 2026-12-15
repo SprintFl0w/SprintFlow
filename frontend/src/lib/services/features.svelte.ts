@@ -6,18 +6,14 @@
  * `featureFlags.sprintsDisabled` etc. Refresh after superuser toggles
  * (or call `refresh()` on the settings page after a save).
  *
- * Timesheet, points and payroll are ENTERPRISE-ONLY: their flags default
- * to false and the community server never serves them.
+ * Timesheet, points and payroll are ENTERPRISE-ONLY: the community server
+ * never serves their surfaces and the UI shows them as Enterprise-only.
  */
 import { browser } from "$app/environment";
 import { featuresApi } from "$lib/services/api";
 import type { FeatureFlags } from "$lib/types";
 
 const DEFAULTS: FeatureFlags = {
-	// Enterprise-only surfaces — always off in the community edition.
-	timesheet: false,
-	points: false,
-	payroll: false,
 	template: "default",
 	sprintsDisabled: false,
 	// classroom is an EDITION module — default OFF (opt-in per deployment)
