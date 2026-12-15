@@ -1,0 +1,93 @@
+name: CI/CD
+
+# CI/CD for the SprintFlow Community edition.
+# Runs ONLY on master pushes (branch is protected; merge via PR) + manual.
+# test    — svelte-check + SPA build + backend lock sanity on a fresh clone
+# deploy  — pull latest master into /opt/app, rebuild images, migrate, restart
+#           (runs on the sf-community container itself, exec-mode runner)
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: community-cicd
+  cancel-in-progress: false
+
+env:
+  CI_DIR: /tmp/sf-community-ci
+
+jobs:
+  test:
+    name: Typecheck + build
+    runs-on: selfhost
+    steps:
+      - name: Fresh clone
+        run: |
+          set -e
+          rm -rf "$CI_DIR"
+          git clone --depth 1 "https://git.sprintflow.live/SprintFlow/SprintFlow-Community.git" "$CI_DIR"
+
+      - name: Frontend — svelte-check + production build
+        run: |
+          set -e
+          export PATH="/root/.bun/bin:$PATH"
+          cd "$CI_DIR/frontend"
+          bun install --frozen-lockfile
+          bun run check
+          bun run build
+
+      - name: Backend — lockfile sanity
+        run: |
+          set -e
+          export PATH="/root/.local/bin:$PATH"
+          cd "$CI_DIR/backend"
+          uv lock --check
+
+  deploy:
+    name: Deploy to community.sprintflow.live
+    needs: test
+    runs-on: selfhost
+    steps:
+      - name: Sync /opt/app to origin/master
+        run: |
+          set -e
+          cd /opt/app
+          git fetch --all --prune
+          git reset --hard origin/master
+          git clean -fd -- backend frontend | true
+
+      - name: Rebuild images
+        run: |
+          set -e
+          cd /opt/app
+          docker compose build app worker web
+
+      - name: Infra up + migrate
+        run: |
+          set -e
+          cd /opt/app
+          docker compose up -d db cache mailpit storage
+          sleep 10
+          docker compose run --rm migrator
+
+      - name: Rolling restart (app, worker, web)
+        run: |
+          set -e
+          cd /opt/app
+          docker compose up -d app worker web
+          sleep 15
+
+      - name: Health check
+        run: |
+          set -e
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/health || true)
+            [ "$code" = "200" ] && break
+            echo "health=$code — retry $i"; sleep 10
+          done
+          [ "$code" = "200" ] || { echo "health check FAILED ($code)"; exit 1; }
+          curl -s http://127.0.0.1:8080/health
+          echo
+          curl -s -o /dev/null -w "public health=%{http_code}\n" https://community.sprintflow.live/health
