@@ -86,6 +86,11 @@ export interface Stream {
 	 *  bar, refuses planning, and stops the auto-rollover. Data is never
 	 *  deleted — flipping it back re-enables everything. */
 	sprints_disabled?: boolean;
+	/** Who may START a call (2026-12 Education Edition Phase 2): 'any' =
+	 *  everyone (default); 'hosts' = owner + superusers only — everyone
+	 *  else gets a waiting pill until a host's join flips the room live.
+	 *  DMs are exempt at the call-service layer. */
+	call_start_policy?: "any" | "hosts" | string;
 	/** Moderation (2026-12): the CALLER may moderate this stream (owner,
 	 *  superuser, or a team ADMIN/OWNER of an assigned team). Server is the
 	 *  authority — drives the "Moderate" menus on messages and members. */
