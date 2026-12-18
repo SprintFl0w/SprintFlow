@@ -2,13 +2,14 @@
 	/**
 	 * EditMessageComposer — inplace edit surface for one's own message.
 	 *
-	 * Reuses the compose features: mention autocomplete bound to the
-	 * textarea, live markdown preview, Enter to save / Shift+Enter for a
+	 * Reuses the compose features: mention autocomplete bound to the CM
+	 * input, live markdown preview, Enter to save / Shift+Enter for a
 	 * newline / Esc to cancel.
 	 */
 
-	import MentionAutocomplete from "$lib/components/MentionAutocomplete.svelte";
+	import ComposerCodeMirror from "$lib/components/ComposerCodeMirror.svelte";
 	import { renderMarkdown } from "$lib/utils/markdown";
+	import type { ComposerTextInput } from "$lib/utils/composer-input";
 	import { untrack } from "svelte";
 
 	let { initial = "", onsave, oncancel, replyMessages, replyMaps }: {
@@ -28,7 +29,7 @@
 	} = $props();
 
 	let value = $state(initial);
-	let textareaEl = $state<HTMLTextAreaElement | null>(null);
+	let textareaEl = $state<ComposerTextInput | null>(null);
 	let showPreview = $state(false);
 
 	// Mount-only: focus + caret at the end + size to content when the editor
@@ -40,15 +41,8 @@
 			const end = untrack(() => value.length);
 			textareaEl.focus();
 			textareaEl.setSelectionRange(end, end);
-			autoGrow();
 		}
 	});
-
-	function autoGrow() {
-		if (!textareaEl) return;
-		textareaEl.style.height = "auto";
-		textareaEl.style.height = `${Math.min(240, textareaEl.scrollHeight)}px`;
-	}
 
 	const trimmed = $derived(value.trim());
 
@@ -57,11 +51,9 @@
 		onsave(trimmed);
 	}
 
+	/** Escape cancels; Enter-save rides the composer's onEnter hook. */
 	function handleKeydown(e: KeyboardEvent) {
-		if (e.key === "Enter" && !e.shiftKey) {
-			e.preventDefault();
-			save();
-		} else if (e.key === "Escape") {
+		if (e.key === "Escape") {
 			e.preventDefault();
 			oncancel();
 		}
@@ -70,15 +62,28 @@
 
 <div class="edit-composer" role="group" aria-label="Edit message">
 	<div class="edit-row">
-		<textarea
-			bind:this={textareaEl}
-			bind:value={value}
-			onkeydown={handleKeydown}
-			oninput={autoGrow}
-			class="edit-input"
-			rows="2"
-			aria-label="Edit message content"
-		></textarea>
+		<ComposerCodeMirror
+			bind:value
+			bind:input={textareaEl}
+			placeholder="Edit the message…"
+			ariaLabel="Edit message content"
+			onEnter={save}
+			onKeyDown={handleKeydown}
+			{replyMessages}
+			{replyMaps}
+		/>
+	</div>
+
+	<!-- Buttons ride UNDER the textarea (2026-12 user spec) — they used to
+	     park in a column beside it, stealing input width. Hints left,
+	     buttons right, one compact row. -->
+	<div class="edit-foot">
+		<div class="edit-hints">
+			<span><kbd>Enter</kbd> to save</span>
+			<span><kbd>Shift+Enter</kbd> for a new line</span>
+			<span><kbd>Esc</kbd> to cancel</span>
+			<span><kbd>@</kbd> user · <kbd>#</kbd> stream/topic{#if replyMessages} · <kbd>>></kbd> msg{/if}</span>
+		</div>
 		<div class="edit-actions">
 			<button
 				class="edit-btn preview-toggle"
@@ -102,21 +107,12 @@
 		</div>
 	</div>
 
-	<div class="edit-hints">
-		<span><kbd>Enter</kbd> to save</span>
-		<span><kbd>Shift+Enter</kbd> for a new line</span>
-		<span><kbd>Esc</kbd> to cancel</span>
-		<span><kbd>@</kbd> user · <kbd>#</kbd> stream/topic{#if replyMessages} · <kbd>>></kbd> msg{/if}</span>
-	</div>
-
 	{#if showPreview && trimmed}
 		<div class="edit-preview">
 			<div class="preview-label">Preview</div>
 			<div class="preview-body md-gfm">{@html renderMarkdown(value)}</div>
 		</div>
 	{/if}
-
-	<MentionAutocomplete textarea={textareaEl} {replyMessages} {replyMaps} onMentionInserted={() => autoGrow()} />
 </div>
 
 <style>
@@ -133,6 +129,17 @@
 		display: flex;
 		align-items: flex-end;
 		gap: 8px;
+	}
+
+	/* Buttons UNDER the input (2026-12 user spec): hints left, actions
+	   right — the textarea keeps the full width. */
+	.edit-foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-top: 4px;
+		flex-wrap: wrap;
 	}
 
 	.edit-input {
@@ -194,10 +201,11 @@
 
 	.edit-hints {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 10px;
-		margin-top: 4px;
 		font-size: 10px;
 		color: var(--text-tertiary);
+		min-width: 0;
 	}
 
 	.edit-hints kbd {

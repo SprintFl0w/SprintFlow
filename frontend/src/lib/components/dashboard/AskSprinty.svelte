@@ -44,6 +44,7 @@
 	let sprintyLastRun = $state<SprintyRun | null>(null);
 	let error = $state("");
 	let ready = $state(false);
+	let composerEl: HTMLDivElement | null = $state(null);
 	// Expanded by default (2026-12 user ask): the thread body shows on load
 	// instead of the collapsed last-reply strip.
 	let expanded = $state(true);
@@ -194,6 +195,11 @@
 		sending = true;
 		error = "";
 		draft = "";
+		// reset the hero composer to its rest height after a send
+		if (composerEl) {
+			const ta = composerEl.querySelector("textarea");
+			if (ta) ta.style.height = "";
+		}
 		try {
 			const mine = await messagesApi.create(sprintyTopicId, body);
 			upsertMessage(mine);
@@ -299,6 +305,16 @@
 	function pickSlash(cmd: ChatCommand) {
 		draft = completeSlashCommand(cmd);
 		slashIndex = -1;
+	}
+
+	/* HERO COMPOSER (2026-12-18): the input starts tall and grows with the
+	   draft up to a cap — an ask box that stays one row tall reads as an
+	   afterthought, not the hero. min-height in CSS owns the floor; this
+	   only ever RAISES the box (and resets to it on send, below). */
+	function autoGrow(el: HTMLTextAreaElement) {
+		el.style.height = "auto";
+		el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+		if (composerEl) composerEl.dataset.grown = el.scrollHeight > 74 ? "1" : "0";
 	}
 
 	const lastAnswer = $derived.by(() => {
@@ -449,14 +465,15 @@
 					/>
 				</div>
 			{/if}
-			<div class="composer">
+			<div class="composer" bind:this={composerEl}>
 				<!-- Breadcrumb names the destination: the Sprinty DM lives under
-				     the hidden DM host stream — "Direct Messages › Sprinty". -->
+			     the hidden DM host stream — "Direct Messages › Sprinty". -->
 				<textarea
 					rows="1"
 					placeholder="Direct Messages › Sprinty — ask anything… (/schedule to send later)"
 					bind:value={draft}
 					onkeydown={onKeydown}
+					oninput={(e) => autoGrow(e.currentTarget)}
 					disabled={!ready || sending}
 				></textarea>
 				<button
@@ -481,31 +498,37 @@
 
 <style>
 	.ask-sprinty {
-		background: var(--bg-surface);
+		/* HERO (2026-12-18): the dashboard's primary surface — larger
+		   padding, accent inset bar (the dashboard's visual language), a
+		   faint accent wash, bigger type. Was a flat 14px card. */
+		background:
+			linear-gradient(color-mix(in srgb, var(--accent) 4%, transparent), color-mix(in srgb, var(--accent) 4%, transparent)),
+			var(--bg-surface);
 		border: 1px solid var(--border-subtle);
-		border-radius: 6px;
-		padding: 14px 16px;
+		border-radius: 8px;
+		box-shadow: inset 3px 0 0 var(--accent);
+		padding: 20px 22px 16px;
 		display: flex;
 		flex-direction: column;
-		gap: 10px;
+		gap: 14px;
 	}
 
 	.head {
 		display: flex;
 		align-items: center;
-		gap: 12px;
+		gap: 14px;
 	}
 
 	.paw {
-		width: 34px;
-		height: 34px;
-		border-radius: 6px;
+		width: 44px;
+		height: 44px;
+		border-radius: 8px;
 		background: var(--accent-dim, rgba(110, 86, 207, 0.12));
 		border: 1px solid var(--border-subtle);
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-size: 17px;
+		font-size: 22px;
 		color: var(--accent);
 		flex-shrink: 0;
 	}
@@ -517,15 +540,15 @@
 
 	.who h2 {
 		margin: 0;
-		font-size: 13px;
+		font-size: 17px;
 		font-weight: var(--font-semibold, 500);
 		color: var(--text-primary);
 		letter-spacing: -0.01em;
 	}
 
 	.who p {
-		margin: 2px 0 0;
-		font-size: 11px;
+		margin: 3px 0 0;
+		font-size: 12px;
 		color: var(--text-tertiary);
 	}
 
@@ -614,7 +637,11 @@
 		background: var(--bg-deep);
 		border: 1px solid var(--border-subtle);
 		border-radius: 4px;
-		padding: 12px 14px;
+		/* NO top padding — the sticky head owns the top edge; with padding
+		   + the old `top: -12px` offset the head floated half-outside the
+		   scrollport and painted UNDER the first row (the "12 MESSAGES"
+		   collision, 2026-12-18). */
+		padding: 0 14px 10px;
 	}
 
 	.thread-head {
@@ -625,10 +652,12 @@
 		color: var(--text-tertiary);
 		text-transform: uppercase;
 		letter-spacing: 0.05em;
+		/* sticks INSIDE the scrollport (top: 0) — always fully visible, its
+		   own background covering rows that scroll beneath it. */
 		position: sticky;
-		top: -12px;
+		top: 0;
 		background: var(--bg-deep);
-		padding-bottom: 4px;
+		padding: 10px 0 6px;
 	}
 
 	.collapse {
@@ -812,11 +841,11 @@
 	.composer {
 		display: flex;
 		align-items: flex-end;
-		gap: 8px;
+		gap: 10px;
 		background: var(--bg-deep);
 		border: 1px solid var(--border-subtle);
-		border-radius: 4px;
-		padding: 8px 8px 8px 12px;
+		border-radius: 6px;
+		padding: 10px 10px 10px 14px;
 		transition: border-color 0.15s;
 	}
 
@@ -830,11 +859,14 @@
 		background: transparent;
 		border: none;
 		color: var(--text-primary);
-		padding: 2px 0;
+		padding: 4px 0;
 		font: inherit;
-		font-size: 12px;
-		line-height: 1.5;
-		max-height: 96px;
+		/* HERO SIZE (2026-12-18): starts ~3 rows tall, grows with the draft
+		   (autoGrow, cap 200px) instead of a single cramped line. */
+		font-size: 13.5px;
+		line-height: 1.55;
+		min-height: 74px;
+		max-height: 200px;
 	}
 
 	.composer textarea::placeholder {
@@ -850,13 +882,13 @@
 	}
 
 	.send {
-		width: 28px;
-		height: 28px;
-		border-radius: 4px;
+		width: 36px;
+		height: 36px;
+		border-radius: 6px;
 		border: none;
 		background: var(--accent);
 		color: var(--text-inverse, #fff);
-		font-size: 14px;
+		font-size: 17px;
 		cursor: pointer;
 		display: flex;
 		align-items: center;
@@ -905,5 +937,25 @@
 		margin: 0;
 		color: var(--status-blocked);
 		font-size: 11px;
+	}
+
+	/* NARROW DASHBOARD (2026-12-18): sidebar/panels open on a medium screen
+	   — tighten the hero chrome by the container's REAL width. */
+	@container dashhome (max-width: 760px) {
+		.ask-sprinty {
+			padding: 16px 14px 14px;
+			gap: 12px;
+		}
+		.paw {
+			width: 38px;
+			height: 38px;
+			font-size: 19px;
+		}
+		.who h2 {
+			font-size: 15px;
+		}
+		.thread {
+			max-height: 240px;
+		}
 	}
 </style>

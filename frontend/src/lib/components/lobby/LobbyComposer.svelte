@@ -190,16 +190,9 @@
 		return true;
 	}
 
-	// Grow the textarea with its content (mirrors the ChatBox composer).
+	// typing after a receipt clears it (composer growth is CM's job now)
 	$effect(() => {
-		void lobby.composerText;
-		// typing after a receipt clears it
 		if (lobby.composerText.trim() && lobby.composerNotice) lobby.composerNotice = "";
-		const el = lobby.composerInputRef;
-		if (el) {
-			el.style.height = "auto";
-			el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
-		}
 	});
 
 	/**
@@ -348,6 +341,7 @@
 			);
 			lobby.composerText = "";
 			lobby.stagedAttachments = [];
+			lobby.clearInsertedRefs();
 			lobby.showCommands = false;
 			lobby.cmdSuggestions = [];
 			// Optimistic insert — the POST response is authoritative for this
@@ -555,6 +549,8 @@
 	// still ride). One recorder per session — this composer cancels it on
 	// unmount so a lobby switch can't strand a hot mic.
 	let sendingVoice = $state(false);
+	/** ⤢ EXPANDED compose — the draft in a full CodeMirror editor. */
+	let expanded = $state(false);
 
 	$effect(() => {
 		return () => {
@@ -591,6 +587,14 @@
 		if (e.key === "Escape" && voiceRecorder.capturing) {
 			e.preventDefault();
 			cancelVoice();
+			return;
+		}
+		// ⤢ EXPAND (2026-12): Ctrl/Cmd+Shift+E TOGGLES the in-place grown
+		// composer (no dialog). Esc keeps owning an in-flight recording.
+		if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "e") {
+			if (voiceRecorder.capturing || !lobbyCanPost) return;
+			e.preventDefault();
+			expanded = !expanded;
 		}
 	}
 
@@ -703,6 +707,15 @@
 					<path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>
 				</svg>
 			</button>
+			<button
+				class="attach-button"
+				onclick={() => (expanded = !expanded)}
+				aria-label={expanded ? 'Collapse composer' : 'Expand composer'}
+				aria-pressed={expanded}
+				title={expanded ? 'Collapse composer (Ctrl+Shift+E)' : 'Expand composer (Ctrl+Shift+E)'}
+			>
+				<i class="ph {expanded ? 'ph-corners-in' : 'ph-corners-out'}"></i>
+			</button>
 			<!-- Doodle/graph editor (2026-10-30): exports a PNG straight into the
 			     shared lobby.files manager (direct staging — no crop step) and it
 			     rides the normal lobby send. -->
@@ -754,8 +767,8 @@
 			onclick={() => lobby.toggleReplyLastThread()}
 			aria-pressed={lobby.replyLastThread}
 			title={lobby.replyLastThread
-				? "Auto-reply to last thread is ON — sends follow the newest thread (R toggles)"
-				: "Auto-reply to last thread — sends follow the newest thread instead of the lobby (R toggles)"}
+				? "Auto-reply to last thread is ON — sends follow the newest thread (click to turn off; a manual target pick also takes control back)"
+				: "Auto-reply to last thread — sends follow the newest thread instead of the lobby (Shift+R enables)"}
 		>
 			<i class="ph ph-arrow-bend-up-left"></i>
 			<span class="reply-last-label">last thread</span>
@@ -967,17 +980,15 @@
 					lobby.showCommands = false;
 					lobby.cmdSelected = -1;
 				}}
+				popOut
 			/>
 		{/if}
 	{/snippet}
 
 	{#snippet composerBelow()}
-		<MentionAutocomplete
-			textarea={lobby.composerInputRef}
-			replyMessages={() => feedMessages}
-			replyMaps={() => shortIdMaps}
-			onMentionInserted={() => {}}
-		/>
+		<!-- The slash panel lives in lobbyAbove (inside the pill, above the
+		     input) — chat parity. A SECOND instance here rendered the panel
+		     twice (2026-12-18 regression). -->
 	{/snippet}
 
 	{#snippet voiceCaptureBar()}
@@ -998,11 +1009,14 @@
 	<SharedComposer
 		bind:value={lobby.composerText}
 		bind:textareaRef={lobby.composerInputRef}
+		expanded={expanded}
 		placeholder={lobbyCanPost
 			? `Reply into ${composerTargetBreadcrumb || "the stream"}…`
 			: "Read-only lobby — chat is disabled"}
 		onSend={sendWithReply}
 		onKeyDown={composerKeyDown}
+		replyMessages={() => feedMessages}
+		replyMaps={() => shortIdMaps}
 		sending={lobby.composerSending || sendingVoice}
 		error={voiceRecorder.error || lobby.composerError}
 		notice={lobby.composerNotice}
@@ -1349,21 +1363,23 @@
 		background: var(--bg-highlight);
 	}
 
-	/* Typing pills ride IN-FLOW as the composer pill's top segment
-	   (attached, part of the box — ChatComposer parity). They never block
-	   anything: the feed's bottom reserve tracks the composer's real
+	/* Typing pills POP OUT of the composer pill (2026-12 user spec):
+	   absolutely positioned, base snapped to .input-container's TOP edge —
+	   outside the box. The feed's bottom reserve tracks the composer's real
 	   height via --sf-composer-h (chat/composer-reserve.ts), and the pill
 	   itself is pointer-transparent. */
 	.bot-typing {
+		position: absolute;
+		bottom: 100%;
+		left: 10px;
+		margin: 0 0 6px 0;
 		display: inline-flex;
 		align-items: center;
 		gap: 7px;
 		padding: 4px 12px;
-		margin: 0 0 6px;
-		align-self: flex-start;
+		border-radius: 999px;
 		background: var(--bg-elevated);
 		border: 1px solid var(--border-subtle);
-		border-radius: 999px;
 		font-size: 10.5px;
 		color: var(--text-secondary);
 		pointer-events: none;

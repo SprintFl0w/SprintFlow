@@ -175,7 +175,11 @@ export class CallDockState {
 		if (i >= 0 && i < order.length - 1) this.setViewStage(order[i + 1]);
 	}
 
-	/** Esc / ⤡ walks BACK DOWN: theater → rail → inline → chat. */
+	/** Esc / ⤡ walks BACK DOWN: theater → rail → inline → chat.
+	 * At the BOTTOM rung (chat) there is nothing to unwind — a past bug
+	 * indexed order[4] = undefined and setViewStage(undefined) flipped
+	 * `maximized` on ("Esc while video call switches to Max Zoom",
+	 * 2026-12-16), so the walk must stop here. */
 	stageDown(): void {
 		if (this.fullstage) {
 			this.fullstage = false;
@@ -183,7 +187,8 @@ export class CallDockState {
 		}
 		const order = ["theater", "rail", "inline", "chat"] as const;
 		const i = order.indexOf(this.viewStage as (typeof order)[number]);
-		this.setViewStage(order[Math.max(0, i === -1 ? 0 : i + 1)]);
+		if (i === -1 || i >= order.length - 1) return;
+		this.setViewStage(order[i + 1]);
 	}
 
 	toggleMeetingView(): void {
@@ -324,7 +329,11 @@ export class CallDockState {
 		this.fullstage = false;
 	}
 
-	/** Escape unwinds fullstage first (it covers everything), then the theater. */
+	/** Escape unwinds fullstage first (it covers everything), then the
+	 * stage ladder — but ONLY while a stage is actually up. A native
+	 * <dialog> (popover/menu/modal) owns its own Esc — closing it must not
+	 * ALSO drive the dock (both fired before, so Esc-to-close-a-menu while
+	 * in a call threw the meeting into the maximized theater). */
 	onKeydown(e: KeyboardEvent): void {
 		if (e.key !== "Escape") return;
 		if (this.fullstage) {
@@ -332,7 +341,11 @@ export class CallDockState {
 			this.fullstage = false;
 			return;
 		}
-		if (this.maximized || this.viewStage !== "inline") {
+		if (typeof document !== "undefined" && document.querySelector("dialog[open]")) return;
+		// `maximized` is the true stage-up flag (chat is the only rung with
+		// it false); the old `viewStage !== "inline"` half dragged the CHAT
+		// rung into stageDown() with an out-of-range index.
+		if (this.maximized) {
 			e.preventDefault();
 			this.stageDown();
 		}

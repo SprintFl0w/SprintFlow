@@ -11,6 +11,7 @@ import { shortIdOf } from "$lib/utils/chat-refs";
 import type { ChatComposerStore, ChatSelectionStore } from "./chat-state.svelte";
 import { postTopicMessage, parseSlashCommand, requestSlashExecute, createTopicRequest } from "./chat-slash";
 import { parseAskCommand } from "$lib/utils/chat-commands";
+import type { ComposerTextInput } from "$lib/utils/composer-input";
 import { composerArrowUp, composerKeyDown } from "./chat-keyboard";
 
 export interface ChatSendDeps {
@@ -22,7 +23,7 @@ export interface ChatSendDeps {
 	streamId: () => string;
 	messages: () => Message[];
 	shortIdMaps: () => ShortIdMaps;
-	messageInputRef: () => HTMLTextAreaElement | null;
+	messageInputRef: () => ComposerTextInput | null;
 	selectMessage: (id: string | null) => void;
 	/** Apply a message locally (follow-scroll included). */
 	upsert: (message: Message) => void;
@@ -148,6 +149,8 @@ export function createChatSend(deps: ChatSendDeps) {
 			if (posted.ok) {
 				const message = posted.message;
 				composer.stagedAttachments = [];
+				// the refs rode the body — clear the splice ledger
+				composer.clearInsertedRefs();
 
 				// Apply the message locally; the WS event for it is deduplicated by id
 				deps.upsert(message as Message);

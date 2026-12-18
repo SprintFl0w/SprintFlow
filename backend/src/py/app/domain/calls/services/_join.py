@@ -21,11 +21,34 @@ from app.domain.calls.services._rooms import room_for_stream, room_for_topic
 from app.domain.calls.services._webhooks import CallWebhooksMixin
 from app.domain.dms.services import DM_TOPIC_TYPE
 
+# Call-start policy vocabulary (2026-12 Education Edition Phase 2) — the
+# single source of truth shared by the stream service, the join gate and
+# the schemas. 'any' = everyone may start (default, today's behavior);
+# 'hosts' = stream owner + superusers only (DMs exempt at the gate).
+CALL_START_POLICY_ANY = "any"
+CALL_START_POLICY_HOSTS = "hosts"
+
 logger = structlog.get_logger()
 
 
 class CallJoinMixin(CallWebhooksMixin):
     """User-facing call flows on top of tokens + rooms + webhooks."""
+
+    #: Valid call_start_policy values (stream column; unknown → 'any').
+    CALL_START_POLICIES = (CALL_START_POLICY_ANY, CALL_START_POLICY_HOSTS)
+
+    def _call_start_policy_of(self, stream: m.Stream | None) -> str:
+        """The stream's call-start policy ('any' when unresolvable)."""
+        policy = getattr(stream, "call_start_policy", "any") if stream is not None else "any"
+        return policy if policy in self.CALL_START_POLICIES else "any"
+
+    def _is_call_host(self, stream: m.Stream | None, user: m.User) -> bool:
+        """Host = stream owner + superusers ONLY (2026-12 decision — no
+        team/co-teacher resolution; keep it dumb and predictable)."""
+        if getattr(user, "is_superuser", False):
+            return True
+        owner_id = getattr(stream, "owner_id", None) if stream is not None else None
+        return owner_id is not None and str(owner_id) == str(user.id)
 
     def ensure_enabled(self) -> None:
         """Calls are optional — join attempts on an unconfigured server 400 cleanly."""
@@ -56,6 +79,33 @@ class CallJoinMixin(CallWebhooksMixin):
         # also covers the media server's 0-participant startup lag (a quick
         # answer must not re-broadcast the ring).
         room_ongoing = await self._room_is_ongoing(room)
+        is_dm = getattr(topic, "topic_type", None) == DM_TOPIC_TYPE
+        # ── Host-only call start (2026-12 Education Edition, Phase 2) ────
+        # Resolved BEFORE any token/announcement work: when the policy
+        # refuses a start, the caller gets HTTP 200 {waiting: true, ...}
+        # with NO token — the client shows a waiting pill and flips to a
+        # Join affordance when the host's `call.active` lands. NEVER a
+        # 403 (nothing to leak). DMs are exempt: both sides may start a
+        # conversation. Hosts = owner + superusers only.
+        if not room_ongoing and not is_dm:
+            stream_row = await self.session.get(m.Stream, topic.stream_id)
+            if self._call_start_policy_of(stream_row) == "hosts" and not self._is_call_host(stream_row, user):
+                label = await self._topic_call_label(topic, viewer_id=str(user.id))
+                return {
+                    "room": room,
+                    "token": "",
+                    "ws_url": self.settings.LIVEKIT_URL,
+                    "identity": f"user-{user.id}",
+                    "mode": mode,
+                    "topic_id": str(topic.id),
+                    "stream_id": str(topic.stream_id),
+                    "waiting": True,
+                    "label": label,
+                    "transcription_enabled": False,
+                    "transcription_language": "",
+                    "meeting_message_id": None,
+                    "meeting_topic_id": None,
+                }
         # Transcription OPT-IN, PER JOIN (2026-11-12 user ask: "disable
         # automatic transcription on start"): the sf-transcriber dispatch
         # rides the token only when the CLIENT explicitly opted in on THIS
@@ -70,7 +120,6 @@ class CallJoinMixin(CallWebhooksMixin):
         # pipeline map it to the audio.cpp model (burmese for 'my').
         transcribe_language = str(getattr(topic, "transcription_language", "") or "")
         token = self.mint_token(room, user, mode, transcribe=transcribe)
-        is_dm = getattr(topic, "topic_type", None) == DM_TOPIC_TYPE
         stream_name = await self._stream_name(topic.stream_id)
         # "Where is this call?" label for the notification bell and refresh
         # surfaces: the topic subject for sprint topics, the OTHER
@@ -212,6 +261,12 @@ class CallJoinMixin(CallWebhooksMixin):
         # above (record_join COMMITS — expired-instance reads would
         # MissingGreenlet here).
         await self._record_classroom_join("topic", topic_id_s, user.id)
+        # Egress autostart (2026-12 Education Edition): classroom orgs with
+        # `recording_autostart` record the lesson from the FIRST join —
+        # server-side, best-effort (never fails the join). Only on the
+        # start-join: an ongoing-room join must not restart an active egress.
+        if not room_ongoing:
+            await self.maybe_autostart_recording(topic_id_s, stream_id_s)
         return {
             "room": room,
             "token": token,
@@ -238,6 +293,25 @@ class CallJoinMixin(CallWebhooksMixin):
         # lobby call broadcasts `call.active` (joins to an ongoing lobby
         # must not re-ring its audience).
         room_ongoing = await self._room_is_ongoing(room)
+        # ── Host-only call start, lobby flavor (Phase 2): the stream row is
+        # already authorized — resolve its policy BEFORE the lobby select or
+        # any token work. Same waiting shape as the topic join.
+        if not room_ongoing and self._call_start_policy_of(stream) == "hosts" and not self._is_call_host(stream, user):
+            return {
+                "room": room,
+                "token": "",
+                "ws_url": self.settings.LIVEKIT_URL,
+                "identity": f"user-{user.id}",
+                "mode": mode,
+                "stream_id": str(stream.id),
+                "topic_id": None,
+                "waiting": True,
+                "label": (stream.name or "").strip(),
+                "transcription_enabled": False,
+                "transcription_language": "",
+                "meeting_message_id": None,
+                "meeting_topic_id": None,
+            }
         # LOBBIES TRANSCRIBE TOO (2026-10 user ask) — but also PER JOIN now
         # (2026-11-12): explicit client opt-in AND the lobby topic's consent
         # flag; a stale flag alone never auto-dispatches on a call start.

@@ -29,6 +29,23 @@ async def _classroom_lobby_default(session: AsyncSession) -> bool:
         return (await get_template(session)) == "classroom"
     except Exception:  # noqa: BLE001 — cosmetic default, never block create
         return False
+
+
+async def _call_start_policy_default(session: AsyncSession, data: "StreamCreate") -> str:
+    """Resolve ``call_start_policy`` for a NEW stream (2026-12 Phase 2).
+
+    DECIDED 2026-12-17 (user): host-only start is RETIRED as a default —
+    it dead-ends when the host is absent ("it stuck"). Explicit payload
+    values are honored (validated); everything else is 'any' (anyone may
+    start). The 'hosts' option stays available per-stream in the edit
+    modal for deployments that want it, but nothing seeds it anymore.
+    """
+    from app.domain.calls.services import CALL_START_POLICY_ANY, CALL_START_POLICY_HOSTS
+
+    explicit = getattr(data, "call_start_policy", None)
+    if explicit is not None:
+        return explicit if explicit in (CALL_START_POLICY_ANY, CALL_START_POLICY_HOSTS) else CALL_START_POLICY_ANY
+    return CALL_START_POLICY_ANY
 from app.lib.deps import CompositeServiceMixin
 from app.lib.service import AutoSlugServiceMixin
 
@@ -138,6 +155,11 @@ class StreamService(
             # Sprint kill switch (2026-11-16) — off by default, ON while the
             # org gate is ON (resolved above).
             "sprints_disabled": sprints_disabled,
+            # Host-only call start (2026-12 Education Edition Phase 2) —
+            # classroom-enabled orgs seed 'hosts' (the teacher starts the
+            # lesson, students wait) unless the caller explicitly chose;
+            # every other org keeps 'any' (today's behavior).
+            "call_start_policy": await _call_start_policy_default(self.repository.session, data),
         }
         # Emoji identity — empty string normalizes to NULL (glyph fallback).
         icon = (data.icon or "").strip()
@@ -220,6 +242,16 @@ class StreamService(
             if data["mode"] == "simple":
                 data["allow_simple_topics"] = True
 
+        if "call_start_policy" in data:
+            # Host-only call start (2026-12 Phase 2): unknown values are
+            # refused — the column is a strict 'any' | 'hosts' switch.
+            from app.domain.calls.services import CALL_START_POLICY_ANY, CALL_START_POLICY_HOSTS
+
+            if data["call_start_policy"] not in (CALL_START_POLICY_ANY, CALL_START_POLICY_HOSTS):
+                from litestar.exceptions import HTTPException
+
+                raise HTTPException(status_code=400, detail="call_start_policy must be 'any' or 'hosts'")
+
         return await super().update(item_id=item_id, data=data)
 
     def to_schema_with_counts(self, streams: list[m.Stream], topic_counts: dict[str, int]) -> list[StreamResponse]:
@@ -246,6 +278,7 @@ class StreamService(
                 lobby_read_only=bool(getattr(stream, "lobby_read_only", False)),
                 allow_simple_topics=bool(getattr(stream, "allow_simple_topics", False)),
                 sprints_disabled=bool(getattr(stream, "sprints_disabled", False)),
+                call_start_policy=getattr(stream, "call_start_policy", "any"),
             )
             for stream in streams
         ]

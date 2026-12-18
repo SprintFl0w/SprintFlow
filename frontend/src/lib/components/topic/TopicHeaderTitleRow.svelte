@@ -43,6 +43,10 @@
 		onBack?: () => void;
 		accordionOpen: boolean;
 		toggleAccordion: () => void;
+		/** Open the topic detail DOCK (the shared DetailPanel — same as the
+		 *  board's card click). Provided by TopicHeader; when absent the
+		 *  title falls back to the accordion toggle. */
+		onToggleDetail?: () => void;
 		/** The header's PATCH-a-field action (shared with the bar cluster). */
 		saveField: (field: string, value: any) => Promise<void>;
 	}
@@ -54,6 +58,7 @@
 		onBack,
 		accordionOpen,
 		toggleAccordion,
+		onToggleDetail,
 		saveField,
 	}: Props = $props();
 
@@ -382,15 +387,24 @@
       {#if topic.topic_type === "dm" && dmPeerAvatar}
         <UserAvatar name={dmDisplayName} avatarUrl={dmPeerAvatar} size={20} colorKey={dmPeerId} profileUser={{ id: dmPeerId ?? dmPeerAvatar, name: dmDisplayName, avatar_url: dmPeerAvatar }} profileCtx={{ topicId: topic.id }} />
       {/if}
-      <!-- Simple topics have no task accordion — the title keeps a plain
-           tooltip instead of the details toggle hint. -->
+      <!-- Clicking the CURRENT TOPIC opens the detail DOCK (the board's
+           exact panel — attachments/videos included, 2026-12-17). The
+           accordion keeps its own chevron beside the title. -->
       <span
         class="topic-title"
-        onclick={toggleAccordion}
-        title={isSimple ? topic.subject : (accordionOpen ? "Hide task details" : "Show task details")}
+        onclick={() => (onToggleDetail ? onToggleDetail() : toggleAccordion())}
+        title={isSimple ? topic.subject : "Show topic content"}
       >
         {#if topic.topic_type === "dm"}{dmDisplayName || "Direct message"}{:else}{topic.subject}{/if}
       </span>
+      {#if !isDm && !isNote && !isSimple}
+        <button
+          class="icon-btn subtle accordion-chev"
+          title={accordionOpen ? "Hide task details" : "Task details"}
+          aria-label={accordionOpen ? "Hide task details" : "Show task details"}
+          onclick={toggleAccordion}
+        ><span class="ph {accordionOpen ? 'ph-caret-up' : 'ph-caret-down'}"></span></button>
+      {/if}
       <button
         class="icon-btn subtle"
         title="Rename"
@@ -562,6 +576,32 @@
   .topic-header-left:hover .icon-btn.subtle { opacity: 1; }
 
   .menu-anchor { position: relative; display: inline-flex; }
+
+  /* ── RESPONSIVE TITLE ROW (2026-12-18) — desktop-narrow columns only
+	   (≥768px viewport; phones keep their own tested layout). The query
+	   container is TopicHeader's .topic-header — the header's real width,
+	   not the viewport, decides. ≤700px the row just relaxes its min-width;
+	   ≤480px the title bar collapses to back · chevron · title · call ·
+	   light — the user's "hide the title bar, keep the call button" ask. */
+  @container (max-width: 700px) {
+	  @media (min-width: 768px) {
+		  .topic-header-left { min-width: 0; }
+	  }
+  }
+  @container (max-width: 480px) {
+	  @media (min-width: 768px) {
+		  .topic-header-left { min-width: 0; }
+		  .stream-badge,
+		  .topic-emojis,
+		  .note-glyph { display: none; }
+		  .topic-header-left .icon-btn.subtle { display: none; }
+		  /* the details accordion stays reachable — one visible affordance */
+		  .topic-header-left .accordion-chev {
+			  display: inline-flex;
+			  opacity: 1;
+		  }
+	  }
+  }
 
   @media (max-width: 767px) {
     /* The stream crumb, the emoji trio

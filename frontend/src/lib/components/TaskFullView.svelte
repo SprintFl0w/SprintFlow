@@ -36,6 +36,7 @@
 		normalizeStatus,
 	} from "$lib/utils/emoji-utils";
 	import MarkdownRenderer from "./MarkdownRenderer.svelte";
+	import MarkdownEditor from "./MarkdownEditor.svelte";
 	import UserAvatar from "$lib/components/UserAvatar.svelte";
 	import TagChips from "$lib/components/TagChips.svelte";
 	import TopicRelations from "./TopicRelations.svelte";
@@ -596,17 +597,19 @@ import { featureFlags } from "$lib/services/features.svelte";
 				<div class="tfv-main">
 					<section class="tfv-section">
 						<h3 class="tfv-label"><span class="ph ph-text-aa"></span> Description</h3>
-						<!-- REDESIGN: the description IS a textarea styled as prose —
-						     click into it, type, blur saves. No edit modes. -->
-						<textarea
-							class="tfv-desc-live"
-							bind:value={descDraft}
-							rows={Math.min(14, Math.max(3, (descDraft.split("\n").length ?? 1) + 1))}
-							onblur={() => void persistDesc()}
-							oninput={() => (descDirty = true)}
-							placeholder="Write the brief, materials, links — markdown works"
-							aria-label="Description"
-						></textarea>
+						<!-- REDESIGN 2026-12: the description is a live CodeMirror (GFM)
+						     editor styled as prose — click into it, type, blur saves.
+						     No edit modes. -->
+						<div class="tfv-desc-host">
+							<MarkdownEditor
+								bind:value={descDraft}
+								rows={Math.min(14, Math.max(3, (descDraft.split("\n").length ?? 1) + 1))}
+								placeholder="Write the brief, materials, links — markdown works"
+								ariaLabel="Description"
+								onInput={() => (descDirty = true)}
+								onBlur={() => void persistDesc()}
+							/>
+						</div>
 						{#if descDirty}<span class="tfv-hint">Unsaved — click away to save</span>{/if}
 					</section>
 
@@ -805,41 +808,35 @@ import { featureFlags } from "$lib/services/features.svelte";
 						<h4>State</h4>
 						<!-- REDESIGN: each property row IS the control. No edit
 						     mode — change the value, it saves. -->
-						<label class="prop-row">
+						<!-- OPTION BUTTONS (2026-12-17 user ask): no <select> combos
+						     for the stat fields — values as inline chips; the
+						     current one fills accent. Click = save, in place. -->
+						<div class="prop-row option-row">
 							<span class="prop-name">Priority</span>
-							<select
-								class="prop-control"
-								value={detail.priority}
-								disabled={fieldBusy.priority}
-								onchange={(e) => void persistField("priority", e.currentTarget.value)}
-							>
-								{#each priorityChoices as c (c.value)}<option value={c.value}>{c.label}</option>{/each}
-							</select>
-						</label>
+							<div class="option-chips" role="radiogroup" aria-label="Priority">
+								{#each priorityChoices as c (c.value)}
+									<button class="opt-chip" class:selected={detail.priority === c.value} role="radio" aria-checked={detail.priority === c.value} disabled={fieldBusy.priority} onclick={() => void persistField("priority", c.value)}>{c.label}</button>
+								{/each}
+							</div>
+						</div>
 						{#if fieldErrors.priority}<div class="tfv-field-error">{fieldErrors.priority}</div>{/if}
-						<label class="prop-row">
+						<div class="prop-row option-row">
 							<span class="prop-name">Progress</span>
-							<select
-								class="prop-control"
-								value={detail.progress}
-								disabled={fieldBusy.progress}
-								onchange={(e) => void persistField("progress", e.currentTarget.value)}
-							>
-								{#each progressChoices as c (c.value)}<option value={c.value}>{c.label}</option>{/each}
-							</select>
-						</label>
+							<div class="option-chips" role="radiogroup" aria-label="Progress">
+								{#each progressChoices as c (c.value)}
+									<button class="opt-chip" class:selected={detail.progress === c.value} role="radio" aria-checked={detail.progress === c.value} disabled={fieldBusy.progress} onclick={() => void persistField("progress", c.value)}>{c.label}</button>
+								{/each}
+							</div>
+						</div>
 						{#if fieldErrors.progress}<div class="tfv-field-error">{fieldErrors.progress}</div>{/if}
-						<label class="prop-row">
+						<div class="prop-row option-row">
 							<span class="prop-name">Status</span>
-							<select
-								class="prop-control"
-								value={detail.status}
-								disabled={fieldBusy.status}
-								onchange={(e) => void persistField("status", e.currentTarget.value)}
-							>
-								{#each statusChoices as c (c.value)}<option value={c.value}>{c.label}</option>{/each}
-							</select>
-						</label>
+							<div class="option-chips" role="radiogroup" aria-label="Status">
+								{#each statusChoices as c (c.value)}
+									<button class="opt-chip" class:selected={detail.status === c.value} role="radio" aria-checked={detail.status === c.value} disabled={fieldBusy.status} onclick={() => void persistField("status", c.value)}>{c.label}</button>
+								{/each}
+							</div>
+						</div>
 						{#if fieldErrors.status}<div class="tfv-field-error">{fieldErrors.status}</div>{/if}
 						<label class="prop-row">
 							<span class="prop-name">Sprint</span>
@@ -1330,6 +1327,44 @@ import { featureFlags } from "$lib/services/features.svelte";
 		appearance: none;
 		cursor: pointer;
 	}
+	/* ── OPTION-CHIPS (2026-12-17): stat values as inline buttons, no
+	   <select> combos. Wrap in the row; the current value fills accent. */
+	.prop-row.option-row {
+		flex-wrap: wrap;
+		row-gap: 4px;
+	}
+	.option-chips {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+	}
+	.opt-chip {
+		background: var(--bg-highlight);
+		border: 1px solid transparent;
+		color: var(--text-secondary);
+		font-size: 11px;
+		font-family: inherit;
+		padding: 2px 8px;
+		border-radius: 4px;
+		cursor: pointer;
+		transition: border-color 0.12s, background 0.12s, color 0.12s;
+	}
+	.opt-chip:hover:not(:disabled) {
+		border-color: var(--border-default);
+		color: var(--text-primary);
+	}
+	.opt-chip.selected {
+		background: var(--accent-dim, var(--bg-highlight));
+		border-color: var(--accent);
+		color: var(--text-primary);
+		font-weight: 600;
+	}
+	.opt-chip:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
 	.prop-static {
 		font-size: 12px;
 		color: var(--text-secondary);
@@ -1359,28 +1394,28 @@ import { featureFlags } from "$lib/services/features.svelte";
 		border-color: var(--border-focus);
 		background: var(--bg-highlight);
 	}
-	/* Live description textarea — looks like prose, saves on blur */
-	.tfv-desc-live {
+	/* Live description editor (CodeMirror · GFM) — looks like prose, saves
+	   on blur. The engine ships its own theme; the host restyles it to the
+	   dialog's quiet prose look. */
+	.tfv-desc-host :global(.cm-editor) {
 		width: 100%;
 		background: transparent;
 		border: 1px solid transparent;
-		color: var(--text-primary);
 		border-radius: 8px;
-		padding: 8px 10px;
-		font-size: 12.5px;
-		line-height: 1.55;
-		font-family: inherit;
-		resize: vertical;
-		min-height: 72px;
 		transition: border-color 0.12s, background 0.12s;
 	}
-	.tfv-desc-live:hover {
+	.tfv-desc-host:hover :global(.cm-editor) {
 		border-color: var(--border-subtle);
 	}
-	.tfv-desc-live:focus {
+	.tfv-desc-host:focus-within :global(.cm-editor) {
 		outline: none;
 		border-color: var(--border-focus);
 		background: var(--bg-highlight);
+	}
+	.tfv-desc-host :global(.cm-content) {
+		padding: 8px 10px;
+		font-size: 12.5px;
+		font-family: inherit;
 	}
 	.tfv-hint {
 		font-size: 10px;

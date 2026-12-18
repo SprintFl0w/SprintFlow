@@ -229,6 +229,7 @@
 				bind:attachmentIds={descriptionAttachmentIds}
 				rows={3}
 				inputId="stream-description"
+				toggleable
 				ariaLabel="Stream description"
 				placeholder="What is this stream for?"
 			/>

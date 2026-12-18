@@ -2,8 +2,10 @@
 import { onMount } from "svelte";
 import { getApiUrl } from "$lib/api/config";
 import { renderMarkdown } from "$lib/utils/markdown";
+import { topicsApi } from "$lib/services/api";
 import TopicAttachments from "./TopicAttachments.svelte";
 import TopicEditModal from "./TopicEditModal.svelte";
+import DescriptionComposer from "./DescriptionComposer.svelte";
 
 interface Props {
 	topicId: string | null;
@@ -54,6 +56,39 @@ function handleCloseModal() {
 function handleSaveTopic() {
 	showEditModal = false;
 	loadTopic(); // Reload to get updated data
+}
+
+// ── INLINE DESCRIPTION EDIT (2026-12 user spec) ──────────────────────
+// The description renders as markdown; hovering reveals a pencil (top) →
+// the CodeMirror editor. A changed draft shows a save icon on hover.
+let descEditing = $state(false);
+let descDraft = $state("");
+let descSaving = $state(false);
+const descDirty = $derived(descDraft !== ((topic?.description as string) ?? ""));
+
+function startDescEdit() {
+	descDraft = (topic?.description as string) ?? "";
+	descEditing = true;
+}
+
+function cancelDescEdit() {
+	descEditing = false;
+	descDraft = "";
+}
+
+async function saveDesc() {
+	if (!topicId || !descDirty || descSaving) return;
+	descSaving = true;
+	try {
+		await topicsApi.updateDescription(topicId, descDraft.trim());
+		topic = { ...topic, description: descDraft.trim() };
+		descEditing = false;
+		descDraft = "";
+	} catch (e) {
+		console.error("Failed to save description:", e);
+	} finally {
+		descSaving = false;
+	}
 }
 
 onMount(() => {
@@ -138,18 +173,51 @@ function userAvatar(person: any): string | null {
 
       <div class="detail-divider"></div>
 
-      <!-- Description -->
-      {#if topic.description}
-        <div class="detail-section">
-          <div class="detail-section-title">Description</div>
-          <div class="description-content md-gfm">{@html renderMarkdown(topic.description)}</div>
-        </div>
-      {:else}
-        <div class="detail-section">
-          <div class="detail-section-title">Description</div>
-          <span class="text-muted">No description yet</span>
-        </div>
-      {/if}
+      <!-- Description — markdown preview · hover pencil edits inline
+           (attachments ride the markdown body via the composer) -->
+      <div class="detail-section desc-section">
+        <div class="detail-section-title">Description</div>
+        {#if descEditing}
+          <DescriptionComposer
+            bind:value={descDraft}
+            topicId={topicId}
+            rows={4}
+            disabled={descSaving}
+            advanced
+            ariaLabel="Topic description"
+            placeholder="Describe this task — markdown supported"
+          />
+          <div class="desc-hoverbar" class:visible={descDirty && !descSaving}>
+            <button
+              class="desc-hover-icon"
+              class:dirty={descDirty && !descSaving}
+              disabled={descSaving || !descDirty}
+              onclick={saveDesc}
+              title={descSaving ? "Saving…" : "Save description"}
+              aria-label="Save description"
+            >
+              <i class="ph {descSaving ? 'ph-spinner-gap' : 'ph-floppy-disk'}"></i>
+            </button>
+          </div>
+          <div class="desc-inline-actions">
+            <button class="desc-btn primary" disabled={descSaving || !descDirty} onclick={saveDesc}>
+              {descSaving ? "Saving…" : "Save"}
+            </button>
+            <button class="desc-btn" onclick={cancelDescEdit}>Cancel</button>
+          </div>
+        {:else if topic.description}
+          <div class="desc-preview-wrap">
+            <div class="description-content md-gfm">{@html renderMarkdown(topic.description)}</div>
+            <div class="desc-hoverbar">
+              <button class="desc-hover-icon" onclick={startDescEdit} title="Edit description" aria-label="Edit description">
+                <i class="ph ph-pencil-simple"></i>
+              </button>
+            </div>
+          </div>
+        {:else}
+          <button class="desc-btn add-desc" onclick={startDescEdit}>＋ Write a description</button>
+        {/if}
+      </div>
 
       <!-- Status & Priority -->
       <div class="detail-section">
@@ -553,6 +621,90 @@ function userAvatar(person: any): string | null {
     font-size: var(--text-body-sm);
     color: var(--text-secondary);
     line-height: 1.6;
+  }
+
+  /* ── inline description edit chrome (2026-12) ── */
+  .desc-section {
+    position: relative;
+  }
+  .desc-preview-wrap {
+    position: relative;
+  }
+  .desc-hoverbar {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+    z-index: 2;
+  }
+  .desc-preview-wrap:hover .desc-hoverbar,
+  .desc-section:has(.desc-inline-actions) .desc-hoverbar.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .desc-hover-icon {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 5px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1;
+    padding: 4px 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  .desc-hover-icon:hover {
+    color: var(--text-primary);
+    border-color: var(--accent);
+  }
+  .desc-hover-icon.dirty {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .desc-hover-icon:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .desc-inline-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .desc-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 5px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .desc-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--accent);
+  }
+  .desc-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .desc-btn.add-desc {
+    border-style: dashed;
+  }
+  @media (max-width: 767px) {
+    .desc-hoverbar { opacity: 1; pointer-events: auto; }
+    .desc-hover-icon {
+      min-width: var(--tap-min, 40px);
+      min-height: var(--tap-min, 40px);
+      justify-content: center;
+    }
+    .desc-btn { min-height: var(--tap-min, 40px); }
   }
 
   .description-content :global(.task-list-item) {

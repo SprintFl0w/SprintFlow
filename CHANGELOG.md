@@ -5,11 +5,77 @@ All notable changes to SprintFlow are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.3.0] — 2026-12-18
 
 ### Added
 
-**Timesheet: auto check-in on login / auto check-out on logout (2026-12-14)**
+**CodeMirror 6 markdown composer — every compose surface**
+- All composers (chat, lobby, direct messages, message edit, task/stream/team
+  descriptions) now edit through CodeMirror 6 with GFM syntax highlighting:
+  headings, bold/italic, strikethrough, task lists and links style as you
+  type, and fenced code blocks highlight for 130+ languages using the app's
+  theme token palette.
+- **Ctrl/Cmd+Enter** continues markdown structure — list, task (`- [ ]`) and
+  quote markers carry to the next line (a blank marker line exits instead);
+  **Backspace** right after markup removes it. **Enter always sends**;
+  **Ctrl/Cmd+Shift+E** expands the composer in place to a 60vh writing
+  surface. All autocompletes are preserved: `@user`/`@team`, `#stream`,
+  `#Stream>Topic`, `>>message` and `/` slash commands.
+- The in-place message editor gained the same treatment: preview/cancel/save
+  moved under the input, Enter saves, Esc cancels.
+
+**Attachments compose into the message body**
+- Uploading a file splices its markdown reference into the draft at the
+  caret: images embed inline, videos embed an inline player, other files
+  stay links — so the sender chooses where media appears. The attachment
+  tray keeps a compact pill per upload (icon, name, size) and every pill
+  opens the full preview on click; nothing is attached "invisibly" anymore.
+
+**Popups snap to the composer**
+- The slash-command panel, the mention/reply pickers and the typing
+  indicator now pop out ABOVE the compose box, anchored to its top edge,
+  instead of overlapping it or pushing content around.
+
+**One task inspector (board + chat)**
+- The board's card-click details and the chat page's right dock are now the
+  same panel — description (live editor), links, files, recordings and
+  activity in one place. Width presets 500/600/800 plus a drag handle
+  (440–880px), persisted per user.
+
+**Education tooling**
+- Lessons as a first-class board grouping with drag-to-file, class
+  scheduling on topics, quiz builder with grade-at-close, attendance from
+  call joins, course filters on the calendar and dashboard, and the
+  recording pipeline (LiveKit SFU + egress worker) with playback on the
+  lesson.
+
+### Changed
+
+- **Responsive medium-band layouts everywhere** — sidebars, panels, docks and
+  the call dock squeeze the viewport long before it narrows; every surface
+  now keys its layout ladders off the width it actually has (container
+  queries) instead of the viewport. Taskboard rows collapse to one stable
+  row per task with a hover toolbar; headers, stats and the sprint strip
+  degrade gracefully.
+- **Lobby** — auto-reply-to-last-thread is enable-only (Shift+R or the chip;
+  a manual target pick takes control back), the "N new — jump to latest"
+  pill rides the composer's real height and jumps instantly, and the lobby
+  composer gained the full autocomplete set (`>>` reply picker included).
+
+### Fixed
+
+- The detail dock rendered BELOW the chat instead of beside it.
+- Moderation: `/api/api` double-prefix 404s, camelCase bodies, stale call
+  roster self-heals.
+- Classroom work derivation starved dashboards for enrolled students.
+- SSR-time localStorage access crashed the board's default grouping.
+- Egress integration against livekit-server/egress v1.14 (four API
+  corrections) — recordings, transcripts and attachments flow end to end.
+- Login redirects preserve the `?next=` target across SSO round-trips.
+
+### Timesheet (2026-12-14)
+
+**Auto check-in on login / auto check-out on logout**
 - Two new org switches in Admin → Settings → *Timesheet & checking* (both OFF
   by default — the clock still only starts on the member's own action until an
   org opts in): `auto_checkin_on_login` opens a member's work period as part of

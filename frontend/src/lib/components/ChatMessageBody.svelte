@@ -368,53 +368,24 @@
 		{#each attachments as att (att.id)}
 			{@const rawUrl = IS_MOBILE ? getApiUrl(att.raw_url) : att.raw_url}
 			{#if att.preview_kind === "image"}
-				{@const box = attachmentBox(att)}
-				{@const animatedAtt = isAnimatedAttachment(att)}
+				<!-- 2026-12 user spec: images render INLINE in the markdown body
+			     already — the attachment pill shows as a FILE pill (no big
+			     preview, no thumbnail) like every other attachment. Click still
+			     opens the full preview popup. -->
 				<span class="att-hoverwrap">
 					{#if isBrokenMedia(att.raw_url)}
-						<!-- File missing (404 / deleted): static placeholder, no shimmer -->
-						<div
-							class="att-404"
-							style={box ? `width:${box.w}px;height:${box.h}px;` : ""}
-							title="{att.filename} — file unavailable"
-						>
-							<i class="ph ph-image"></i>
-							<span class="att-404-code">Unavailable</span>
-							<span class="att-404-name">{att.filename}</span>
-						</div>
-					{:else if animatedAtt}
-						<!-- gif/webp: AnimatedImage honors the motion prefs — freeze
-						     behind a play button, or loop-pause between cycles. The
-						     play/pause overlay stops propagation; the anchor click
-						     still opens the preview popup. -->
-						<a
-							class="att-image"
-							href={rawUrl}
-							target="_blank"
-							rel="noreferrer"
-							title="Preview {att.filename}"
-							onclick={(e) => {
-								e.preventDefault();
-								openAttachmentPopup("image", att);
-							}}
-						>
-							<AnimatedImage
-								protectedAttachment
-								mode="content"
-								src={rawUrl}
-								alt={att.filename}
-								title={att.filename}
-								likelyAnimated={att.animated === true || isAnimatedMediaUrl(att.raw_url) || att.mime_type === "image/gif"}
-								durationMs={att.duration_ms ?? null}
-								class={`att-media ${loadedImages[att.raw_url] ? "img-loaded" : "img-pending"}`}
-								style={box ? `width:${box.w}px;height:${box.h}px;aspect-ratio:${box.w}/${box.h};` : ""}
-								onerror={(e) => markMediaBroken(e, att.raw_url)}
-								ondecode={(dims) => rememberImageDims(att.raw_url, dims)}
-							/>
-						</a>
+						<span class="att-filecard att-404-pill" title="{att.filename} — file unavailable">
+							<span class="att-filecard-icon">⚠</span>
+							<span class="att-filecard-info">
+								<span class="att-filecard-name">{att.filename}</span>
+								<span class="att-filecard-sub">
+									<span class="att-ext-badge">Unavailable</span>
+								</span>
+							</span>
+						</span>
 					{:else}
 						<a
-							class="att-image"
+							class="att-filecard"
 							href={rawUrl}
 							target="_blank"
 							rel="noreferrer"
@@ -424,17 +395,16 @@
 								openAttachmentPopup("image", att);
 							}}
 						>
-							<img
-								use:attachmentImage={att.raw_url}
-								alt={att.filename}
-								loading="lazy"
-								decoding="async"
-								class:img-pending={!box && !loadedImages[att.raw_url]}
-								class:img-loaded={!!loadedImages[att.raw_url]}
-								style={box ? `width:${box.w}px;height:${box.h}px;aspect-ratio:${box.w}/${box.h};` : ""}
-								onload={onImgLoad(att.raw_url)}
-								onerror={(e) => markMediaBroken(e, att.raw_url)}
-							/>
+							<span class="att-filecard-icon">🖼</span>
+							<span class="att-filecard-info">
+								<span class="att-filecard-name">{att.filename}</span>
+								<span class="att-filecard-sub">
+									{#if fileExtLabel(att.filename)}
+										<span class="att-ext-badge">{fileExtLabel(att.filename)}</span>
+									{/if}
+									<span class="att-size">{formatSize(att.size_bytes)}</span>
+								</span>
+							</span>
 						</a>
 					{/if}
 					{#if onreply}
@@ -1123,6 +1093,11 @@
 
 	/* ── file card (non-previewable file alone) — replaces the tiny 9.5px
 	   chip: big icon, extension badge, regular font sizes ─────────────── */
+	/* image-as-file-pill: the broken variant shares the card look with a
+	   warning icon (the big att-404 block was for the removed image preview) */
+	.att-404-pill {
+		color: var(--text-tertiary);
+	}
 	.att-filecard {
 		display: inline-flex;
 		align-items: center;

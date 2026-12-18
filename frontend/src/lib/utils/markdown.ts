@@ -89,6 +89,26 @@ const md = new MarkdownIt({
 		liClass: "task-list-item",
 	});
 
+// ── INLINE VIDEO (2026-12): an image ref carrying the `"video"` title
+// marker (spliced by attachment-markdown.ts) — or a video-extension URL —
+// renders as an inline player instead of a broken <img>. Only the src is
+// interpolated (markdown-it escapes it; html:false blocks raw HTML).
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v|mkv|avi|ogv)(\?|#|$)/i;
+const defaultImage =
+	md.renderer.rules.image ??
+	((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
+md.renderer.rules.image = (tokens, idx, options, env, self) => {
+	const token = tokens[idx];
+	const src = token.attrGet("src") ?? "";
+	const title = token.attrGet("title") ?? "";
+	if (title !== "video" && !VIDEO_EXT.test(src)) {
+		return defaultImage(tokens, idx, options, env, self);
+	}
+	const safeSrc = md.utils.escapeHtml(src);
+	const label = md.utils.escapeHtml(token.content || "video");
+	return `<video class="video-md" controls preload="metadata" src="${safeSrc}" title="${label}"></video>`;
+};
+
 // External links open in a NEW TAB — a clicked URL must never navigate the
 // app (and any active call/meeting) away from the user. Covers both
 // `[text](url)` links and bare linkified URLs (`linkify: true`); both emit

@@ -58,9 +58,22 @@
 	// Redirect unauthenticated users to login (only once)
 	$effect(() => {
 		if (!browser || window.location.pathname === "/login" || window.location.pathname === "/logout") return;
-		
+
 		if (!token) {
-			goto("/login", { replaceState: true });
+			// Deep-link invites: the exact wanted URL (incl. `?call=meeting`)
+			// rides `?next=` through the login page and the SIGNED OAuth state
+			// (localStorage alone can't cross an SSO round-trip from a fresh
+			// browser profile). Same-origin app paths only — never off-app.
+			const wanted = window.location.pathname + window.location.search;
+			const safe = wanted.startsWith("/") && !wanted.startsWith("//") && !wanted.startsWith("/\\");
+			if (safe) {
+				// Stash BEFORE any child effect runs: the call-join strip removes
+				// `?call=` from the URL during this same mount flush, and a 401
+				// refresh-failure bounce later would lose it. Login restores
+				// path + query from this key (its original contract).
+				localStorage.setItem("sprintflow-last-route", wanted);
+			}
+			goto(safe ? `/login?next=${encodeURIComponent(wanted)}` : "/login", { replaceState: true });
 		} else if (window.location.pathname === "/login" || window.location.pathname === "/logout") {
 			goto("/dashboard", { replaceState: true });
 		}

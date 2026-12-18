@@ -8,9 +8,18 @@
 		getSuggestionsForTrigger,
 		insertTriggerSuggestion,
 	} from "$lib/utils/mentions";
+	import type { ComposerTextInput } from "$lib/utils/composer-input";
 
 	interface Props {
-		textarea: HTMLTextAreaElement | null;
+		textarea: ComposerTextInput | null;
+		/** The ELEMENT the input/keydown listeners attach to — defaults to the
+		 *  textarea itself. CM composers pass their host div so capture-phase
+		 *  keydown intercepts BEFORE CodeMirror's target-phase keymap. */
+		eventTarget?: HTMLElement | null;
+		/** The compose pill — the dialog SNAPS OUT of it: base pinned to the
+		 *  pill's top edge (2026-12 user spec), instead of caret-following
+		 *  (which jumped per line and read as random). */
+		anchorEl?: HTMLElement | null;
 		/** Loaded messages of the surrounding feed — powers the `>>` reply
 		 *  picker. Omitted (descriptions without a feed) → `>>` won't trigger. */
 		replyMessages?: () => Array<{
@@ -29,7 +38,7 @@
 		}) => void;
 	}
 
-	let { textarea, replyMessages, replyMaps, onMentionInserted }: Props = $props();
+	let { textarea, eventTarget, anchorEl, replyMessages, replyMaps, onMentionInserted }: Props = $props();
 
 	/** One normalized picker row — same shape for every trigger kind. */
 	interface SuggestionRow {
@@ -56,6 +65,8 @@
 	// Position the dropdown
 	let dropdownX = $state(0);
 	let dropdownY = $state(0);
+	/** ≥0: render `bottom` (viewport-fixed) instead of `top` — snapped mode. */
+	let dropdownBottom = $state(-1);
 	let dropdownMaxHeight = $state(300);
 
 	// Guards against out-of-order async suggestion responses while typing
@@ -79,10 +90,11 @@
 	 * composer.
 	 */
 	function getCaretPoint(
-		ta: HTMLTextAreaElement,
+		ta: ComposerTextInput,
 		index: number,
 	): { x: number; y: number; height: number } {
-		const style = window.getComputedStyle(ta);
+		const probe: HTMLElement = (ta as ComposerTextInput & { element?: HTMLElement }).element ?? (ta as unknown as HTMLElement);
+		const style = window.getComputedStyle(probe);
 		const mirror = document.createElement("div");
 		const props = [
 			"boxSizing", "width", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
@@ -120,18 +132,30 @@
 			x: rect.left
 				+ parseFloat(style.borderLeftWidth || "0")
 				+ span.offsetLeft
-				- ta.scrollLeft,
+				- probe.scrollLeft,
 			y: rect.top
 				+ parseFloat(style.borderTopWidth || "0")
 				+ span.offsetTop
-				- ta.scrollTop,
+				- probe.scrollTop,
 			height: span.offsetHeight || parseFloat(style.lineHeight || "20") || 20,
 		};
 		mirror.remove();
 		return point;
 	}
 
-	function placeDropdown(ta: HTMLTextAreaElement, mentionStart: number) {
+	function placeDropdown(ta: ComposerTextInput, mentionStart: number) {
+		// SNAPPED PLACEMENT (2026-12 user spec): with a compose pill anchor the
+		// dialog's BASE pins to the pill's TOP edge — deterministic, never
+		// overlaps the pill, never jitters per caret line. Height is content-
+		// driven, so we position via CSS `bottom` (viewport-fixed), not top.
+		if (anchorEl?.isConnected) {
+			const rect = anchorEl.getBoundingClientRect();
+			dropdownY = -1; // sentinel: the template renders `bottom`, not `top`
+			dropdownBottom = Math.round(window.innerHeight - rect.top + DROPDOWN_GAP);
+			dropdownMaxHeight = Math.max(140, Math.min(300, rect.top - DROPDOWN_GAP - 16));
+			dropdownX = Math.round(Math.max(8, Math.min(rect.left + 4, window.innerWidth - 468)));
+			return;
+		}
 		const caret = getCaretPoint(ta, mentionStart);
 		const spaceBelow = window.innerHeight - (caret.y + caret.height);
 		if (spaceBelow >= DROPDOWN_MIN_SPACE) {
@@ -331,15 +355,15 @@
 	// `textarea === null` — a cleanup that read the CURRENT value would crash
 	// on null.removeEventListener instead of detaching the old listeners.
 	$effect(() => {
-		const el = textarea;
+		const el = eventTarget ?? textarea;
 		if (!el) return;
 
-		el.addEventListener("input", handleInput);
-		el.addEventListener("keydown", handleKeyDown, true);
+		el.addEventListener("input", handleInput as EventListener);
+		el.addEventListener("keydown", handleKeyDown as EventListener, true);
 
 		return () => {
-			el.removeEventListener("input", handleInput);
-			el.removeEventListener("keydown", handleKeyDown, true);
+			el.removeEventListener("input", handleInput as EventListener);
+			el.removeEventListener("keydown", handleKeyDown as EventListener, true);
 		};
 	});
 
@@ -373,7 +397,7 @@
     class="mention-autocomplete"
     role="listbox"
     aria-label="Quick mention suggestions"
-    style="left: {dropdownX}px; top: {dropdownY}px; max-height: {dropdownMaxHeight}px;"
+    style="left: {dropdownX}px; {dropdownBottom >= 0 ? `bottom: ${dropdownBottom}px;` : `top: ${dropdownY}px;`} max-height: {dropdownMaxHeight}px;"
     oncancel={handleDialogCancel}
   >
     {#if loading}

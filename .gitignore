@@ -281,3 +281,6 @@ frontend/.lk-admin.tmp
 frontend/.lk-join.tmp
 *.tmp-qa-token
 .lk-*.tmp
+
+# Google SSO credentials for the authentik kit (never commit)
+deploy/authentik/google-sso.json

@@ -1144,8 +1144,12 @@
 		content: "\25C9 ";
 	}
 	.new-pill {
+		/* ABOVE the floating composer's REAL height (composer-reserve publishes
+		   --sf-composer-h on .lobby) — the static 104px used to park the pill
+		   INSIDE the compose box whenever banners/chips/expand grew it. Same
+		   formula the feed's bottom padding uses, + a clear gap. */
 		position: absolute;
-		bottom: 104px; /* above the floating composer */
+		bottom: max(130px, calc(var(--sf-composer-h, 0px) + 44px));
 		left: 50%;
 		transform: translateX(-50%);
 		display: inline-flex;
@@ -1576,7 +1580,7 @@
 		}
 
 		.new-pill {
-			bottom: 104px;
+			bottom: max(130px, calc(var(--sf-composer-h, 0px) + 48px));
 			font-size: 12px;
 			padding: 10px 16px;
 		}

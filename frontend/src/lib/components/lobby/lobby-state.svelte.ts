@@ -13,6 +13,8 @@ import { streamsApi, topicsApi } from "$lib/services/api";
 import { ChatTypingStore } from "$lib/components/chat/chat-state.svelte";
 import { AttachmentManager } from "$lib/services/attachments.svelte";
 import type { Attachment, StreamActivityItem, Topic } from "$lib/types";
+import { attachmentMarkdownRef, insertSnippetAtCaret } from "$lib/utils/attachment-markdown";
+import type { ComposerTextInput } from "$lib/utils/composer-input";
 import type { ChatCommand } from "$lib/utils/chat-commands";
 import { uiPrefBool, uiPrefSetBool } from "$lib/utils/ui-prefs";
 import {
@@ -99,7 +101,11 @@ export class LobbyState {
 		// directly instead of re-filling the pill right after the jump.
 		this.lastFlushAt = Date.now();
 		this.atBottom = true;
-		this.scrollToBottom(true);
+		// DECISIVE jump (2026-12 user ask): instant, no smooth glide — the
+		// animation used to restart under itself (0/rAF/150ms) and land short
+		// while fresh rows were still settling. Instant + atBottom=true lets
+		// the MutationObserver pin keep gluing the feed while content grows.
+		this.scrollToBottom(false);
 	}
 
 	// ── Loading ─────────────────────────────────────────────────────────
@@ -252,7 +258,7 @@ export class LobbyState {
 	composerError = $state("");
 	/** Neutral success flash ("/ask" receipts) — distinct from the red error. */
 	composerNotice = $state("");
-	composerInputRef = $state<HTMLTextAreaElement | null>(null);
+	composerInputRef = $state<ComposerTextInput | null>(null);
 
 	// Slash-command palette state
 	showCommands = $state(false);
@@ -324,10 +330,37 @@ export class LobbyState {
 				signal: context.signal,
 			}),
 		deletesStagedOnRemove: true,
+		// 2026-12: attachments ride the BODY — the landed upload's markdown ref
+		// splices into the draft at the caret. The chip STAYS until send.
+		onUploaded: (att) => this.spliceUploadRef(att),
 		onError: (message) => {
 			this.composerError = message;
 		},
 	});
+
+	/** id → the exact markdown snippet spliced (chip ✕ strips it back out). */
+	private insertedRefs = new Map<string, string>();
+
+	/** Splice an uploaded attachment's markdown reference into the draft. */
+	spliceUploadRef(att: Attachment) {
+		const el = this.composerInputRef;
+		const snippet = attachmentMarkdownRef(att);
+		const caret = el ? (el.selectionStart ?? this.composerText.length) : this.composerText.length;
+		const res = insertSnippetAtCaret(this.composerText, caret, snippet);
+		this.composerText = res.text;
+		this.insertedRefs.set(att.id, snippet);
+		if (el) {
+			const target = res.caret;
+			requestAnimationFrame(() => {
+				if (document.activeElement === el.element) el.setSelectionRange(target, target);
+			});
+		}
+	}
+
+	/** Send succeeded — the refs rode the body; drop the ledger. */
+	clearInsertedRefs() {
+		this.insertedRefs.clear();
+	}
 
 	/** Rows staged for the pending lobby message (ids → attachment_ids). */
 	get stagedAttachments(): Attachment[] {
@@ -357,6 +390,12 @@ export class LobbyState {
 	 * hand was the lobby's orphan source (ATT-015).
 	 */
 	removeStagedAttachment(id: string) {
+		// the chip's ref leaves the body with it (compose stays in sync)
+		const snippet = this.insertedRefs.get(id);
+		if (snippet) {
+			this.composerText = this.composerText.replace(snippet, "").replace(/  +/g, " ");
+			this.insertedRefs.delete(id);
+		}
 		void this.files.removeItem(id);
 	}
 	/** Tear the lobby composer down: abort in flight, discard drafts. */

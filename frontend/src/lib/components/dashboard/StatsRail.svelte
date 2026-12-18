@@ -72,13 +72,15 @@
 		gap: 8px;
 	}
 
-	@media (max-width: 1000px) {
+	/* CONTAINER-KEYED (2026-12-18): the dashboard is the query container —
+	   queries measure its CONTENT-BOX. 5 tiles need ≈830px; 3 need ≈470px. */
+	@container dashhome (max-width: 880px) {
 		.stats-rail {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 		}
 	}
 
-	@media (max-width: 640px) {
+	@container dashhome (max-width: 500px) {
 		.stats-rail {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}

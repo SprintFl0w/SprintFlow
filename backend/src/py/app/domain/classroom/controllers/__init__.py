@@ -12,7 +12,7 @@ owner / superusers; everyone else is a student.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Annotated
 from uuid import UUID
 
@@ -79,6 +79,12 @@ async def _lesson_topic_for_write(
 
 def _is_stream_host(stream: m.Stream, user: m.User) -> bool:
     return bool(user.is_superuser or (stream.owner_id is not None and str(stream.owner_id) == str(user.id)))
+
+
+def _as_utc(dt: datetime) -> datetime:
+    """A query-param datetime without an offset is treated as UTC (the
+    house tz rule) — the wire must always carry a real offset."""
+    return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
 
 
 class LessonScheduleController(Controller):
@@ -377,3 +383,78 @@ class ClassroomReadController(Controller):
         from app.domain.classroom.services.reads import ClassroomReadService
 
         return await ClassroomReadService(db_session).gradebook(stream_id)
+
+    @get(operation_id="ClassroomStreamDashboard", path="/streams/{stream_id:uuid}/dashboard")
+    async def dashboard(
+        self,
+        db_session: object,
+        current_user: m.User,
+        stream_id: Annotated[UUID, Parameter(title="Stream ID")],
+    ) -> dict:
+        """Lecturer rollup for one course: today's lessons, the
+        falling-behind radar (attended < 2 of the last 3 held lessons)
+        and the known student count. Owner/superuser only (the gradebook
+        rule) + per-stream classroom enablement. The ledger has no
+        "ungraded" concept, so no ungraded counter rides this."""
+        from app.domain.classroom.policy import classroom_enabled_for_stream
+
+        stream = await db_session.get(m.Stream, stream_id)
+        if stream is None or not _is_stream_host(stream, current_user):
+            raise PermissionDeniedException(detail="Lecturer dashboard is lecturer-only.")
+        if not await classroom_enabled_for_stream(db_session, stream_id):
+            raise PermissionDeniedException(detail="Classroom is not enabled for this stream.")
+        from app.domain.classroom.services.reads import ClassroomReadService
+
+        return await ClassroomReadService(db_session).stream_dashboard(stream_id)
+
+    @get(operation_id="ClassroomLessonReplay", path="/topics/{topic_id:uuid}/replay")
+    async def replay(
+        self,
+        db_session: object,
+        current_user: m.User,
+        topic_id: Annotated[UUID, Parameter(title="Topic ID")],
+    ) -> dict:
+        """Transcript lines for the lesson's replay player. Seekable rows
+        carry an explicit ``[mm:ss]`` stamp; the rest render plain. Any
+        viewer who can see the lesson topic may read it — existence is
+        hidden (404) otherwise."""
+        from app.domain.classroom.policy import classroom_enabled_for_stream
+        from app.domain.messages.controllers._shared import topic_visible_for_user
+
+        topic = await db_session.get(m.Topic, topic_id)
+        if topic is None or not await classroom_enabled_for_stream(db_session, topic.stream_id):
+            raise HTTPException(status_code=404, detail="Not found")
+        if not await topic_visible_for_user(db_session, topic, current_user):
+            raise HTTPException(status_code=404, detail="Not found")  # existence-hiding house style
+        from app.domain.classroom.services.reads import ClassroomReadService
+
+        return await ClassroomReadService(db_session).replay_segments(topic_id)
+
+    @get(operation_id="ClassroomCalendar", path="/calendar")
+    async def calendar(
+        self,
+        db_session: object,
+        current_user: m.User,
+        from_param: Annotated[
+            datetime | None,
+            Parameter(query="from", title="Window start (ISO-8601)", required=False),
+        ] = None,
+        to_param: Annotated[
+            datetime | None,
+            Parameter(query="to", title="Window end (ISO-8601)", required=False),
+        ] = None,
+    ) -> list[dict]:
+        """Lessons in a window (default: now → now+30d) across the
+        classroom-enabled streams the caller can access. Snake_case wire;
+        datetimes carry a UTC offset so the client renders local time.
+        A 403 (feature off) rides the controller guard."""
+        now = datetime.now(UTC)
+        window_from = _as_utc(from_param) if from_param else now
+        window_to = _as_utc(to_param) if to_param else now + timedelta(days=30)
+        if window_to <= window_from:
+            raise HTTPException(status_code=400, detail="'to' must be after 'from'.")
+        from app.domain.classroom.services.reads import ClassroomReadService
+
+        return await ClassroomReadService(db_session).calendar(
+            current_user.id, window_from, window_to
+        )

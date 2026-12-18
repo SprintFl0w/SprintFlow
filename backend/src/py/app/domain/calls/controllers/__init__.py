@@ -26,6 +26,7 @@ from app.domain.calls.schemas import (
     NudgeResponse,
     NudgeUserRequest,
     RaidCallResponse,
+    RecordingState,
 )
 from app.domain.calls.services import CallService
 
@@ -137,10 +138,68 @@ class CallController(Controller):
         result = await call_service.end_call("stream", str(stream_id), current_user)
         return CallEndResponse(**result)
 
+    # ── server-side recording (2026-12 Education Edition) ────────────────
+    # ⚠️ Per-scope routes (like join/end): `{scope}` as a path param is a
+    # reserved Litestar name and 500s the route table at boot.
+
+    @post(operation_id="StartTopicCallRecording", path="/api/calls/topic/{topic_id:uuid}/recording/start")
+    async def start_topic_recording(
+        self,
+        call_service: CallService,
+        topic_id: UUID,
+        current_user: m.User,
+    ) -> RecordingState:
+        """Start a server-side egress recording on this call (HOST-ONLY).
+
+        Hosts = the stream owner + superusers. Records the teacher's mic +
+        screen share ONLY — students are never recorded. The finished file
+        lands on the meeting place as a topic attachment and transcribes
+        through the normal pipeline. DMs are never recordable."""
+        result = await call_service.start_recording("topic", str(topic_id), current_user)
+        return RecordingState(**result)
+
+    @post(operation_id="StartStreamCallRecording", path="/api/calls/stream/{stream_id:uuid}/recording/start")
+    async def start_stream_recording(
+        self,
+        call_service: CallService,
+        stream_id: UUID,
+        current_user: m.User,
+    ) -> RecordingState:
+        """Start recording a stream-lobby call (HOST-ONLY)."""
+        result = await call_service.start_recording("stream", str(stream_id), current_user)
+        return RecordingState(**result)
+
+    @post(operation_id="StopTopicCallRecording", path="/api/calls/topic/{topic_id:uuid}/recording/stop")
+    async def stop_topic_recording(
+        self,
+        call_service: CallService,
+        topic_id: UUID,
+        current_user: m.User,
+    ) -> RecordingState:
+        """Stop the active egress recording on this call (HOST-ONLY)."""
+        result = await call_service.stop_recording("topic", str(topic_id), current_user)
+        return RecordingState(**result)
+
+    @post(operation_id="StopStreamCallRecording", path="/api/calls/stream/{stream_id:uuid}/recording/stop")
+    async def stop_stream_recording(
+        self,
+        call_service: CallService,
+        stream_id: UUID,
+        current_user: m.User,
+    ) -> RecordingState:
+        """Stop recording a stream-lobby call (HOST-ONLY)."""
+        result = await call_service.stop_recording("stream", str(stream_id), current_user)
+        return RecordingState(**result)
+
     @get(operation_id="GetCallsConfig", path="/api/calls/config")
     async def get_calls_config(self, call_service: CallService) -> CallsConfig:
         """Whether voice calls are configured (the UI hides call buttons when not)."""
-        return CallsConfig(enabled=call_service.settings.livekit_enabled, ws_url=call_service.settings.LIVEKIT_URL)
+        return CallsConfig(
+            enabled=call_service.settings.livekit_enabled,
+            ws_url=call_service.settings.LIVEKIT_URL,
+            # getattr: lightweight stubs (tests) may not carry the egress mixin
+            recording_enabled=bool(getattr(call_service, "egress_enabled", False)),
+        )
 
     @get(operation_id="ListActiveCalls", path="/api/calls/active")
     async def list_active_calls(
@@ -167,7 +226,17 @@ class CallController(Controller):
             viewer=None if see_all else current_user,
             include_private=see_all,
         )
-        return [ActiveCall(**room) for room in rooms]
+        # ONE extra ListEgress call per poll, only when egress is deployed —
+        # marks which live rooms are being recorded right now (dock dot).
+        # getattr: lightweight stubs (tests) may not carry the egress mixin.
+        recording: set[str] = set()
+        egress_settings = getattr(call_service, "settings", None)
+        if rooms and egress_settings is not None and getattr(egress_settings, "LIVEKIT_EGRESS_READY", False):
+            try:
+                recording = await call_service.recording_rooms()
+            except Exception:  # noqa: BLE001 — cosmetic flag, never fail the poll
+                recording = set()
+        return [ActiveCall(**room, recording=room.get("room", "") in recording) for room in rooms]
 
     @post(operation_id="LiveKitWebhook", path="/api/calls/webhook", exclude_from_auth=True, security=[])
     async def livekit_webhook(
@@ -181,9 +250,12 @@ class CallController(Controller):
         Events are signature-verified against the LiveKit API secret and
         relayed onto `topic:{id}` / `stream:{id}` channels as `call.ended` /
         `call.participants`.
+
+        The RAW body is passed through (not the CallWebhookRequest
+        projection): egress_ended carries the file results OUTSIDE the
+        event/room pair, and projecting would drop them before
+        handle_webhook can read them.
         """
-        await call_service.handle_webhook(
-            request.headers.get("authorization"),
-            {"event": data.event, "room": data.room or {}},
-        )
+        raw: dict[str, Any] = await request.json()
+        await call_service.handle_webhook(request.headers.get("authorization"), raw)
         return {"status": "ok"}

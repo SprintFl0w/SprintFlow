@@ -21,6 +21,7 @@
 -->
 <script lang="ts">
 	import { tick } from "svelte";
+	import type { ComposerTextInput } from "$lib/utils/composer-input";
 	import UserAvatar from "$lib/components/UserAvatar.svelte";
 	import { profileCard, fieldsOf } from "./user-profile-card.svelte";
 	import { fetchPublicUserByEmail } from "./user-profile-card.svelte";
@@ -86,7 +87,7 @@
 
 	function mention(): void {
 		if (!user) return;
-		const ta = ctx.composer?.() ?? composerEl ?? null;
+		const ta: ComposerTextInput | null = ctx.composer?.() ?? (composerEl as ComposerTextInput | null) ?? null;
 		if (!ta) {
 			notice = "No composer on this surface";
 			return;

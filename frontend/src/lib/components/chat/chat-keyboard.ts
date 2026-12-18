@@ -14,6 +14,7 @@
  */
 import { uiPrefSetEnum } from "$lib/utils/ui-prefs";
 import type { Message, Topic } from "$lib/types";
+import type { ComposerTextInput } from "$lib/utils/composer-input";
 import type { ChatComposerStore } from "./chat-state.svelte";
 import { chatCommands, exactSlashCommand, completeSlashCommand } from "$lib/utils/chat-commands";
 import {
@@ -299,7 +300,7 @@ export function createTopicKeyboard(deps: TopicKeyboardDeps): {
 /** ArrowUp from the composer's first line: select the newest message. */
 export function composerArrowUp(
 	e: KeyboardEvent,
-	ta: HTMLTextAreaElement | null,
+	ta: ComposerTextInput | null,
 	messages: Message[],
 	select: (id: string | null) => void,
 ): boolean {

@@ -29,9 +29,13 @@
 		selectedIndex?: number;
 		onPick: (cmd: ChatCommand) => void;
 		onClose: () => void;
+		/** 2026-12 user spec: POP OUT of the compose box — position:absolute,
+		 *  base snapped to the TOP of `.input-container` (its position:relative
+		 *  ancestor), instead of in-flow inside the pill. */
+		popOut?: boolean;
 	}
 
-	let { suggestions, selectedIndex = -1, onPick, onClose }: Props = $props();
+	let { suggestions, selectedIndex = -1, onPick, onClose, popOut = false }: Props = $props();
 
 	const sections = $derived(groupCommands(suggestions));
 	const multiGroup = $derived(sections.length > 1);
@@ -48,7 +52,7 @@
 	});
 </script>
 
-<div class="command-suggestions" role="listbox" aria-label="Slash command suggestions">
+<div class="command-suggestions" class:pop-out={popOut} role="listbox" aria-label="Slash command suggestions">
 	<div class="suggestions-head">
 		<span class="head-label"><i class="ph ph-terminal-window"></i> Commands</span>
 		<span class="head-hint"><kbd>↑↓</kbd> navigate · <kbd>Tab</kbd> complete · <kbd>Esc</kbd> close</span>
@@ -124,6 +128,19 @@
 		border-radius: 12px;
 		box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
 		overflow: hidden;
+	}
+	/* POP OUT (2026-12 user spec): leave the pill's flow — anchor to the
+	   pill's TOP edge (its position:relative containing block), full pill
+	   width, above every banner. The pill no longer grows when it opens. */
+	.command-suggestions.pop-out {
+		position: absolute;
+		bottom: calc(100% + 6px);
+		left: 0;
+		right: 0;
+		margin-bottom: 0;
+		max-height: 320px;
+		overflow-y: auto;
+		z-index: 40;
 	}
 
 	.suggestions-head {

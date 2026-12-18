@@ -28,6 +28,23 @@
 	// flow's zero-click redirect lands here (login?sso=authentik) because the
 	// OAuth callback requires a server-minted state (the init route mints it).
 	let ssoAutoStarted = $state(false);
+	// Deep-link invite target (?next=<encoded in-app path>): must be captured
+	// BEFORE autoStartFromUrl strips the query — it rides the OAuth state
+	// through the provider round-trip and the password-login redirect.
+	let nextTarget = $state("");
+	let nextCaptured = false;
+	function captureNext() {
+		if (nextCaptured) return nextTarget;
+		nextCaptured = true;
+		const raw = new URLSearchParams(window.location.search).get("next") || "";
+		// same-origin app paths only — never navigate off-app with it; a
+		// next pointing back at /login (redirect-loop artifact) is ignored
+		nextTarget =
+			raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/\\") && !raw.startsWith("/login")
+				? raw
+				: "";
+		return nextTarget;
+	}
 	onMount(() => {
 		const onError = (event: Event) => { error = (event as CustomEvent<string>).detail; ssoLoading = null; };
 		window.addEventListener("sprintflow-mobile-sso-error", onError);
@@ -37,6 +54,7 @@
 	$effect(() => {
 		if (!browser) return;
 		(async () => {
+			captureNext();
 			try {
 				const res = await fetch(getApiUrl("/config/oauth"));
 				if (!res.ok) return;
@@ -72,7 +90,11 @@
 			}
 			const redirectUrl = `${window.location.origin}/auth/${provider.name}/callback`;
 			const base = provider.kind === "oidc" ? `/auth/oauth/oidc/${provider.name}` : `/auth/oauth/${provider.name}`;
-			const res = await fetch(`${getApiUrl(base)}?redirect_url=${encodeURIComponent(redirectUrl)}`);
+			// the deep-link target rides the SIGNED state through the provider —
+			// the backend re-emits it as ?next= on the callback redirect
+			const next = captureNext();
+			const nextParam = next ? `&next=${encodeURIComponent(next)}` : "";
+			const res = await fetch(`${getApiUrl(base)}?redirect_url=${encodeURIComponent(redirectUrl)}${nextParam}`);
 			const data = await res.json().catch(() => ({}));
 			const authorizationUrl = data.authorizationUrl ?? data.authorization_url;
 			if (!res.ok || !authorizationUrl) {
@@ -145,14 +167,15 @@
 					};
 				}
 				localStorage.setItem("user", JSON.stringify(user));
-				
-				// Redirect to the last visited route, or fall back to dashboard.
-				// Same-origin app paths only — the key is user-writable storage,
-				// never navigate off-app with it.
-				const lastRoute = localStorage.getItem("sprintflow-last-route");
+
+				// An explicit ?next= deep link wins (invite links carry
+				// `?call=meeting` — losing it kills the auto-join); fall back
+				// to the last visited route, then the dashboard. Same-origin
+				// app paths only — never navigate off-app with it.
+				const target = nextTarget || localStorage.getItem("sprintflow-last-route");
 				const safeRoute =
-					lastRoute && lastRoute.startsWith("/") && !lastRoute.startsWith("//")
-						? lastRoute
+					target && target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")
+						? target
 						: "/dashboard";
 				goto(safeRoute, { replaceState: true });
 			}

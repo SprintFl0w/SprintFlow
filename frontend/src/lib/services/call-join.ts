@@ -77,6 +77,15 @@ interface CallSessionDto {
 
     meetingMessageId?: string | null;
 
+    /** Host-only call start (2026-12 Phase 2): true when the caller may
+     * NOT start the room — the response carries NO token and the client
+     * shows the waiting pill until `call.active` lands. */
+    waiting?: boolean;
+
+    /** Display name of the calling place on a waiting response (both wire
+     * casings, like the other optional fields). */
+    label?: string | null;
+
 }
 
 
@@ -198,6 +207,16 @@ export async function joinTopicCall(topicId: string, mode: CallMode, opts?: Join
 
     const session = await joinEndpoint(`/api/calls/topic/${topicId}/join`, mode, opts);
 
+    // Host-only call start (2026-12 Phase 2): a waiting answer carries NO
+    // token — surface the waiting pill and return without joining. The
+    // pill flips to Join when `call.active` lands for this room.
+    if (session.waiting === true) {
+        callStore.waitingFor = { scope: "topic", id: topicId, label: session.label || "" };
+        return;
+    }
+
+    callStore.waitingFor = null;
+
     await callStore.join({
 
         room: session.room,
@@ -227,6 +246,15 @@ export async function joinTopicCall(topicId: string, mode: CallMode, opts?: Join
 export async function joinStreamCall(streamId: string, mode: CallMode, opts?: JoinCallOptions): Promise<void> {
 
     const session = await joinEndpoint(`/api/calls/stream/${streamId}/join`, mode, opts);
+
+    // Host-only call start, lobby flavor (2026-12 Phase 2) — same waiting
+    // contract as the topic join.
+    if (session.waiting === true) {
+        callStore.waitingFor = { scope: "stream", id: streamId, label: session.label || "" };
+        return;
+    }
+
+    callStore.waitingFor = null;
 
     await callStore.join({
 
@@ -991,6 +1019,17 @@ export function registerCallEvents(ws: {
     ws.on("call.ended", (data: { room?: string }) => {
 
         if (data.room) callStore.markEnded(data.room);
+
+        // Host-only call start (2026-12 Phase 2): the meeting is over — a
+        // pill still waiting for this room would never flip (its
+        // `call.active` is never coming), so drop it.
+        if (data.room) callStore.clearWaitingForRoom(data.room);
+
+    });
+
+    ws.on("call.recording", (data: { room?: string; recording?: boolean }) => {
+
+        if (data.room) callStore.applyRecordingEvent(data.room, data.recording === true);
 
     });
 

@@ -336,6 +336,14 @@ export class CallStore {
 	recordingStartedAt = $state(0);
 	/** Container the browser chose — mp4 preferred, webm fallback. */
 	recordingFormat = $state<RecordingFormat>("webm");
+	/** Server-side egress recording is configured on this deployment
+	 *  (2026-12 Education Edition — from /api/calls/config). When true the
+	 *  record button rides the Egress API instead of the in-browser
+	 *  compositor (iOS-safe: the file is written server-side). */
+	recordingSupported = $state(false);
+	/** THIS room currently has a live egress (start/stop results +
+	 *  `call.recording` events from other clients). */
+	serverRecording = $state(false);
 
 	/**
 	 * Ongoing calls seen via realtime events + /api/calls/active refresh,
@@ -371,6 +379,27 @@ export class CallStore {
 	/** Incoming raid call (rings until joined/dismissed/timeout). */
 	raid = $state<IncomingRaid | null>(null);
 	raidTimer: ReturnType<typeof setTimeout> | null = null;
+
+	/**
+	 * Host-only call start (2026-12 Education Edition, Phase 2) — the
+	 * waiting room. Set by `joinTopicCall`/`joinStreamCall` when the backend
+	 * answers {waiting: true} (policy 'hosts', caller is not owner/
+	 * superuser, room not ongoing, DMs exempt): the surface whose call was
+	 * refused renders the waiting pill, and flips to a Join affordance when
+	 * `call.active` lands for the same room (the liveCalls map updates
+	 * reactively — no extra bookkeeping). Cleared on a real join, on
+	 * `call.ended` for the room, and when the surface unmounts.
+	 */
+	waitingFor = $state<{ scope: "topic" | "stream"; id: string; label: string } | null>(null);
+
+	/** Drop the waiting marker if it belongs to the given room
+	 * (`sf-topic-{id}` / `sf-stream-{id}`) — used by the `call.ended` relay. */
+	clearWaitingForRoom(room: string): void {
+		const w = this.waitingFor;
+		if (!w) return;
+		const prefix = w.scope === "topic" ? "sf-topic-" : "sf-stream-";
+		if (room === `${prefix}${w.id}`) this.waitingFor = null;
+	}
 
 	/**
 	 * What the user is currently LOOKING at (set by the layouts). Decides
@@ -493,6 +522,7 @@ export class CallStore {
 			}
 			const data = await res.json().catch(() => ({}));
 			this.available = data.enabled === true;
+			this.recordingSupported = data.recordingEnabled === true;
 		} catch {
 			return false; // transient network error — allow retry
 		}
@@ -536,6 +566,7 @@ export class CallStore {
 		this.recordingStatus = "idle";
 		this.recordingError = "";
 		this.recordingStartedAt = 0;
+		this.serverRecording = false;
 		this.transcriptionLanguage = "";
 	}
 
@@ -803,6 +834,12 @@ export class CallStore {
 	 */
 	isOwnRoom(room: string): boolean {
 		return (this.active || this.connecting) && this.currentRoomName === room;
+	}
+
+	/** `call.recording` realtime event: another client (or the host's own
+	 *  second tab) started/stopped an egress on THIS room. */
+	applyRecordingEvent(room: string, recording: boolean): void {
+		if (this.isOwnRoom(room)) this.serverRecording = recording;
 	}
 
 	/** Whether a topic-level call (sprint topic or DM) is live right now —

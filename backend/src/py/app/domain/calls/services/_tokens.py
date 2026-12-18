@@ -84,6 +84,13 @@ class CallTokensMixin:
                 "canPublishData": True,
                 "canSubscribe": True,
                 "canPublishSources": effective_sources,
+                # In-call hand raise (2026-12): participant metadata is the
+                # ephemeral hand-state transport — late joiners read it from
+                # the join payload, and it dies with the room. Without this
+                # grant LiveKit 1.13 rejects setMetadata with NOT_ALLOWED and
+                # hands degrade to the data-channel fallback (no late-joiner
+                # seed).
+                "canUpdateOwnMetadata": True,
             },
         }
         # Live transcription (OPT-IN): embed an explicit agent dispatch into
@@ -126,6 +133,23 @@ class CallTokensMixin:
                 "roomAdmin": True,
                 "roomCreate": True,
                 "roomList": True,
+                "roomRecord": True,
+            },
+        }
+        return pyjwt.encode(claims, self.settings.LIVEKIT_API_SECRET, algorithm="HS256")
+
+    def _room_admin_token(self, room: str) -> str:
+        """ROOM-SCOPED admin token: livekit-server 1.14+ accepts ONLY this
+        shape on ListParticipants (global admin grants get an instant
+        "permissions denied") — see _list_room_participants."""
+        now = int(time.time())
+        claims: dict[str, Any] = {
+            "exp": now + 300,
+            "iss": self.settings.LIVEKIT_API_KEY,
+            "sub": "server-api",
+            "video": {
+                "room": room,
+                "roomAdmin": True,
                 "roomRecord": True,
             },
         }

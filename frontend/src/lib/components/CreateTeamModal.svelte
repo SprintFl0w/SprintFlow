@@ -107,6 +107,7 @@ $effect(() => {
             bind:attachmentIds={descriptionAttachmentIds}
             rows={7}
             inputId="team-description"
+            toggleable
             ariaLabel="Team description"
             placeholder="Brief description of this team..."
           />

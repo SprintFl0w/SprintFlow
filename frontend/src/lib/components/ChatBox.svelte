@@ -81,6 +81,7 @@
 	import ChatMessageActions from "./chat/ChatMessageActions.svelte";
 	import ChatMessageMeta from "./chat/ChatMessageMeta.svelte";
 	import ChatComposer from "./chat/ChatComposer.svelte";
+	import type { ComposerTextInput } from "$lib/utils/composer-input";
 	import {
 		ChatMessagesStore,
 		ChatPinsStore,
@@ -326,7 +327,9 @@
 
 	// ── Scroll anchoring ────────────────────────────────────────────────
 	let scrollContainer: HTMLDivElement | null = $state(null);
-	let messageInputRef: HTMLTextAreaElement | null = $state(null);
+	let messageInputRef: ComposerTextInput | null = $state(null);
+	// upload markdown-refs splice at the caret — the composer owns the input
+	composer.composerRef = () => messageInputRef;
 	let fileInputRef: HTMLInputElement | null = $state(null);
 	/** Reader parked at the bottom — latched on scroll events and programmatic
 	 *  pins. The pure geometry check goes stale when media ABOVE the viewport

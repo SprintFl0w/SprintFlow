@@ -19,10 +19,11 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { composerMode, toggleComposerMode } from "$lib/stores/composer-mode";
-	import { filesFromPaste } from "$lib/utils/clipboard";
 	import { fileDropZone } from "$lib/utils/file-drop";
 	import { keyboardAware } from "$lib/utils/keyboard-inset";
 	import { isTouchLike } from "$lib/utils/mobile";
+	import type { ComposerTextInput } from "$lib/utils/composer-input";
+	import ComposerCodeMirror from "$lib/components/ComposerCodeMirror.svelte";
 
 	let {
 		value = $bindable(""),
@@ -41,6 +42,9 @@
 		hasAttachments = false,
 		textareaRef = $bindable(null),
 		onFiles,
+		replyMessages,
+		replyMaps,
+		onMentionInserted,
 		leading,
 		hints,
 		above,
@@ -51,6 +55,9 @@
 		/** Voice capture: while set, the send button (not Enter) routes here
 		    instead of onSend(text) — the recorder stages + sends itself. */
 		sendOverride = null,
+		/** ⤢ EXPANDED (2026-12): the composer grows IN PLACE — the textarea's
+		    height cap lifts (60vh, 200px floor) instead of opening a dialog. */
+		expanded = false,
 	}: {
 		value?: string;
 		placeholder?: string;
@@ -70,10 +77,23 @@
 		    Enter, Shift+Enter and the button behave exactly as before beyond
 		    that (docs/ATTACHMENTS.md §5.11). */
 		hasAttachments?: boolean;
-		textareaRef?: HTMLTextAreaElement | null;
+		/** The composer's text input — a ComposerTextInput adapter over the
+		 *  CodeMirror view (2026-12). Native textarea no more. */
+		textareaRef?: ComposerTextInput | null;
 		/** Desktop file intake: files pulled off the clipboard (screenshots)
 		    or dropped onto the pill go to the surface's staging pipeline. */
 		onFiles?: (files: File[]) => void;
+		/** Loaded feed messages — powers the `>>` reply-mention picker. */
+		replyMessages?: () => Array<{
+			id: string;
+			content: string | null;
+			sender?: { name?: string | null; email?: string | null } | null;
+			sender_type?: string | null;
+			created_at: string;
+		}>;
+		/** Short-id maps of the same feed — picked `>>refs` resolve in it. */
+		replyMaps?: () => import("$lib/utils/chat-refs").ShortIdMaps | null | undefined;
+		onMentionInserted?: (mention: { name: string; type: string; id: string }) => void;
 		leading?: Snippet;
 		hints?: Snippet;
 		above?: Snippet;
@@ -84,13 +104,16 @@
 		/** While set, the send button routes here instead of onSend(text);
 		    Enter-to-send is paused for the duration. */
 		sendOverride?: (() => void) | null;
+		/** ⤢ EXPANDED (2026-12): the composer grows IN PLACE — the textarea's
+		    height cap lifts (60vh, 200px floor) instead of opening a dialog. */
+		expanded?: boolean;
 	} = $props();
 
 	const COMPOSER_MAX_HEIGHT = 240;
 
 	// ── Keep the composer focused across the send cycle ─────────────────
-	// The textarea stays ENABLED while a send is in flight (only the send
-	// button disables) — disabling the focused textarea dropped focus to
+	// The composer stays ENABLED while a send is in flight (only the send
+	// button disables) — disabling the focused input dropped focus to
 	// <body>, which flipped the app's keyboard mode back to NORMAL: the
 	// next keystroke (a message starting with "I", "R", "D"…) was eaten as
 	// a normal-mode command instead of typing into the composer. The send
@@ -117,16 +140,6 @@
 	 *  line — and sending goes through the send button. Desktop keeps
 	 *  Enter-to-send / Shift+Enter-for-a-new-line exactly as before. */
 	const touchFirst = isTouchLike();
-
-	// Grow the composer with its content (capped) so long drafts stay
-	// readable; collapses back to one line when the draft clears.
-	$effect(() => {
-		void value; // track: re-run whenever the draft changes
-		const el = textareaRef;
-		if (!el) return;
-		el.style.height = "auto";
-		el.style.height = `${Math.min(el.scrollHeight, COMPOSER_MAX_HEIGHT)}px`;
-	});
 
 	function handleKeyDown(e: KeyboardEvent) {
 		onKeyDown?.(e);
@@ -156,16 +169,6 @@
 			void onSend(text);
 		}
 	}
-
-	/** Paste-to-attach (Ctrl+V on Windows/Linux, Cmd+V on macOS): clipboard
-	    images/files go to the surface's staging path; plain text pastes and
-	    every keyboard shortcut are untouched. */
-	function handlePaste(event: ClipboardEvent) {
-		const files = filesFromPaste(event);
-		if (files.length === 0) return;
-		event.preventDefault();
-		onFiles?.(files);
-	}
 </script>
 
 <div
@@ -176,6 +179,7 @@
 >
 	<div
 		class="input-container"
+		class:expanded
 		use:fileDropZone={{ enabled: !disabled && !!onFiles, onFiles: (files) => onFiles?.(files) }}
 	>
 		{#if above}{@render above()}{/if}
@@ -184,17 +188,22 @@
 			     underneath and returns when the recording ends. -->
 			{@render replaceInput()}
 		{:else}
-			<textarea
-				class="message-input"
-				rows={1}
+			<!-- 2026-12: CodeMirror EVERYWHERE — GFM editing with the full
+			     composer contract (mentions, slash nav, Enter-send). The
+			     textareaRef is now a ComposerTextInput adapter. -->
+			<ComposerCodeMirror
 				bind:value
-				bind:this={textareaRef}
-				onkeydown={handleKeyDown}
-				oninput={(e) => onInput?.(e)}
-				onpaste={handlePaste}
-				disabled={disabled}
+				bind:input={textareaRef}
 				{placeholder}
-			></textarea>
+				{disabled}
+				{expanded}
+				onKeyDown={handleKeyDown}
+				onFiles={onFiles}
+				onInput={() => onInput?.(new Event("input"))}
+				{replyMessages}
+				{replyMaps}
+				{onMentionInserted}
+			/>
 		{/if}
 
 		<div class="composer-toolbar">
@@ -314,6 +323,13 @@
 		overflow-y: auto;
 		padding: 2px 4px;
 		resize: none;
+	}
+	/* ⤢ EXPANDED — grow in place: the cap lifts (JS) and the empty editor
+	   still shows a tall writing surface. max-height via CSS is inert here
+	   (the JS sets inline height); the min-height makes the state visible. */
+	.input-container.expanded .message-input {
+		min-height: 200px;
+		max-height: 60vh;
 	}
 	.message-input::placeholder {
 		color: var(--text-tertiary);

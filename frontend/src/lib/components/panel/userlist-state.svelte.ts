@@ -151,7 +151,18 @@ export class UserListState {
 			await streamSubscriptionsApi.removeSubscriber(streamId, userId);
 			await this.loadStreamState(streamId);
 		} catch (e: any) {
-			this.errorMsg = e?.message ?? "Failed to remove member";
+			// 404 = the row's subscription was already gone server-side (stale
+			// roster payload) — the desired end-state IS the row dropping, so
+			// re-sync instead of showing an error the user reads as "nothing
+			// happened". Real refusals (403) still surface their message.
+			if (e?.status === 404) {
+				// bypass the coalesced roster cache — it holds the exact stale
+				// payload that produced the dead row
+				await streamSubscriptionsApi.freshSubscribers(streamId);
+				await this.loadStreamState(streamId);
+			} else {
+				this.errorMsg = e?.message ?? "Failed to remove member";
+			}
 		} finally {
 			this.busy = false;
 		}

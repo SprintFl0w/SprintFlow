@@ -1060,6 +1060,7 @@
 				bind:value={content}
 				bind:attachmentIds={descriptionAttachmentIds}
 				inputId="topic-content"
+				toggleable
 				ariaLabel="Initial message"
 				placeholder={initialMessagePlaceholder}
 			/>

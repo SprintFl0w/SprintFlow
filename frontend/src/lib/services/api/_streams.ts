@@ -763,6 +763,13 @@ export const streamSubscriptionsApi = {
 	async subscribers(streamId: string): Promise<StreamSubscribersResponse> {
 		const cached = subSubscribersCache.get(streamId);
 		if (cached && Date.now() - cached.at < SUB_VIEW_TTL_MS) return cached.promise;
+		return this.freshSubscribers(streamId);
+	},
+
+	/** subscribers() with the cache EVICTED first — the stale-row re-sync
+	 *  path (X on a row whose subscription is already gone) must see server
+	 *  truth, not the payload that fed the stale row. */
+	async freshSubscribers(streamId: string): Promise<StreamSubscribersResponse> {
 		const promise = (async () => {
 			const response = await fetchWithAuth(
 				`${API_BASE}/streams/${streamId}/subscribers`,
@@ -812,7 +819,13 @@ export const streamSubscriptionsApi = {
 			`${API_BASE}/streams/${streamId}/subscriptions/${userId}`,
 			{ method: "DELETE" },
 		);
-		if (!response.ok) throw new Error("Failed to remove subscriber");
+		if (!response.ok) {
+			// status rides the error so callers can special-case 404
+			// ("User was not subscribed" — a stale roster row) from 403.
+			const err = new Error("Failed to remove subscriber") as Error & { status?: number };
+			err.status = response.status;
+			throw err;
+		}
 		bumpStreamCache(streamId);
 		bumpMembershipViewCache(streamId);
 		return response.json();

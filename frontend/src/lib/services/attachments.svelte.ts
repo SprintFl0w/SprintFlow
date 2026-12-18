@@ -125,6 +125,10 @@ export interface AttachmentManagerOptions {
 	/** Optional side-channel for problems (chat surfaces report through the
 	 *  composer's command-error slot instead of their own banner). */
 	onError?: (message: string) => void;
+	/** 2026-12 — CALLED WHEN AN UPLOAD LANDS (att + its File). Chat/lobby
+	 *  composers splice the markdown reference into the draft body here.
+	 *  Voice notes bypass runJob, so they never splice. */
+	onUploaded?: ((att: Attachment, file: File) => void) | null;
 }
 
 
@@ -162,6 +166,8 @@ export class AttachmentManager {
 	private jobSeq = 0;
 	/** Rows handed to a send but not yet claimed by the server (see markClaimed). */
 	private claiming = new Set<string>();
+	/** Settable post-construction — surfaces wire it after building the manager. */
+	onUploaded: ((att: Attachment, file: File) => void) | null;
 
 	constructor(options: AttachmentManagerOptions = {}) {
 		this.streamId = options.streamId;
@@ -171,6 +177,7 @@ export class AttachmentManager {
 		this.deletesStagedOnRemove = options.deletesStagedOnRemove ?? false;
 		this.dedupeEnabled = options.dedupe ?? true;
 		this.onErrorHook = options.onError ?? null;
+		this.onUploaded = options.onUploaded ?? null;
 		this.uploader =
 			options.upload ??
 			((file, context) =>
@@ -690,6 +697,13 @@ export class AttachmentManager {
 		this.updateJob(jobId, (job) => markDone(job, att.id));
 		this.items = [...this.items, att]; // the row itself replaces the progress row
 		this.removeJob(jobId);
+		// The body IS the display: hand the landed row to the surface so it
+		// can splice the markdown reference into the draft (chip stays).
+		try {
+			this.onUploaded?.(att, file);
+		} catch (e) {
+			console.error("onUploaded splice failed:", e);
+		}
 	}
 }
 

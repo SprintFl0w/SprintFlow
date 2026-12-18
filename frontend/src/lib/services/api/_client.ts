@@ -45,6 +45,28 @@ const TOKEN_REFRESH_AFTER_MS = 25 * 24 * 60 * 60 * 1000;
 const REFRESH_LOCK_KEY = "sf-refresh-lock";
 const REFRESH_LOCK_TTL_MS = 10000;
 
+/**
+ * The /login URL carrying the current in-app location as `?next=` so the
+ * login page (and the SIGNED OAuth state) can restore it after auth —
+ * invite links carry `?call=meeting` and losing it kills the auto-join.
+ * Same-origin app paths only — never navigate off-app with it.
+ */
+function loginUrlWithNext(): string {
+	if (typeof window === "undefined") return "/login";
+	// Already on the login page (or heading there) — never wrap it in
+	// another ?next=, or login bounces /login?next=/login?next=… forever.
+	if (window.location.pathname === "/login") return "/login";
+	const wanted = window.location.pathname + window.location.search;
+	// A `?call=`-style invite param may already have been consumed off the
+	// URL by the time a 401 surfaces — the auth-bounce stash holds the
+	// ORIGINAL full URL (written before the strip in the same mount flush).
+	const stashed = localStorage.getItem("sprintflow-last-route") || "";
+	const target =
+		!wanted.includes("?") && stashed.split("?")[0] === wanted && stashed.includes("?") ? stashed : wanted;
+	const safe = target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\");
+	return safe ? `/login?next=${encodeURIComponent(target)}` : "/login";
+}
+
 function decodeTokenIat(token: string): number | null {
 	try {
 		const payload = token.split(".")[1];
@@ -202,7 +224,7 @@ async function refreshToken(): Promise<string> {
 				// is truly dead, so drop the token and land on /login.
 				localStorage.removeItem("token");
 				console.log("[AuthToken] Redirecting to login...");
-				window.location.href = "/login";
+				window.location.href = loginUrlWithNext();
 			}
 			// ⚠️ ANY other non-ok status is NOT proof the session died (a
 			// mid-deploy 502, a throttled 429 after retries…). Keep the
@@ -234,7 +256,7 @@ async function refreshToken(): Promise<string> {
 		if (error instanceof MobileSessionExpiredError) {
 			localStorage.removeItem("token");
 			localStorage.removeItem("user");
-			window.location.href = "/login";
+			window.location.href = loginUrlWithNext();
 		}
 		throw error;
 	} finally {

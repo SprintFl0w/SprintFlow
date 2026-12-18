@@ -1162,4 +1162,35 @@
       justify-content: center;
     }
   }
+
+  /* ── MEDIUM-BAND COLLAPSE (2026-12-18) — LAST in the sheet so it wins
+     the cascade. Desktop only (≥768px viewport): phones keep their own
+     tested collapse. Keyed to the .stream-view container's REAL width
+     (content-box; the sidebar/panels squeeze it well before the
+     viewport does). The strip's natural width is ≈1025px:
+     · ≤1080px — the days/velocity/window meta tail (children 6+, the
+       same info the ⋯ menu carries on phones) drops; the strip fits
+       ONE row down to ≈830px content-box.
+     · ≤820px — WRAP as the safety net (row 2) for longer names, and the
+       actions group loses its margin-left: auto.
+     · On the DASHBOARD there is no `streamview` container, so these
+       rules never match there — the strip keeps its desktop layout. */
+  @container streamview (max-width: 1080px) {
+    @media (min-width: 768px) {
+      .sprint-strip.active > .sprint-meta:nth-child(n + 6) {
+        display: none;
+      }
+    }
+  }
+  @container streamview (max-width: 820px) {
+    @media (min-width: 768px) {
+      .sprint-strip {
+        flex-wrap: wrap;
+        row-gap: 2px;
+      }
+      .sprint-actions {
+        margin-left: 0;
+      }
+    }
+  }
 </style>

@@ -67,11 +67,13 @@ class ApplicationCore(InitPluginProtocol, CLIPluginProtocol):
     def on_cli_init(self, cli: Group) -> None:
         from app.cli.bots import bots_group
         from app.cli.commands import user_management_group
+        from app.cli.editions import editions_group
 
         settings = get_settings()
         self.app_slug = settings.app.slug
         cli.add_command(user_management_group)
         cli.add_command(bots_group)
+        cli.add_command(editions_group)
 
     def on_app_init(self, app_config: AppConfig) -> AppConfig:
         """Configure application for use with SQLAlchemy.

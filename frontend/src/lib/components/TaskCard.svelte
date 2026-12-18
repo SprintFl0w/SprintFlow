@@ -381,6 +381,38 @@
 				<span class="task-title" title={stripLeadingEmojis(topic.subject)}>
 					{stripLeadingEmojis(topic.subject)}
 				</span>
+					<!-- SPRINT CHOICE (2026-12-18 user spec): the ONLY always-visible
+				     button, and it comes FIRST — directly next to the task title.
+				     Click = quick toggle into/out of the active sprint;
+				     right-click = the full picker menu. -->
+				{#if sprints.length > 0}
+					<div
+						class="menu-anchor sprint-anchor"
+						onclick={(e) => e.stopPropagation()}
+					>
+						<button
+							bind:this={ui.sprintTrigger}
+							class="icon-btn subtle sprint-btn"
+							class:sprint-active={!!topic.sprint_id}
+							title={sprintQuickTitle}
+							aria-label={sprintQuickTitle}
+							onclick={quickToggleSprint}
+							oncontextmenu={(e) => {
+								e.preventDefault();
+								ui.toggleMenu("sprint");
+							}}
+						>
+							<i class="ph ph-lightning" aria-hidden="true"></i>
+						</button>
+						<OptionMenu
+							open={ui.openMenu === "sprint"}
+							trigger={ui.sprintTrigger}
+							onclose={ui.closeMenus}
+							items={sprintMenuItems}
+							onpick={(v) => saveSprint(v === "__none__" ? null : v)}
+						/>
+					</div>
+				{/if}
 				<!-- Tags (2026-10): pills live beside the title — click a pill
 				     filters the board by that tag; 🏷 opens the inline editor
 				     (revealed on hover when the task has no tags yet). -->
@@ -420,74 +452,8 @@
 						/>
 					</div>
 				{/if}
-				<button
-					class="icon-btn subtle"
-					class:pin-active={pinned}
-					title={pinned ? "Unpin from top" : "Pin to top"}
-					aria-label={pinned ? "Unpin task" : "Pin task"}
-					onclick={(e) => {
-						e.stopPropagation();
-						onPinToggle?.(topic.id, !pinned);
-					}}
-				>
-					<i class="ph ph-push-pin" aria-hidden="true"></i>
-				</button>
-				<button
-					class="icon-btn subtle"
-					title="Rename — inline edit"
-					aria-label="Rename task inline"
-					onclick={(e) => {
-						e.stopPropagation();
-						startSubjectEdit();
-					}}
-				>
-					<i class="ph ph-pencil-simple" aria-hidden="true"></i>
-				</button>
-				<!-- GO IN (2026-12-10): the ONLY navigate-into-the-topic
-				     affordance — the card click opens the docked details
-				     instead. Open-folder reads "enter this task";
-				     hover-revealed like the pin/pencil buttons beside it. -->
-				<button
-					class="icon-btn subtle go-in-btn"
-					onclick={(e) => {
-						e.stopPropagation();
-						openTopic();
-					}}
-					aria-label="Go in — open the topic"
-					title="Go in — open the topic (chat, activity)"
-				>
-					<i class="ph ph-folder-open" aria-hidden="true"></i>
-				</button>
-				{#if sprints.length > 0}
-					<div
-						class="menu-anchor sprint-anchor"
-						onclick={(e) => e.stopPropagation()}
-					>
-						<button
-							bind:this={ui.sprintTrigger}
-							class="icon-btn subtle"
-							class:sprint-active={!!topic.sprint_id}
-							title={sprintQuickTitle}
-							aria-label={sprintQuickTitle}
-							onclick={quickToggleSprint}
-							oncontextmenu={(e) => {
-								e.preventDefault();
-								ui.toggleMenu("sprint");
-							}}
-						>
-							<i class="ph ph-lightning" aria-hidden="true"></i>
-						</button>
-						<OptionMenu
-							open={ui.openMenu === "sprint"}
-							trigger={ui.sprintTrigger}
-							onclose={ui.closeMenus}
-							items={sprintMenuItems}
-							onpick={(v) => saveSprint(v === "__none__" ? null : v)}
-						/>
-					</div>
 				{/if}
-			{/if}
-		</div>
+			</div>
 
 		<!-- Participants — FIXED-WIDTH column (right-aligned avatars): the
 		     board's right meta columns (assignee · due · messages · updated)
@@ -612,6 +578,50 @@
 			{timeAgo(topic.updated_at)}
 		</span>
 	</div>
+
+<!-- HOVER TOOLBAR (2026-12-18 user spec): pin / rename / go-in float
+     ON TOP of the hovered row (top-right overlay) instead of sitting
+     NEXT to the title — zero layout shift, no row reflow. It is a DOM
+     child of the card, so hovering the toolbar keeps :hover alive. -->
+<div class="hover-actions">
+	<button
+		class="icon-btn subtle"
+		class:pin-active={pinned}
+		title={pinned ? "Unpin from top" : "Pin to top"}
+		aria-label={pinned ? "Unpin task" : "Pin task"}
+		onclick={(e) => {
+			e.stopPropagation();
+			onPinToggle?.(topic.id, !pinned);
+		}}
+	>
+		<i class="ph ph-push-pin" aria-hidden="true"></i>
+	</button>
+	<button
+		class="icon-btn subtle"
+		title="Rename — inline edit"
+		aria-label="Rename task inline"
+		onclick={(e) => {
+			e.stopPropagation();
+			startSubjectEdit();
+		}}
+	>
+		<i class="ph ph-pencil-simple" aria-hidden="true"></i>
+	</button>
+	<!-- GO IN (2026-12-10): the ONLY navigate-into-the-topic
+	     affordance — the card click opens the docked details
+	     instead. Open-folder reads "enter this task". -->
+	<button
+		class="icon-btn subtle go-in-btn"
+		onclick={(e) => {
+			e.stopPropagation();
+			openTopic();
+		}}
+		aria-label="Go in — open the topic"
+		title="Go in — open the topic (chat, activity)"
+	>
+		<i class="ph ph-folder-open" aria-hidden="true"></i>
+	</button>
+</div>
 </div>
 
 <style>
@@ -963,6 +973,11 @@
 		opacity: 0;
 		transition: opacity 0.15s, color 0.15s;
 	}
+	/* SPRINT CHOICE is the exception (2026-12-18): the ONLY always-visible
+	   button — it sits in the row next to the title, never hover-gated. */
+	.sprint-anchor .icon-btn.subtle {
+		opacity: 1;
+	}
 	.task-card:hover .icon-btn.subtle {
 		opacity: 1;
 	}
@@ -974,8 +989,39 @@
 		color: var(--accent);
 		opacity: 1;
 	}
+
+	/* ── HOVER TOOLBAR (2026-12-18 user spec) ───────────────────────────
+	   Pin / rename / go-in float ON TOP of the hovered row (top-right
+	   overlay) instead of NEXT to the title — no layout shift, the meta
+	   columns never move. Opaque popover surface (house rule: popups are
+	   never translucent) so it stays readable over any row content. */
+	.hover-actions {
+		position: absolute;
+		top: 1px;
+		right: 6px;
+		z-index: 4;
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		padding: 0 4px;
+		background: var(--popover-tint, var(--bg-surface));
+		border: 1px solid var(--border-subtle);
+		border-radius: 6px;
+		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.12s;
+	}
+	.task-card:hover .hover-actions,
+	.task-card:focus-within .hover-actions {
+		opacity: 1;
+		pointer-events: auto;
+	}
+	.hover-actions .icon-btn.subtle {
+		opacity: 1;
+	}
 	/* GO IN button (2026-12-10): hover-revealed with the other subtle
-	   icon buttons beside the title; open-folder reads "enter this task". */
+	   icon buttons inside the toolbar; open-folder reads "enter this task". */
 	.go-in-btn {
 		width: 22px;
 	}
@@ -1027,8 +1073,10 @@
       white-space: normal;
     }
     /* Hover-only affordances are dead weight on touch (the row opens the
-       task, where rename/pin/sprint/description all live). */
+       task, where rename/pin/sprint/description all live). The floating
+       toolbar goes with them. */
     .icon-btn.subtle { display: none; }
+    .hover-actions { display: none; }
     /* Low-priority meta columns fold into the task view. */
     .people,
     .assignee-anchor,
@@ -1070,6 +1118,31 @@
     .tags-more:hover {
       color: var(--text-primary);
       border-color: var(--accent);
+    }
+  }
+
+  /* ── NARROW-BOARD COLLAPSE (2026-12-18) — LAST in the sheet so it wins
+     the cascade. Desktop band (≥768px viewport) where the inspector
+     docks beside the board and the column squeezes to ≈290–620px:
+     the card sheds its low-priority columns INSTEAD of wrapping the row
+     into 3–4 jagged lines (title-wrap's old min-width: 180px + the
+     fixed meta columns could not fit, so flex-wrap broke everything).
+     One row per task, ALWAYS — the row click opens the task where all
+     the shed columns live anyway. Phones (≤767px) keep their own
+     tested contract — these rules never fire there (viewport gate). */
+  @container taskdash (max-width: 620px) {
+    @media (min-width: 768px) {
+      /* the title must be allowed to shrink (was the wrap driver) */
+      .title-wrap { min-width: 0; flex: 1 1 0%; }
+      .people,
+      .updated { display: none; }
+    }
+  }
+  @container taskdash (max-width: 460px) {
+    @media (min-width: 768px) {
+      .meta-chip.desc-toggle,
+      .desc-slot-spacer,
+      .tag-anchor { display: none; }
     }
   }
 </style>

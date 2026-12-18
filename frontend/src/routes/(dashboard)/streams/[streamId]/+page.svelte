@@ -892,6 +892,12 @@
     flex-direction: column;
     height: 100%;
     overflow: hidden;
+    /* RESPONSIVE (2026-12-18): this column gets squeezed by the sidebar,
+       the user panel and the call dock — the VIEWPORT cannot see it. It
+       is its own query container (`streamview`) so the header and the
+       sprint strip can collapse by the width they ACTUALLY have. Width
+       comes from the flex row (never from content) — no containment loop. */
+    container: streamview / inline-size;
     /* One quiet entrance for the whole view — the route crossfade
        (View Transitions) handles the swap, this just settles it in. */
     animation: viewEnter 0.22s ease-out backwards;
@@ -1006,7 +1012,13 @@
     font-weight: 600;
     color: var(--text-primary);
     white-space: nowrap;
-    flex-shrink: 0;
+    /* Shrinkable (2026-12-18): was flex-shrink: 0 — a long name pushed
+       the actions row off the right edge on a squeezed column. It now
+       ellipsizes like every other title in the app. */
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .stream-desc-wrap {
@@ -1454,6 +1466,20 @@
     .bulk-bar::-webkit-scrollbar { display: none; }
     .bulk-btn { min-height: var(--tap-min, 40px); font-size: 12px; }
     .bulk-count { font-size: 12px; }
+  }
+
+  /* ── MEDIUM-BAND COLLAPSE (2026-12-18) — LAST in the sheet so it wins
+     the cascade. Desktop only (≥768px viewport): phones keep their own
+     tested layout. Keyed to the .stream-view container's REAL width
+     (content-box; the sidebar/panels squeeze it well before the viewport):
+     ≤880px the name row sheds the nowrap stats + hover description (they
+     clip mid-word there — info needs ≈400px and the actions ≈410px).
+     The name, view switcher and the ＋/✎/🗑 actions survive. */
+  @container streamview (max-width: 880px) {
+    @media (min-width: 768px) {
+      .stream-stats-inline,
+      .stream-desc-wrap { display: none; }
+    }
   }
 </style>
 

@@ -48,6 +48,10 @@ class StreamCreate(msgspec.Struct):
     # Sprint kill switch (2026-11-16): True = no sprints on this stream
     # (no planning, no auto-rollover, UI hidden). Default off.
     sprints_disabled: bool = False
+    # Who may START a call (2026-12 Education Edition Phase 2): 'any' =
+    # today's behavior; 'hosts' = owner + superusers only. None ⇒ the
+    # service default applies ('any'; 'hosts' for classroom-enabled orgs).
+    call_start_policy: str | None = None
     # Detached uploads claimed onto the stream — the description composer
     # uploads images/files before the stream exists and the description
     # markdown references their raw URLs.
@@ -72,6 +76,9 @@ class StreamUpdate(msgspec.Struct):
     allow_simple_topics: bool | None = None
     # Omitting (None) leaves the current value untouched.
     sprints_disabled: bool | None = None
+    # Who may START a call ('any' | 'hosts') — omitting (None) leaves the
+    # current value untouched.
+    call_start_policy: str | None = None
     # An empty list clears the custom workflow (back to the global
     # vocabulary); omitting the key leaves it untouched.
     statuses: list[StreamStatusDef] | None = None
@@ -116,6 +123,10 @@ class StreamResponse(msgspec.Struct, kw_only=True):
     lobby_read_only: bool = False  # activity flows, human chat disabled
     allow_simple_topics: bool = False  # gates topic_type='simple' creation
     sprints_disabled: bool = False  # per-stream sprint kill switch
+    # Who may START a call (2026-12 Education Edition Phase 2): 'any' =
+    # today's behavior; 'hosts' = owner + superusers start, everyone else
+    # waits. DMs are exempt at the call-service layer.
+    call_start_policy: str = "any"
     # Moderation (2026-12): the caller may moderate this stream (owner,
     # superuser, or a team ADMIN/OWNER of an assigned team — D1). Drives the
     # "Moderate" menus on messages/members; the server is the authority.

@@ -75,6 +75,13 @@ class Stream(UUIDv7AuditBase):
     # (unfinished tasks carry to the backlog). Reversible — flipping it
     # back re-enables planning; nothing was deleted.
     sprints_disabled: Mapped[bool] = mapped_column(nullable=False, default=False, server_default="false")
+    # Who may START a call (2026-12 Education Edition, Phase 2):
+    # 'any' = today's behavior (every join creates the room) or 'hosts' =
+    # only the stream owner + superusers may start; everyone else gets a
+    # waiting response until a host's join flips the room live. DMs are
+    # exempt (both sides may start — a DM is a conversation). Hosts are
+    # deliberately NOT team-resolved: dumb and predictable.
+    call_start_policy: Mapped[str] = mapped_column(String(10), nullable=False, default="any", server_default="any")
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Initialize Stream with optional slug generation."""

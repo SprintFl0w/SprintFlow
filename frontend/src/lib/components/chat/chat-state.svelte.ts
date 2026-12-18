@@ -23,8 +23,10 @@ import {
 import type { SprintySession, StreamPinnedItem } from "$lib/services/api";
 import type { Attachment, Message, MessageReaction } from "$lib/types";
 import { watchSprintyRuns, sprintyStageLabel, stopSprintyRun, resendSprintyRun, type SprintyRun } from "$lib/services/sprinty-runs";
+import type { ComposerTextInput } from "$lib/utils/composer-input";
 import { AttachmentManager } from "$lib/services/attachments.svelte";
 import { completeSlashCommand } from "$lib/utils/chat-commands";
+import { attachmentMarkdownRef, insertSnippetAtCaret } from "$lib/utils/attachment-markdown";
 import { sortMessages } from "./chat-message-pipeline";
 import { pinEntryFromMessage } from "./chat-pins";
 import { typingLabel } from "./chat-typing";
@@ -818,7 +820,43 @@ export class ChatComposerStore {
 	 * exactly once. Chat stages files on the stream (`streamId` rides in with
 	 * every call) and never deletes server rows for files that were never sent.
 	 */
-	readonly files = new AttachmentManager({ deletesStagedOnRemove: true });
+	readonly files = new AttachmentManager({
+		deletesStagedOnRemove: true,
+		// 2026-12: attachments ride the BODY — the landed upload's markdown ref
+		// splices into the draft at the caret (image embeds inline, files link).
+		// The staging chip STAYS until send (user mandate).
+		onUploaded: (att) => this.spliceUploadRef(att),
+	});
+
+	/** Textarea ref provider — ChatBox wires this so caret-splices land where
+	 *  the user is typing. Null → append at the end. */
+	composerRef: (() => ComposerTextInput | null) | null = null;
+	/** id → the exact markdown snippet spliced (chip ✕ strips it back out). */
+	private insertedRefs = new Map<string, string>();
+
+	/** Splice an uploaded attachment's markdown reference into the draft. */
+	spliceUploadRef(att: Attachment) {
+		const el = this.composerRef?.() ?? null;
+		const snippet = attachmentMarkdownRef(att);
+		const caret = el ? (el.selectionStart ?? this.newMessage.length) : this.newMessage.length;
+		const res = insertSnippetAtCaret(this.newMessage, caret, snippet);
+		this.newMessage = res.text;
+		this.insertedRefs.set(att.id, snippet);
+		// restore the caret after Svelte flushes the new value in
+		if (el) {
+			const target = res.caret;
+			requestAnimationFrame(() => {
+				if (document.activeElement === el.element || el.element === document.activeElement) {
+					el.setSelectionRange(target, target);
+				}
+			});
+		}
+	}
+
+	/** Send succeeded — the refs rode the body; drop the ledger. */
+	clearInsertedRefs() {
+		this.insertedRefs.clear();
+	}
 
 	/** Rows staged for the pending message — their ids ride into attachment_ids. */
 	get stagedAttachments(): Attachment[] {
@@ -858,6 +896,7 @@ export class ChatComposerStore {
 	/** Reset before a send / create-topic. */
 	resetDraft() {
 		this.newMessage = "";
+		this.insertedRefs.clear();
 		this.dismissAll();
 	}
 
@@ -914,6 +953,12 @@ export class ChatComposerStore {
 	}
 
 	removeStagedAttachment(id: string) {
+		// the chip's ref leaves the body with it (compose stays in sync)
+		const snippet = this.insertedRefs.get(id);
+		if (snippet) {
+			this.newMessage = this.newMessage.replace(snippet, "").replace(/  +/g, " ");
+			this.insertedRefs.delete(id);
+		}
 		void this.files.removeItem(id);
 	}
 

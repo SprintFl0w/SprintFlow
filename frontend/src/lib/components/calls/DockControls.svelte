@@ -15,6 +15,8 @@
 	 */
 	import { callStore } from "$lib/services/calls.svelte";
 	import { doodleStore } from "$lib/services/calls/doodles.svelte";
+	import { inCallStore } from "$lib/services/calls/in-call.svelte";
+	import Popover from "$lib/components/Popover.svelte";
 	import { dockBus } from "$lib/components/calls/dock-state.svelte";
 	import { endCall, joinStreamCall, joinTopicCall } from "$lib/services/call-join";
 	import { transcriptsApi } from "$lib/services/api";
@@ -119,14 +121,17 @@
 		return !callStore.topicId;
 	}
 
-	// ── RECORD MEETING (dock record button) ───────────────────────────────
-	// Canvas-composites the meeting (screen-share stage + camera tiles) and
-	// mixes every participant's track into ONE MediaRecorder blob — mp4
-	// preferred, webm fallback. On stop the blob uploads and the SAQ job
-	// transcribes (whisper-large-v3 / burmese) then pipes the summary.
+	// ── RECORD MEETING (dock record button) ───────────────────────────
+	// SERVER-SIDE EGRESS (2026-12 Education Edition): on deployments with an
+	// egress worker the button rides the Egress API — the file is written in
+	// the SFU (teacher's device never matters) and lands on the meeting
+	// place via the egress_ended webhook. Without egress, the canvas
+	// compositor captures the meeting client-side (mp4/webm) and uploads on
+	// stop; the SAQ job transcribes either way.
 	let elapsed = $state("");
 	let recordingTick: ReturnType<typeof setInterval> | null = null;
 	const recordingActive = $derived(callStore.recordingStatus === "recording");
+	const serverRecording = $derived(callStore.serverRecording);
 	$effect(() => {
 		if (recordingActive) {
 			recordingTick = setInterval(() => {
@@ -150,12 +155,16 @@
 
 	function recordTitle(): string {
 		if (callStore.recordingStatus === "recording") {
+			if (serverRecording) return `Recording (server-side, ${elapsed || "0:00"}) — click to stop & transcribe`;
 			return `Recording (${elapsed || "0:00"}, ${callStore.recordingFormat.toUpperCase()}) — click to stop & transcribe`;
 		}
 		if (callStore.recordingStatus === "uploading") return "Uploading recording…";
 		if (callStore.recordingStatus === "queued") return "Recording saved — transcribing + summarizing";
 		if (callStore.recordingStatus === "failed") return callStore.recordingError || "Recording failed";
-		return callStore.recordingError || "Record the full meeting (video + audio) — transcribed and summarized when it ends";
+		return (
+			callStore.recordingError ||
+			"Record the meeting (server-side — safe to close this tab) — transcribed and summarized when it ends"
+		);
 	}
 
 	// ── AI noise suppression (DeepFilterNet3) dock toggle ────────────────
@@ -171,6 +180,19 @@
 
 	function toggleNoiseSuppression(): void {
 		void callStore.toggleNoiseSuppression();
+	}
+
+	// ── HAND RAISE + REACTIONS (Education Edition Phase 1) ────────────────
+	// Both ride in-room LiveKit transports only (participant metadata /
+	// sf-incall data channel — see in-call.svelte.ts): they live and die
+	// with the call, like doodles. Available in voice AND meeting mode.
+	const REACTIONS = ["👍", "❤️", "😂", "🎉", "👎"];
+	let reactionTrigger = $state<HTMLElement | null>(null);
+	let reactionOpen = $state(false);
+
+	function pickReaction(emoji: string): void {
+		inCallStore.sendReaction(emoji);
+		reactionOpen = false;
 	}
 </script>
 
@@ -188,6 +210,39 @@
 	>
 		<span class={callStore.micMuted ? "ph ph-microphone-slash" : "ph ph-microphone"}></span>
 	</button>
+	<!-- ✋ HAND RAISE (Education Edition): rides LiveKit participant
+	     metadata — everyone in-room sees it in their roster; dies with the
+	     call. ph-hand: this phosphor v1 set has no `ph-hand-raised` glyph. -->
+	<button
+		class="ctl"
+		class:active={inCallStore.handRaised}
+		onclick={() => void inCallStore.setHand(!inCallStore.handRaised)}
+		title={inCallStore.handRaised ? "Lower hand" : "Raise hand"}
+		aria-label={inCallStore.handRaised ? "Lower hand" : "Raise hand"}
+		data-ctl="hand"
+	>
+		<span class="ph ph-hand"></span>
+	</button>
+	<!-- REACTION PICKER (Education Edition): a fire-and-forget emoji via
+	     the sf-incall data channel — bursts in every dock, then gone. -->
+	<button
+		class="ctl"
+		bind:this={reactionTrigger}
+		class:active={reactionOpen}
+		onclick={() => (reactionOpen = !reactionOpen)}
+		title="Send a reaction"
+		aria-label="Send a reaction"
+		data-ctl="reaction"
+	>
+		<span class="ph ph-smiley"></span>
+	</button>
+	<Popover bind:open={reactionOpen} trigger={reactionTrigger}>
+		<div class="reaction-menu">
+			{#each REACTIONS as emoji}
+				<button class="reaction-pick" onclick={() => pickReaction(emoji)} aria-label={"React " + emoji}>{emoji}</button>
+			{/each}
+		</div>
+	</Popover>
 	{#if callStore.mode === "meeting"}
 		<button
 			class="ctl"
@@ -494,5 +549,27 @@
 		50% {
 			box-shadow: 0 0 0 5px rgba(244, 63, 94, 0);
 		}
+	}
+
+	/* reaction picker menu (Popover child) — a compact emoji strip */
+	.reaction-menu {
+		display: flex;
+		gap: 2px;
+		padding: 4px;
+	}
+
+	.reaction-pick {
+		border: none;
+		background: transparent;
+		font-size: 19px;
+		line-height: 1;
+		padding: 5px 7px;
+		border-radius: 8px;
+		cursor: pointer;
+	}
+
+	.reaction-pick:hover {
+		background: var(--bg-highlight);
+		transform: scale(1.15);
 	}
 </style>

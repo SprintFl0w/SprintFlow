@@ -8,6 +8,7 @@ import { renderMarkdown } from "$lib/utils/markdown";
 import { viewport } from "$lib/utils/viewport.svelte";
 import { normalizeProgress, normalizeStatus, PRIORITY_META, PROGRESS_META, STATUS_META } from "$lib/utils/emoji-utils";
 import { dtProgressPercent } from "$lib/components/panel/userlist-helpers";
+import DescriptionComposer from "$lib/components/DescriptionComposer.svelte";
 import type { Topic } from "$lib/types";
 
 interface Props {
@@ -100,6 +101,39 @@ function formatActivityText(activity: any): string {
 		return `${prettyField}: ${activity.old_value ?? "—"} → ${activity.new_value ?? "—"}`;
 	}
 	return prettyField;
+}
+
+// ── INLINE DESCRIPTION EDIT (2026-12 user spec) ──────────────────────
+// Markdown preview · hover pencil (top) → CodeMirror editor · changed
+// draft shows a save icon on hover. Attachments ride the markdown body.
+let descEditing = $state(false);
+let descDraft = $state("");
+let descSaving = $state(false);
+const descDirty = $derived(descDraft !== ((topic?.description as string) ?? ""));
+
+function startDescEdit() {
+	descDraft = (topic?.description as string) ?? "";
+	descEditing = true;
+}
+
+function cancelDescEdit() {
+	descEditing = false;
+	descDraft = "";
+}
+
+async function saveDesc() {
+	if (!topicId || !descDirty || descSaving) return;
+	descSaving = true;
+	try {
+		await topicsApi.updateDescription(topicId, descDraft.trim());
+		topic = { ...(topic as Topic), description: descDraft.trim() };
+		descEditing = false;
+		descDraft = "";
+	} catch (e) {
+		console.error("Failed to save description:", e);
+	} finally {
+		descSaving = false;
+	}
 }
 </script>
 
@@ -195,16 +229,54 @@ function formatActivityText(activity: any): string {
         </div>
       </div>
       
-      {#if topic.description}
-      <div class="description-section">
+      <!-- Description — markdown preview · hover pencil edits inline -->
+      <div class="description-section desc-editable">
         <h3>Description</h3>
-        <!-- GFM markdown, same renderer as the chat/topic surfaces -->
-        <div class="description-content md-gfm">
-          <!-- eslint-disable-next-line svelte/no-at-html-tags -- markdown is rendered with escaping -->
-          {@html renderMarkdown(topic.description)}
-        </div>
+        {#if descEditing}
+          <DescriptionComposer
+            bind:value={descDraft}
+            {topicId}
+            rows={4}
+            disabled={descSaving}
+            advanced
+            ariaLabel="Topic description"
+            placeholder="Describe this task — markdown supported"
+          />
+          <div class="desc-hoverbar" class:visible={descDirty && !descSaving}>
+            <button
+              class="desc-hover-icon"
+              class:dirty={descDirty && !descSaving}
+              disabled={descSaving || !descDirty}
+              onclick={saveDesc}
+              title={descSaving ? "Saving…" : "Save description"}
+              aria-label="Save description"
+            >
+              <i class="ph {descSaving ? 'ph-spinner-gap' : 'ph-floppy-disk'}"></i>
+            </button>
+          </div>
+          <div class="desc-inline-actions">
+            <button class="desc-btn primary" disabled={descSaving || !descDirty} onclick={saveDesc}>
+              {descSaving ? "Saving…" : "Save"}
+            </button>
+            <button class="desc-btn" onclick={cancelDescEdit}>Cancel</button>
+          </div>
+        {:else if topic.description}
+          <!-- GFM markdown, same renderer as the chat/topic surfaces -->
+          <div class="desc-preview-wrap">
+            <div class="description-content md-gfm">
+              <!-- eslint-disable-next-line svelte/no-at-html-tags -- markdown is rendered with escaping -->
+              {@html renderMarkdown(topic.description)}
+            </div>
+            <div class="desc-hoverbar">
+              <button class="desc-hover-icon" onclick={startDescEdit} title="Edit description" aria-label="Edit description">
+                <i class="ph ph-pencil-simple"></i>
+              </button>
+            </div>
+          </div>
+        {:else}
+          <button class="desc-btn add-desc" onclick={startDescEdit}>＋ Write a description</button>
+        {/if}
       </div>
-      {/if}
 
       <!-- The task's OWN files — bind to topic_id, not the thread -->
       <TopicAttachments {topicId} />
@@ -347,6 +419,90 @@ function formatActivityText(activity: any): string {
 
   .description-section {
     margin-bottom: 24px;
+  }
+
+  /* ── inline description edit chrome (2026-12) ── */
+  .desc-editable {
+    position: relative;
+  }
+  .desc-preview-wrap {
+    position: relative;
+  }
+  .desc-hoverbar {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+    z-index: 2;
+  }
+  .desc-preview-wrap:hover .desc-hoverbar,
+  .desc-editable:has(.desc-inline-actions) .desc-hoverbar.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .desc-hover-icon {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 5px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1;
+    padding: 4px 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  .desc-hover-icon:hover {
+    color: var(--text-primary);
+    border-color: var(--accent);
+  }
+  .desc-hover-icon.dirty {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .desc-hover-icon:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .desc-inline-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .desc-btn {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 5px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .desc-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--accent);
+  }
+  .desc-btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .desc-btn.add-desc {
+    border-style: dashed;
+  }
+  @media (max-width: 767px) {
+    .desc-hoverbar { opacity: 1; pointer-events: auto; }
+    .desc-hover-icon {
+      min-width: var(--tap-min, 40px);
+      min-height: var(--tap-min, 40px);
+      justify-content: center;
+    }
+    .desc-btn { min-height: var(--tap-min, 40px); }
   }
 
   .description-section h3 {

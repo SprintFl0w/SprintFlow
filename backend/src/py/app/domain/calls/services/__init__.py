@@ -7,8 +7,9 @@ calls.
 
 ``CallService`` is assembled from the cohesive mixins in this package:
 ``_tokens`` (LiveKit token minting) → ``_rooms`` (room registry, guards,
-active rooms, labels) → ``_webhooks`` (webhook verification + relay) →
-``_join`` (join/raid/end flows, ring broadcasts).
+active rooms, labels) → ``_egress`` (server-side recording) →
+``_webhooks`` (webhook verification + relay) → ``_join`` (join/raid/end
+flows, ring broadcasts).
 """
 
 from __future__ import annotations
@@ -17,7 +18,11 @@ from litestar.channels import ChannelsPlugin
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.accounts.guards import auth
-from app.domain.calls.services._join import CallJoinMixin
+from app.domain.calls.services._join import (
+    CALL_START_POLICY_ANY,
+    CALL_START_POLICY_HOSTS,
+    CallJoinMixin,
+)
 from app.domain.calls.services._rooms import (
     CALL_START_LAG_S,
     parse_room,
@@ -31,6 +36,8 @@ from app.lib.settings import get_settings
 
 __all__ = [
     "CALL_START_LAG_S",
+    "CALL_START_POLICY_ANY",
+    "CALL_START_POLICY_HOSTS",
     "MEETING_SOURCES",
     "TOKEN_TTL_S",
     "VOICE_SOURCES",

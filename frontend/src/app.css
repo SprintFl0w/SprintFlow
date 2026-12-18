@@ -1493,6 +1493,18 @@ select:focus {
   }
 }
 
+/* Inline video player (markdown renderer's "video"-marked image refs) —
+   behaves like an embedded image block: rounded, own line, capped width. */
+.video-md, .md-gfm .video-md, .message-text .video-md {
+  display: block;
+  max-width: 100%;
+  width: 320px;
+  max-height: 240px;
+  border-radius: var(--rounded-md, 8px);
+  background: var(--bg-deepest, var(--bg));
+  margin: 4px 0;
+}
+
 /* ══════════════════════════════════════════════════════════════════
    MOBILE FOUNDATION (≤767px) — the breakpoint contract for the app.
 

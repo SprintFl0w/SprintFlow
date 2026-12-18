@@ -28,13 +28,14 @@
 	first message. Removing a staged chip strips its markdown reference too.
 -->
 <script lang="ts">
-	import { filesFromPaste } from "$lib/utils/clipboard";
+	import { attachmentMarkdownRef, safeAttachmentName } from "$lib/utils/attachment-markdown";
 	import { AttachmentStagingStore } from "$lib/utils/attachment-staging.svelte";
 	import ImageCropModal from "$lib/components/ImageCropModal.svelte";
 	import StagedAttachments from "$lib/components/StagedAttachments.svelte";
+	import ComposerCodeMirror from "$lib/components/ComposerCodeMirror.svelte";
 	import DoodleModal from "$lib/components/chat/DoodleModal.svelte";
-	import MentionAutocomplete from "$lib/components/MentionAutocomplete.svelte";
 	import type { Attachment } from "$lib/types";
+	import type { ComposerTextInput } from "$lib/utils/composer-input";
 
 	interface Props {
 		/** Markdown text ($bindable). */
@@ -61,6 +62,9 @@
 			created_at: string;
 		}>;
 		replyMaps?: () => import("$lib/utils/chat-refs").ShortIdMaps | null | undefined;
+	/** ADVANCED MODE — accepted for compatibility; CM is the only editor. */
+		advanced?: boolean;
+		toggleable?: boolean;
 	}
 
 	let {
@@ -75,33 +79,27 @@
 		inputId = undefined,
 		replyMessages,
 		replyMaps,
+		advanced = false,
+		toggleable = false,
 	}: Props = $props();
 
 	// the chatbox's upload pipeline: crop editor, staged chips, paste
 	const staging = new AttachmentStagingStore();
 
-	let textareaEl = $state<HTMLTextAreaElement | null>(null);
+	let textareaEl = $state<ComposerTextInput | null>(null);
 	let fileInput = $state<HTMLInputElement | null>(null);
-	let dragOver = $state(false);
 	let errorMsg = $state("");
 
 	/** Markdown snippet inserted per landed attachment — removal looks it up. */
 	const inserted = new Map<string, string>();
 
-	const isImage = (file: File) =>
-		file.type.startsWith("image/") || /\.(png|jpe?g|gif|webp|avif|svg)$/i.test(file.name);
-
 	/** Markdown-safe label: brackets/parens would break the link target. */
-	const safeName = (name: string) =>
-		name
-			.replace(/[[\]()]/g, " ")
-			.replace(/\s+/g, " ")
-			.trim() || "file";
+	const safeName = (name: string) => safeAttachmentName(name);
 
+	/** ONE ref-builder (utils/attachment-markdown) — image embeds inline,
+	 *  files link; the render side skips the duplicate card. */
 	function markdownFor(att: Attachment, file: File): string {
-		const url = att.raw_url || `/api/attachments/${att.id}/raw`;
-		const name = safeName(file.name || att.filename);
-		return isImage(file) ? `![${name}](${url})` : `[${name}](${url})`;
+		return attachmentMarkdownRef({ ...att, filename: file.name || att.filename });
 	}
 
 	function insertAtCursor(snippet: string) {
@@ -125,14 +123,35 @@
 	}
 
 	/** Landed upload → remember its id for the save-claim and splice its
-	 * markdown reference into the description text. */
+	 *  markdown reference into the description text.
+	 *
+	 *  ATTACHMENTS RIDE THE BODY (2026-12): the markdown reference IS the
+	 *  attachment — no separate chip tray, no separate claim payload where
+	 *  an owner exists. Images embed as `![name](url)` (render inline),
+	 *  files as `[name](url)` (links, same as before). The staging chip is
+	 *  removed the moment the upload lands; only in-flight uploads keep a
+	 *  progress chip. */
 	function onUploaded(att: Attachment, file: File) {
 		if (!topicId && !streamId) attachmentIds = [...attachmentIds, att.id];
 		const snippet = markdownFor(att, file);
 		inserted.set(att.id, snippet);
 		insertAtCursor(snippet);
+		// The reference lives in the body now — drop the staging chip.
+		staging.removeStagedAttachment(att.id);
 		drainErrors();
 	}
+
+	// A reference the user deleted from the body is no longer claimed on
+	// save — the body is the single source of truth for what rides along.
+	$effect(() => {
+		const body = value;
+		if (attachmentIds.length === 0) return;
+		const kept = attachmentIds.filter((id) => {
+			const snippet = inserted.get(id);
+			return snippet === undefined || body.includes(snippet);
+		});
+		if (kept.length !== attachmentIds.length) attachmentIds = kept;
+	});
 
 	function drainErrors() {
 		if (staging.failedUploads.length === 0) return;
@@ -152,8 +171,6 @@
 		);
 	}
 
-	/** Chip ✕ — also strips the attachment's markdown from the text so the
-	 * staged tray and the description body stay in sync. */
 	function removeStaged(id: string) {
 		const snippet = inserted.get(id);
 		if (snippet) {
@@ -202,34 +219,13 @@
 		}
 	}
 
-	function onPaste(event: ClipboardEvent) {
-		const files = filesFromPaste(event);
-		if (files.length === 0) return;
-		event.preventDefault();
-		stage(files);
-	}
-
-	function onDrop(event: DragEvent) {
-		event.preventDefault();
-		dragOver = false;
-		const files = Array.from(event.dataTransfer?.files ?? []);
-		if (files.length > 0) stage(files);
-	}
-
-	function onDragOver(event: DragEvent) {
-		if (event.dataTransfer?.types?.includes("Files")) {
-			event.preventDefault();
-			dragOver = true;
-		}
-	}
-
 	/** Parents focus the editor when they enter edit mode. */
 	export function focus() {
 		textareaEl?.focus();
 	}
 </script>
 
-<div class="desc-composer" class:drag-over={dragOver}>
+<div class="desc-composer">
 	{#if staging.uploadingFiles || staging.stagedAttachments.length > 0}
 		<StagedAttachments
 			attachments={staging.stagedAttachments}
@@ -244,20 +240,19 @@
 		/>
 	{/if}
 
-	<textarea
-		id={inputId}
-		bind:this={textareaEl}
+	<!-- 2026-12: CodeMirror EVERYWHERE — full composer contract (mentions,
+	     >> picker, paste/drop staging). -->
+	<ComposerCodeMirror
 		bind:value
+		bind:input={textareaEl}
 		{placeholder}
 		{rows}
 		{disabled}
-		aria-label={ariaLabel}
-		class="desc-composer-input"
-		onpaste={onPaste}
-		ondragover={onDragOver}
-		ondragleave={() => (dragOver = false)}
-		ondrop={onDrop}
-	></textarea>
+		{ariaLabel}
+		onFiles={(files) => stage(files)}
+		{replyMessages}
+		{replyMaps}
+	/>
 
 	<div class="desc-composer-toolbar">
 		<input
@@ -298,14 +293,10 @@
 		{/if}
 	</div>
 
-	<!-- Quick mentions: @user / @team / #stream / #Stream>Topic (and the
-	     >> reply picker when a feed is wired in via replyMessages). -->
-	<MentionAutocomplete
-		textarea={textareaEl}
-		{replyMessages}
-		{replyMaps}
-	/>
-</div>
+		<!-- Quick mentions: @user / @team / #stream / #Stream>Topic (and the
+		     >> reply picker when a feed is wired in via replyMessages) now
+		     live INSIDE ComposerCodeMirror (host-capture key routing). -->
+	</div>
 
 {#if staging.pendingCrop}
 	<ImageCropModal
@@ -343,26 +334,15 @@
 	.desc-composer {
 		position: relative;
 	}
-	.desc-composer-input {
-		width: 100%;
+	/* the CM composer input replaces the old textarea styling — the bordered
+	   look moves to its host via the composer-input skin below */
+	.desc-composer :global(.cm-composer-host) {
 		background: var(--bg-deepest, var(--bg));
 		border: 1px solid var(--border-default);
 		border-radius: 6px;
-		color: var(--text-primary);
-		font-size: 11.5px;
-		font-family: inherit;
-		padding: 8px;
-		resize: vertical;
-		outline: none;
-		line-height: 1.55;
 	}
-	.desc-composer-input:focus {
+	.desc-composer :global(.cm-composer-host:focus-within) {
 		border-color: var(--accent);
-	}
-	.desc-composer.drag-over .desc-composer-input {
-		border-color: var(--accent);
-		border-style: dashed;
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
 	}
 	.desc-composer-toolbar {
 		display: flex;

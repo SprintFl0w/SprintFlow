@@ -368,6 +368,10 @@ function pickMobileMenu(value: string) {
       <span class="ph ph-users"></span>
     </div>
     {/if}
+    {#if selectedTopic}<div class="top-btn-icon hide-mobile medium-hide" onclick={toggleDetailPanel} role="button" tabindex="0" aria-label="Topic details" title="Topic details — content, files, recordings" class:active={detailPanelOpen}>
+      <span class="ph ph-info"></span>
+    </div>
+    {/if}
     <div class="top-btn-icon theme-btn hide-mobile medium-hide" onclick={() => openSettings("appearance")} role="button" tabindex="0" aria-label="Settings">
       <span class="ph ph-gear"></span>
     </div>

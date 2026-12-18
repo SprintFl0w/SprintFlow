@@ -11,6 +11,7 @@
 	 */
 	import CallCameraTile from "$lib/components/CallCameraTile.svelte";
 	import type { CallParticipant } from "$lib/services/calls.svelte";
+	import { inCallStore } from "$lib/services/calls/in-call.svelte";
 
 	interface Props {
 		participants: CallParticipant[];
@@ -37,16 +38,24 @@
 		</div>
 		<div class="roster-list">
 			{#each participants as p (p.identity)}
-				<CallCameraTile
-					variant="roster"
-					identity={p.identity}
-					name={p.name}
-					avatarUrl={p.avatarUrl}
-					isLocal={p.isLocal}
-					isSpeaking={p.isSpeaking}
-					micMuted={p.micMuted}
-					sharingScreen={p.sharingScreen}
-				/>
+				{@const handUp = p.isLocal ? inCallStore.handRaised : inCallStore.peerHands[p.identity] !== undefined}
+				<!-- wrapper owns the ✋ chip (CallCameraTile stays untouched) —
+				     the raised state rides LiveKit participant metadata -->
+				<div class="roster-slot" class:hand-up={handUp}>
+					<CallCameraTile
+						variant="roster"
+						identity={p.identity}
+						name={p.name}
+						avatarUrl={p.avatarUrl}
+						isLocal={p.isLocal}
+						isSpeaking={p.isSpeaking}
+						micMuted={p.micMuted}
+						sharingScreen={p.sharingScreen}
+					/>
+					{#if handUp}
+						<span class="hand-chip" data-hand-chip title="{p.name} raised their hand">✋</span>
+					{/if}
+				</div>
 			{/each}
 		</div>
 	</div>
@@ -122,6 +131,37 @@
 		flex-direction: column;
 		gap: 6px;
 		padding: 8px 10px;
+	}
+
+	/* ── hand-raise chip (Education Edition) ── the wrapper positions it
+	   over the row's right edge; screen/mute flags rarely coexist with a
+	   raised hand, and the overlap is benign when they do */
+	.roster-slot {
+		position: relative;
+	}
+
+	.hand-chip {
+		position: absolute;
+		right: 6px;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 3;
+		font-size: 14px;
+		line-height: 1;
+		pointer-events: none;
+		filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+		animation: hand-pop 0.25s ease-out;
+	}
+
+	@keyframes hand-pop {
+		0% {
+			scale: 0.4;
+			opacity: 0;
+		}
+		100% {
+			scale: 1;
+			opacity: 1;
+		}
 	}
 
 	/* collapsed rail — brings the list back with one click */

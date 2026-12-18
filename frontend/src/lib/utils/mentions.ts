@@ -10,6 +10,7 @@
 
 import { shortIdOf, type ShortIdMaps } from "$lib/utils/chat-refs";
 import { topicsApi } from "$lib/services/api";
+import type { ComposerTextInput } from "$lib/utils/composer-input";
 
 export interface MentionUser {
 	id: string;
@@ -316,7 +317,7 @@ export interface TriggerToken {
  *                    (typing `>` right after an inserted stream mention);
  *                    picking replaces the stream ref with the topic ref
  */
-export function findTriggerAtCursor(textarea: HTMLTextAreaElement): TriggerToken | null {
+export function findTriggerAtCursor(textarea: ComposerTextInput): TriggerToken | null {
 	const pos = textarea.selectionStart ?? 0;
 	if (pos <= 0) return null;
 	const before = textarea.value.slice(0, pos);
@@ -508,7 +509,7 @@ function safeMentionLabel(name: string): string {
  * - reply     → `>>shortid ` (the feed's >>ref jump-link syntax)
  */
 export function insertTriggerSuggestion(
-	textarea: HTMLTextAreaElement,
+	textarea: ComposerTextInput,
 	trigger: TriggerToken,
 	suggestion: MentionSuggestion | ReplyCandidate,
 ): void {
@@ -647,7 +648,7 @@ function escapeMentionText(text: string): string {
  * the current selection is replaced.
  */
 export function insertMention(
-	textarea: HTMLTextAreaElement,
+	textarea: ComposerTextInput,
 	mentionName: string,
 	mentionType: "user" | "team",
 	mentionId: string,
@@ -680,7 +681,7 @@ export function insertMention(
 /**
  * Find mention at cursor position
  */
-export function findMentionAtCursor(textarea: HTMLTextAreaElement): {
+export function findMentionAtCursor(textarea: ComposerTextInput): {
 	start: number;
 	end: number;
 	text: string;

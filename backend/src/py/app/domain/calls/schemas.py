@@ -36,13 +36,19 @@ class CallJoinRequest(CamelizedBaseStruct, kw_only=True, frozen=True):  # type: 
 
 
 class CallSession(CamelizedBaseStruct, kw_only=True):
-    """Everything the client needs to connect to a LiveKit room."""
+    """Everything the client needs to connect to a LiveKit room.
 
-    room: str
-    token: str
-    ws_url: str
-    identity: str
-    mode: Literal["voice", "meeting"]
+    ⚠️ REQUIRED fields carry safe defaults so a WAITING partial response
+    (host-only call start, 2026-12 Phase 2) constructs cleanly — the
+    controller builds `CallSession(**session)` and a msgspec Struct
+    REJECTS unknown keyword arguments AND missing required ones.
+    """
+
+    room: str = ""
+    token: str = ""
+    ws_url: str = ""
+    identity: str = ""
+    mode: Literal["voice", "meeting"] = "meeting"
     topic_id: str | None = None
     stream_id: str | None = None
     transcription_enabled: bool = False
@@ -67,6 +73,17 @@ class CallSession(CamelizedBaseStruct, kw_only=True):
     meeting_topic_id: str | None = None
     """Topic the announcement lives in (the topic itself for topic calls,
     the stream lobby for lobby calls) — where the reply is posted."""
+    waiting: bool = False
+    """Host-only call start (2026-12 Education Edition, Phase 2): True
+    when the caller may NOT start the room (policy 'hosts', caller is not
+    owner/superuser, room not ongoing, DM exempt) — the response carries
+    room/ids/label but NO token; the client shows the waiting pill and
+    flips to a Join affordance when `call.active` lands. HTTP 200 on
+    purpose: nothing to leak, never a 403."""
+    label: str | None = None
+    """Display name of the calling place on a waiting response (topic
+    subject / stream name) — the waiting pill shows WHERE. None on normal
+    joins (labels ride `call.active` instead)."""
 
 
 class ActiveCall(CamelizedBaseStruct, kw_only=True):
@@ -82,6 +99,9 @@ class ActiveCall(CamelizedBaseStruct, kw_only=True):
     label: str | None = None
     """Name of the calling place for the bell: topic subject, stream name,
     or the DM peer's name (viewer-relative)."""
+    recording: bool = False
+    """Whether an egress recording is live on this room (2026-12 Education
+    Edition) — annotated in ListActiveCalls via one ListEgress call."""
     topic_id: str | None = None
     """Anchored topic (sprint topic / DM) — scope == 'topic' only."""
     stream_id: str | None = None
@@ -99,11 +119,23 @@ class CallWebhookRequest(CamelizedBaseStruct, kw_only=True):
     room: dict[str, Any] | None = None
 
 
+class RecordingState(CamelizedBaseStruct, kw_only=True):
+    """Result of a recording start/stop."""
+
+    room: str
+    recording: bool
+    egress_id: str | None = None
+    stopped: int | None = None
+
+
 class CallsConfig(CamelizedBaseStruct, kw_only=True):
     """Whether calls are available on this deployment (drives the UI)."""
 
     enabled: bool = False
     ws_url: str = ""
+    recording_enabled: bool = False
+    """Server-side recording is configured (egress worker deployed) — the
+    dock only shows the record control when true."""
 
 
 class RaidCallResponse(CamelizedBaseStruct, kw_only=True):

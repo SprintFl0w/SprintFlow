@@ -20,6 +20,7 @@
  * scroll element, the current view) arrives as reactive getter closures, so
  * Svelte 5 tracks every read inside the module's $derived/$effect blocks.
  */
+import { browser } from "$app/environment";
 import { confirmDialog } from "$lib/services/dialogs.svelte";
 import { bumpTopicListCache, streamsApi, topicsApi } from "$lib/services/api";
 import { classroomApi } from "$lib/services/api/_classroom";
@@ -195,12 +196,26 @@ export function createStreamBoardState(input: StreamBoardStateInput) {
   /** Topics pinned to the top of the stream, in pin order. */
   const pinnedTopics = $derived.by(() => resolvePinnedTopics(pins, pinnedTopicRecords));
 
-  // ── Board group-by: Sprint is the INITIAL DEFAULT (2026-10) and every
-  // choice — sprint included — is remembered (`sprintflow.ui.boardGroupBy`).
-  // M2 (2026-12): "lesson" joins the set for the classroom edition —
-  // sections = lesson topics, rows = their assignments.
+  // ── Board group-by: the INITIAL DEFAULT is EDUCATION-AWARE (2026-12-17
+  //  user ask): classroom-enabled orgs start on "lesson" — the course view
+  //  IS the task view. Every choice — lesson included — is remembered
+  //  (`sprintflow.ui.boardGroupBy`); the flag loads async, so the default
+  //  is resolved on first board render (see boardDefaultGroupBy below) —
+  //  a stored preference always wins.
   let groupBy = $state<"status" | "sprint" | "priority" | "progress" | "lesson">(
     uiPrefEnum("boardGroupBy", ["sprint", "status", "priority", "progress", "lesson"] as const, "sprint"),
+  );
+
+  /** First-render default: classroom orgs WITHOUT a stored preference get
+   *  "lesson" (the board switches there once the flags land). Stored
+   *  prefs — sprint included — always win. Guarded for SSR: localStorage
+   *  only exists in the browser. */
+  const boardDefaultGroupBy = $derived(
+    browser &&
+    featureFlags.classroomEnabled &&
+    localStorage.getItem("sprintflow.ui.boardGroupBy") === null
+      ? "lesson"
+      : null,
   );
 
   function handleGroupChange(mode: "status" | "sprint" | "priority" | "progress" | "lesson") {
@@ -212,6 +227,16 @@ export function createStreamBoardState(input: StreamBoardStateInput) {
 
   /** Classroom on/off — gates the Lessons chip label + composer. */
   const classroomOn = $derived(featureFlags.classroomEnabled);
+
+  // Apply the education default once the flags have loaded: classroom orgs
+  // with NO stored preference flip the board to "lesson" (one-time — a
+  // later explicit choice is remembered and never overridden).
+  $effect(() => {
+    const target = boardDefaultGroupBy;
+    if (!target) return;
+    groupBy = target;
+    uiPrefSetEnum("boardGroupBy", target);
+  });
 
   /** Sprint grouping available? Backlog/Sprint are only applicable when
    *  the stream has sprints enabled (user mandate 2026-12-07) — a

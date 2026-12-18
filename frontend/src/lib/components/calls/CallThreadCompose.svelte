@@ -27,6 +27,7 @@
 <script lang="ts">
 	import ChatComposer from "$lib/components/chat/ChatComposer.svelte";
 	import { createChatSend } from "$lib/components/chat/chat-send";
+	import type { ComposerTextInput } from "$lib/utils/composer-input";
 	import {
 		ChatComposerStore,
 		ChatSelectionStore,
@@ -69,7 +70,7 @@
 	const selection = new ChatSelectionStore();
 	const typingStore = new ChatTypingStore();
 
-	let messageInputRef = $state<HTMLTextAreaElement | null>(null);
+	let messageInputRef = $state<ComposerTextInput | null>(null);
 	let fileInputRef = $state<HTMLInputElement | null>(null);
 	let flashTimer: ReturnType<typeof setTimeout> | null = null;
 

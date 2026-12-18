@@ -1,8 +1,8 @@
 <!--
 	TopicAttachments.svelte — the task's OWN file list (detail panel), one
 	component for every details surface (TaskFullView, TopicDetailsPanel,
-	DetailPanel). Files bind to topic_id on the backend — they belong to the
-	TASK, independent of any message in its thread.
+	DetailPanel). Files bind to topic_id on the backend — they belong to
+	the TASK, independent of any message in its thread.
 
 	Same upload tools as the ChatBox composer, always:
 	• the pipeline itself is the shared AttachmentManager (pick → size gate →
@@ -17,6 +17,10 @@
 	• the same previews: image thumbnails and PDFs open the SAME
 	  AttachmentPreviewModal chat messages use; other files are chips that
 	  open the raw file. Remove is uploader/superuser (server-enforced).
+	• VIDEO attachments (Phase 5) mount the TranscriptPlayer inline — the
+	  recording plays beside its transcript; `[mm:ss]`-stamped lines seek.
+	  The transcript lines ride ONE coalesced classroom read; a 403/404
+	  (edition off, no transcript) leaves plain video playback.
 -->
 <script lang="ts">
 	import { attachmentImage } from "$lib/utils/attachment-image";
@@ -37,6 +41,8 @@
 	import type { Attachment } from "$lib/types";
 	import ImageCropModal from "$lib/components/ImageCropModal.svelte";
 	import AttachmentPreviewModal from "$lib/components/AttachmentPreviewModal.svelte";
+	import TranscriptPlayer from "$lib/components/TranscriptPlayer.svelte";
+	import { classroomApi, type ReplayPayload } from "$lib/services/api/_classroom";
 
 	let { topicId }: { topicId: string } = $props();
 
@@ -67,9 +73,45 @@
 		downloadUrl?: string;
 	} | null = $state(null);
 
+	// Phase 5: transcript lines for the replay player — ONE coalesced
+	// classroom read per topic, fetched only while a video attachment is
+	// on the topic. Any failure (edition off, no transcript doc) → null:
+	// the video still plays, just without the seekable list.
+	let replay = $state<ReplayPayload | null>(null);
+	const firstVideoId = $derived(
+		files.items.find((a) => a.preview_kind === "video")?.id ?? null,
+	);
+
+	/** Inline media URL — mobile builds must hit the configured origin. */
+	function mediaUrl(att: Attachment): string {
+		return IS_MOBILE ? getApiUrl(att.raw_url) : att.raw_url;
+	}
+
 	// re-run when the panel switches topics
 	$effect(() => {
 		void refresh(topicId);
+	});
+
+	$effect(() => {
+		// tracks the topic id + whether a video attachment exists — the
+		// promise writes `replay`, which the effect never reads back.
+		const hasVideo = files.items.some((a) => a.preview_kind === "video");
+		if (!hasVideo) {
+			replay = null;
+			return;
+		}
+		let cancelled = false;
+		classroomApi
+			.lessonReplay(topicId)
+			.then((payload) => {
+				if (!cancelled) replay = payload;
+			})
+			.catch(() => {
+				if (!cancelled) replay = null;
+			});
+		return () => {
+			cancelled = true;
+		};
 	});
 
 	async function refresh(id: string): Promise<void> {
@@ -256,6 +298,44 @@
 							><i class="ph ph-x"></i></button>
 						{/if}
 					</div>
+				{:else if att.preview_kind === "video"}
+					<!-- Phase 5: video chips play INLINE with the transcript beside
+					     them (one player per topic — the first video row owns it) -->
+					<div class="att-row" data-video-row>
+						<button class="att-chip-btn" title="Preview {att.filename}" onclick={() => openPreview("video", att)}>
+							<i class="ph {attachmentIcon(att.preview_kind)} att-icon"></i>
+						</button>
+						<div class="att-fileinfo">
+							<span class="att-name" title={att.filename}>{att.filename}</span>
+							<span class="att-size">{formatSize(att.size_bytes)}</span>
+						</div>
+						<a
+							class="att-job-btn"
+							href={attachmentDownloadUrl(att)}
+							download={att.filename}
+							rel="noreferrer"
+							title="Download {att.filename}"
+							aria-label="Download {att.filename}"
+						><i class="ph ph-download-simple"></i></a>
+						{#if canManageAttachment(att)}
+							<button
+								class="att-remove"
+								onclick={() => files.removeItem(att.id)}
+								disabled={files.uploading}
+								title="Remove attachment"
+								aria-label="Remove {att.filename}"
+							><i class="ph ph-x"></i></button>
+						{/if}
+					</div>
+					{#if att.id === firstVideoId}
+						<div class="att-replay" data-replay-mount>
+							<TranscriptPlayer
+								recordingUrl={mediaUrl(att)}
+								lines={replay?.lines ?? []}
+								filename={att.filename}
+							/>
+						</div>
+					{/if}
 				{:else}
 					<!-- generic file chip — opens the same preview modal; text
 					     renders inside it, anything else explains itself -->
@@ -531,6 +611,13 @@
 	.att-chip-btn:hover {
 		border-color: var(--accent);
 		color: var(--accent);
+	}
+
+	/* Phase 5: the inline replay player under a video chip row */
+	.att-replay {
+		margin: 4px 0 6px;
+		padding: 0 0 0 2px;
+		min-width: 0;
 	}
 
 	.att-fileinfo {

@@ -20,6 +20,23 @@ AccessTokenState = tuple[OAuth2Token, str | None]
 OAUTH_STATE_EXPIRY_SECONDS = 600
 
 
+def sanitize_next_path(next_path: str | None) -> str | None:
+    """Open-redirect guard for deep-link ``next`` targets.
+
+    Only same-origin relative app paths are honored: a single leading ``/``
+    (never ``//`` — protocol-relative — or ``\\``, which browsers normalize
+    to a scheme), never an absolute URL. Anything else returns ``None`` so
+    callers treat the target as absent.
+    """
+    if not next_path or not isinstance(next_path, str):
+        return None
+    # A single leading '/' only — '//' (protocol-relative), '/\' (browsers
+    # normalize it to '//') and any absolute URL all fail this.
+    if not next_path.startswith("/") or next_path.startswith("//") or next_path[:2] == "/\\":
+        return None
+    return next_path
+
+
 class OAuth2AuthorizeCallbackError(OAuth2Error, HTTPException):
     """Error raised when an error occurs during the OAuth2 authorization callback.
 
@@ -170,6 +187,7 @@ def create_oauth_state(
     user_id: str | None = None,
     mobile_challenge: str | None = None,
     mobile_api_callback: str | None = None,
+    next_path: str | None = None,
 ) -> str:
     """Create a signed JWT state token for OAuth.
 
@@ -181,6 +199,8 @@ def create_oauth_state(
         user_id: Optional user id for validation on callback
         mobile_challenge: Optional verifier challenge for a native app login.
         mobile_api_callback: Exact provider callback used during a native login.
+        next_path: Optional sanitized in-app deep link carried through the
+            provider round-trip (query params die at the provider redirect).
 
     Returns:
         Signed JWT state token
@@ -199,6 +219,8 @@ def create_oauth_state(
         payload["mobile_challenge"] = mobile_challenge
     if mobile_api_callback:
         payload["mobile_api_callback"] = mobile_api_callback
+    if next_path:
+        payload["next"] = next_path
     return jwt.encode(payload, secret_key, algorithm="HS256")
 
 

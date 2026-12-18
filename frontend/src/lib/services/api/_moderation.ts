@@ -38,6 +38,9 @@ export interface RejoinRequestRow {
 }
 
 async function post<T>(path: string, body: unknown): Promise<T> {
+	// path starts WITHOUT the /api prefix (house style, cf. _streams.ts) —
+	// the old `/api/...` paths rode raw `${API_BASE}${path}` and produced
+	// /api/api/... → every moderation call 404'd (2026-12-16 bug report).
 	const res = await fetchWithAuth(`${API_BASE}${path}`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
@@ -61,64 +64,66 @@ async function del<T>(path: string): Promise<T> {
 
 export const moderationApi = {
 	// ── stream scope ─────────────────────────────────────────────────
+	// Bodies are camelCase — the moderation schemas are CamelizedBaseStruct
+	// (snake_case keys 400 with "missing required field userId").
 	async warnInStream(streamId: string, userId: string, reason?: string) {
-		return post<{ id: string }>(`/api/streams/${streamId}/moderation/warn`, {
-			user_id: userId,
-			scope_type: "stream",
-			scope_id: streamId,
+		return post<{ id: string }>(`/streams/${streamId}/moderation/warn`, {
+			userId,
+			scopeType: "stream",
+			scopeId: streamId,
 			reason,
 		});
 	},
 
 	async restrict(streamId: string, userId: string, opts: { muteMinutes?: number | null; blockDm?: boolean; reason?: string } = {}) {
-		return post<RestrictResponse>(`/api/streams/${streamId}/moderation/restrictions`, {
-			user_id: userId,
-			mute_minutes: opts.muteMinutes ?? null,
-			block_dm: opts.blockDm ?? false,
+		return post<RestrictResponse>(`/streams/${streamId}/moderation/restrictions`, {
+			userId,
+			muteMinutes: opts.muteMinutes ?? null,
+			blockDm: opts.blockDm ?? false,
 			reason: opts.reason,
 		});
 	},
 
 	async liftRestriction(streamId: string, userId: string) {
-		return del<{ lifted: boolean }>(`/api/streams/${streamId}/moderation/restrictions/${userId}`);
+		return del<{ lifted: boolean }>(`/streams/${streamId}/moderation/restrictions/${userId}`);
 	},
 
 	async ban(streamId: string, userId: string, reason?: string) {
-		return post<{ user_id: string }>(`/api/streams/${streamId}/moderation/bans`, { user_id: userId, reason });
+		return post<{ user_id: string }>(`/streams/${streamId}/moderation/bans`, { userId, reason });
 	},
 
 	async unban(streamId: string, userId: string) {
-		return del<{ unbanned: boolean }>(`/api/streams/${streamId}/moderation/bans/${userId}`);
+		return del<{ unbanned: boolean }>(`/streams/${streamId}/moderation/bans/${userId}`);
 	},
 
 	async removeSubscriber(streamId: string, userId: string) {
-		return post<{ removed: boolean }>(`/api/streams/${streamId}/moderation/remove/${userId}`, {});
+		return post<{ removed: boolean }>(`/streams/${streamId}/moderation/remove/${userId}`, {});
 	},
 
 	async listRestrictions(streamId: string): Promise<{ restrictions: ModerationRestriction[] }> {
-		const res = await fetchWithAuth(`${API_BASE}/api/streams/${streamId}/moderation/restrictions`);
+		const res = await fetchWithAuth(`${API_BASE}/streams/${streamId}/moderation/restrictions`);
 		if (!res.ok) return { restrictions: [] };
 		return (await res.json()) as { restrictions: ModerationRestriction[] };
 	},
 
 	async listBans(streamId: string): Promise<{ bans: ModerationBan[] }> {
-		const res = await fetchWithAuth(`${API_BASE}/api/streams/${streamId}/moderation/bans`);
+		const res = await fetchWithAuth(`${API_BASE}/streams/${streamId}/moderation/bans`);
 		if (!res.ok) return { bans: [] };
 		return (await res.json()) as { bans: ModerationBan[] };
 	},
 
 	// ── team scope ───────────────────────────────────────────────────
 	async kickFromTeam(teamId: string, userId: string, reason?: string) {
-		return post<{ kicked: boolean }>(`/api/teams/${teamId}/moderation/kick`, { user_id: userId, reason });
+		return post<{ kicked: boolean }>(`/teams/${teamId}/moderation/kick`, { userId, reason });
 	},
 
 	async changeRole(teamId: string, userId: string, role: "ADMIN" | "MEMBER") {
-		return post<{ role: string }>(`/api/teams/${teamId}/moderation/role/${userId}`, { role });
+		return post<{ role: string }>(`/teams/${teamId}/moderation/role/${userId}`, { role });
 	},
 
 	async listRejoinRequests(teamId: string, includeDecided = false): Promise<{ requests: RejoinRequestRow[] }> {
 		const res = await fetchWithAuth(
-			`${API_BASE}/api/teams/${teamId}/moderation/rejoin-requests?include_decided=${includeDecided}`,
+			`${API_BASE}/teams/${teamId}/moderation/rejoin-requests?include_decided=${includeDecided}`,
 		);
 		if (!res.ok) return { requests: [] };
 		return (await res.json()) as { requests: RejoinRequestRow[] };
@@ -126,22 +131,22 @@ export const moderationApi = {
 
 	async decideRejoin(teamId: string, requestId: string, approve: boolean, note?: string) {
 		return post<{ status: string }>(
-			`/api/teams/${teamId}/moderation/rejoin-requests/${requestId}`,
+			`/teams/${teamId}/moderation/rejoin-requests/${requestId}`,
 			{ approve, note },
 		);
 	},
 
 	async requestRejoin(teamId: string, message?: string) {
-		return post<{ status: string }>(`/api/teams/${teamId}/rejoin-requests`, { message });
+		return post<{ status: string }>(`/teams/${teamId}/rejoin-requests`, { message });
 	},
 
 	// ── org scope (superuser) ────────────────────────────────────────
 	async suspend(userId: string, reason?: string) {
-		return post<{ is_active: boolean }>(`/api/admin/moderation/suspend/${userId}`, { reason });
+		return post<{ is_active: boolean }>(`/admin/moderation/suspend/${userId}`, { reason });
 	},
 
 	async reinstate(userId: string) {
-		return post<{ is_active: boolean }>(`/api/admin/moderation/reinstate/${userId}`, {});
+		return post<{ is_active: boolean }>(`/admin/moderation/reinstate/${userId}`, {});
 	},
 };
 

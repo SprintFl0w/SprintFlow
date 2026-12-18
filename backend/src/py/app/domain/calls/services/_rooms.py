@@ -305,21 +305,30 @@ class CallRoomsMixin(CallTokensMixin):
 
         Empty when the room is gone (LiveKit 404s → []) — ending an
         already-dead room must succeed, not crash.
+
+        ⚠️ LiveKit 1.14+ rejects GLOBAL admin tokens on this RPC with an
+        instant "permissions denied" — it wants a ROOM-SCOPED admin grant
+        (``video.room`` = the room). Try global first (older servers,
+        one fewer token mint), then scoped; 401 on both → [].
         """
-        try:
-            async with AsyncClient(timeout=5.0) as client:
-                res = await client.post(
-                    f"{self.api_url}/twirp/livekit.RoomService/ListParticipants",
-                    json={"room": room},
-                    headers={"Authorization": f"Bearer {self._admin_token()}"},
-                )
-                if res.status_code == HTTP_NOT_FOUND:
-                    return []
-                res.raise_for_status()
-                return cast("list[dict[str, Any]]", res.json().get("participants", []))
-        except Exception as e:  # noqa: BLE001 — participant facts are best-effort
-            await logger.awarning("calls.list_participants_failed", room=room, error=str(e)[:200])
-            return []
+        for token in (self._admin_token(), self._room_admin_token(room)):
+            try:
+                async with AsyncClient(timeout=5.0) as client:
+                    res = await client.post(
+                        f"{self.api_url}/twirp/livekit.RoomService/ListParticipants",
+                        json={"room": room},
+                        headers={"Authorization": f"Bearer {token}"},
+                    )
+                    if res.status_code == HTTP_NOT_FOUND:
+                        return []
+                    if res.status_code == 401:
+                        continue  # global rejected — try the scoped token
+                    res.raise_for_status()
+                    return cast("list[dict[str, Any]]", res.json().get("participants", []))
+            except Exception as e:  # noqa: BLE001 — participant facts are best-effort
+                await logger.awarning("calls.list_participants_failed", room=room, error=str(e)[:200])
+                return []
+        return []
 
     async def _delete_livekit_room(self, room: str) -> None:
         """Force-delete a live room — every participant is disconnected."""

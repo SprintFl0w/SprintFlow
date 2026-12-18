@@ -28,6 +28,7 @@ from app.domain.classroom.policy import (
 )
 from app.domain.classroom.services.attendance import AttendanceService
 from app.domain.classroom.services.quizzes import QuizError, QuizService
+from app.domain.classroom.services.reads import ClassroomReadService
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -52,7 +53,7 @@ async def _user(session: AsyncSession, **kw) -> m.User:
     user = m.User(
         id=str(uuid4()),
         email=f"u{uuid4().hex[:8]}@example.com",
-        name="Classroom Tester",
+        name=kw.pop("name", "Classroom Tester"),
         username=f"u{uuid4().hex[:8]}",
         hashed_password="x",
         is_active=True,
@@ -283,3 +284,253 @@ async def test_quiz_list_for_lesson(session: AsyncSession) -> None:
     assert rows[0]["id"] == str(quiz.id)
     assert rows[0]["status"] == "draft"
     assert "questions" not in rows[0]  # index only — no question data
+
+
+# ── calendar (Phase 4) ─────────────────────────────────────────────
+
+
+async def test_calendar_window_access_and_tz(session: AsyncSession) -> None:
+    """Rows ride the window, carry the stream name, and emit tz-aware
+    ISO (offset always present) for client-local rendering."""
+    stream = await _stream(session)
+    await set_classroom_settings(session, {"enabled": True})
+    host = await _user(session)
+    stream.owner_id = str(host.id)  # visible via the owner role
+    await session.commit()
+
+    now = datetime.now(UTC)
+    in_window = await _lesson(session, stream, starts_at=now + timedelta(days=2))
+    # outside the window → never returned
+    await _lesson(session, stream, starts_at=now + timedelta(days=90))
+
+    svc = ClassroomReadService(session)
+    rows = await svc.calendar(host.id, now, now + timedelta(days=30))
+    assert [r["topic_id"] for r in rows] == [str(in_window.id)]
+    row = rows[0]
+    assert row["stream_id"] == str(stream.id)
+    assert row["title"] == in_window.subject
+    assert row["stream_name"] == stream.name
+    assert "starts_at" in row and "ends_at" in row
+    assert row["starts_at"].endswith("+00:00") or row["starts_at"].endswith("Z")
+
+
+async def test_calendar_excludes_invisible_and_disabled_streams(session: AsyncSession) -> None:
+    """A private stream the viewer cannot see, and a stream without
+    classroom enablement, contribute nothing — even with lessons in-window."""
+    now = datetime.now(UTC)
+
+    hidden = await _stream(session)
+    hidden.is_private = True
+    await session.commit()
+    stranger = await _user(session)  # no access to `hidden`
+    await set_classroom_settings(session, {"enabled": True})
+    await _lesson(session, hidden, starts_at=now + timedelta(days=1))
+
+    plain = await _stream(session)  # classroom NOT enabled for this one…
+    # …via a per-stream override that turns it OFF while org-wide is on.
+    await set_classroom_settings(
+        session,
+        {"stream_overrides": {str(plain.id): {"enabled": False}}},
+    )
+    viewer = await _user(session)
+    plain.owner_id = str(viewer.id)
+    await session.commit()
+    await _lesson(session, plain, starts_at=now + timedelta(days=1))
+
+    svc = ClassroomReadService(session)
+    rows = await svc.calendar(viewer.id, now, now + timedelta(days=30))
+    assert rows == []
+
+
+# ── Phase 5: dashboards + replay ─────────────────────────────────────
+
+
+async def _assign(
+    session: AsyncSession, stream: m.Stream, *, assignee, subject: str, reporter
+) -> m.Topic:
+    topic = m.Topic(
+        id=str(uuid4()),
+        stream_id=stream.id,
+        subject=subject,
+        topic_type="task",
+        assignee_id=str(assignee.id),
+        reporter_id=str(reporter.id),
+    )
+    session.add(topic)
+    await session.commit()
+    return topic
+
+
+async def _attend(
+    session: AsyncSession, lesson_topic: m.Topic, user, *, attended: bool, late: bool = False
+) -> None:
+    now = datetime.now(UTC)
+    session.add(
+        m.Attendance(
+            topic_id=str(lesson_topic.id),
+            user_id=str(user.id),
+            joined_at=now,
+            left_at=now,
+            late=late,
+            attended=attended,
+        )
+    )
+    await session.commit()
+
+
+async def test_my_work_role_homework_and_courses(session: AsyncSession) -> None:
+    """Phase 5 additions ride my_work additively: role by ownership,
+    homework = open assigned topics in classroom-enabled streams, courses
+    carry held/attended/ratio + the last-3 radar detail."""
+    now = datetime.now(UTC)
+    await set_classroom_settings(session, {"enabled": True})
+
+    lecturer = await _user(session, name="Lecturer One")
+    student = await _user(session, name="Student One")
+    stream = await _stream(session)
+    stream.owner_id = str(lecturer.id)
+    await session.commit()
+
+    # 3 held lessons (past) + 1 upcoming; student attended 2 of 3
+    l1 = await _lesson(session, stream, starts_at=now - timedelta(days=3))
+    l2 = await _lesson(session, stream, starts_at=now - timedelta(days=2))
+    l3 = await _lesson(session, stream, starts_at=now - timedelta(days=1))
+    future = await _lesson(session, stream, starts_at=now + timedelta(days=2))
+    await _attend(session, l1, student, attended=True)
+    await _attend(session, l2, student, attended=False)
+    await _attend(session, l3, student, attended=True)
+
+    hw = await _assign(session, stream, assignee=student, subject="Worksheet 1", reporter=lecturer)
+
+    # an assigned topic in a stream with classroom OVERRIDDEN OFF never
+    # rides homework (org-wide on means every other stream is enabled)
+    plain = await _stream(session)
+    await set_classroom_settings(
+        session,
+        {"stream_overrides": {str(plain.id): {"enabled": False}}},
+    )
+    await _assign(session, plain, assignee=student, subject="Office chore", reporter=lecturer)
+
+    svc = ClassroomReadService(session)
+
+    lecturer_view = await svc.my_work(lecturer.id)
+    assert lecturer_view["role"] == "lecturer"
+    assert any(s["id"] == str(stream.id) for s in lecturer_view["lecturer_streams"])
+
+    student_view = await svc.my_work(student.id)
+    assert student_view["role"] == "student"
+    assert student_view["lecturer_streams"] == []
+
+    # homework: the classroom assignment rides; the plain-stream one doesn't
+    hw_ids = [h["topic_id"] for h in student_view["homework"]]
+    assert str(hw.id) in hw_ids
+    assert all(row["stream_id"] == str(stream.id) for row in student_view["homework"])
+
+    # courses: 3 held, 2 attended, ratio, last-3 detail (newest first)
+    courses = student_view["courses"]
+    assert len(courses) == 1
+    course = courses[0]
+    assert course["stream_id"] == str(stream.id)
+    assert course["lessons_held"] == 3
+    assert course["attended"] == 2
+    assert abs(course["ratio"] - 2 / 3) < 1e-3  # wire ratio is 4-dp rounded
+    assert [row["topic_id"] for row in course["last_lessons"]] == [
+        str(l3.id),
+        str(l2.id),
+        str(l1.id),
+    ]
+    assert [row["attended"] for row in course["last_lessons"]] == [True, False, True]
+
+    # upcoming is scoped to classroom-enabled streams and carries ids
+    assert any(row["topic_id"] == str(future.id) for row in student_view["upcoming"])
+
+
+async def test_stream_dashboard_rollup(session: AsyncSession) -> None:
+    """One batched pass: today's lessons, falling-behind (<2 of last 3),
+    student count. The ledger has no ungraded concept — no such key."""
+    now = datetime.now(UTC)
+    await set_classroom_settings(session, {"enabled": True})
+    stream = await _stream(session)
+
+    diligent = await _user(session, name="Diligent")
+    slipping = await _user(session, name="Slipping")
+
+    # FOUR held lessons in the past (a lesson a few minutes ago is still
+    # past): last-3 = d2, d3, today_lesson. slipping attended ONLY d1 →
+    # 0 of last 3 → falling behind. diligent attended everything → not.
+    d1 = await _lesson(session, stream, starts_at=now - timedelta(days=4))
+    d2 = await _lesson(session, stream, starts_at=now - timedelta(days=3))
+    d3 = await _lesson(session, stream, starts_at=now - timedelta(days=2))
+    await _attend(session, d1, slipping, attended=True)
+    await _attend(session, d2, slipping, attended=False)
+    await _attend(session, d3, slipping, attended=False)
+    for lesson in (d1, d2, d3):
+        await _attend(session, lesson, diligent, attended=True)
+
+    # one lesson a few minutes ago — rides BOTH the past window and today
+    today_lesson = await _lesson(session, stream, starts_at=now - timedelta(minutes=5))
+    await _attend(session, today_lesson, diligent, attended=True)
+
+    svc = ClassroomReadService(session)
+    rollup = await svc.stream_dashboard(stream.id)
+
+    assert rollup["stream_id"] == str(stream.id)
+    assert [row["topic_id"] for row in rollup["today"]] == [str(today_lesson.id)]
+    assert rollup["total_students"] == 2
+
+    falling = {row["user_id"]: row for row in rollup["falling_behind"]}
+    assert str(diligent.id) not in falling  # attended everything
+    assert falling[str(slipping.id)]["attended_last3"] == 0
+    assert falling[str(slipping.id)]["missed_last3"] == 3
+    assert falling[str(slipping.id)]["name"] == "Slipping"
+    # no invented keys — the ledger has no ungraded state
+    assert "ungraded" not in rollup
+
+
+async def test_replay_segments_parse_stamps(session: AsyncSession) -> None:
+    """Transcript lines come from the transcript DOC topic's chat pages;
+    [mm:ss]/[h:mm:ss] stamps become seekable seconds, wall-clock-only
+    lines stay unclickable (start_s=None)."""
+    stream = await _stream(session)
+    lesson = await _lesson(session, stream)
+    host = await _user(session)
+
+    doc = m.Topic(
+        id=str(uuid4()),
+        stream_id=stream.id,
+        subject=f"Meeting transcript — {lesson.subject}",
+        topic_type="transcript",
+        reporter_id=host.id,
+    )
+    session.add(doc)
+    await session.flush()
+    session.add(
+        m.Message(
+            topic_id=str(doc.id),
+            sender_id=host.id,
+            sender_type="bot",
+            content="🎙️ `14:32` **Recording:** `[00:05]` Welcome to class.  \n**Recording:** `[01:10]` Chapter two.  \n**Recording:** plain line without stamp",
+        )
+    )
+    session.add(
+        m.Message(
+            topic_id=str(doc.id),
+            sender_id=host.id,
+            sender_type="bot",
+            content="**Recording:** `[1:02:03]` long-haul stamp",
+        )
+    )
+    await session.commit()
+
+    svc = ClassroomReadService(session)
+    result = await svc.replay_segments(lesson.id)
+    assert result["topic_id"] == str(lesson.id)
+    lines = result["lines"]
+    assert [row["start_s"] for row in lines] == [5, 70, None, 3723]
+    assert lines[0]["text"].endswith("Welcome to class.")
+    assert lines[2]["text"] == "Recording: plain line without stamp"
+
+    # a lesson with no transcript doc resolves to an empty list
+    other = await _lesson(session, stream)
+    empty = await svc.replay_segments(other.id)
+    assert empty["lines"] == []

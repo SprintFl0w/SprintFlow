@@ -38,6 +38,7 @@
 	import type { ChatComposerStore } from "./chat-state.svelte";
 	import { shortIdOf, type ShortIdMaps } from "$lib/utils/chat-refs";
 	import { streamTopicLabel } from "$lib/utils/compose-context";
+	import type { ComposerTextInput } from "$lib/utils/composer-input";
 	import { getSessionUserId } from "$lib/services/session";
 	import type { Attachment, Message, Topic } from "$lib/types";
 
@@ -79,7 +80,7 @@
 		/** Exposed upward — keyboard `x` clicks the file input. */
 		fileInputRef?: HTMLInputElement | null;
 		/** Exposed upward — keyboard Enter/i focus the composer. */
-		messageInputRef?: HTMLTextAreaElement | null;
+		messageInputRef?: ComposerTextInput | null;
 	}
 
 	let {
@@ -121,6 +122,8 @@
 	/** Crop-modal escape hatch for animated GIFs: encode an animated WebP
 	 *  in the browser and stage that instead of the (cropped) GIF. */
 	let convertingGif = $state(false);
+	/** ⤢ EXPANDED compose — the draft in a full CodeMirror editor. */
+	let expanded = $state(false);
 	async function convertPendingGif(file: File) {
 		if (convertingGif) return;
 		convertingGif = true;
@@ -321,6 +324,14 @@
 		if (e.key === "Escape" && voiceRecorder.capturing) {
 			e.preventDefault();
 			cancelVoice();
+			return;
+		}
+		// ⤢ EXPAND (2026-12): Ctrl/Cmd+Shift+E TOGGLES the in-place grown
+		// composer (no dialog). Esc keeps owning an in-flight recording.
+		if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "e") {
+			if (voiceRecorder.capturing || dmBlocked) return;
+			e.preventDefault();
+			expanded = !expanded;
 		}
 	}
 </script>
@@ -356,6 +367,16 @@
 			<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 				<path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>
 			</svg>
+		</button>
+		<button
+			class="attach-button"
+			onclick={() => (expanded = !expanded)}
+			disabled={dmBlocked}
+			aria-label={expanded ? 'Collapse composer' : 'Expand composer'}
+			aria-pressed={expanded}
+			title={expanded ? 'Collapse composer (Ctrl+Shift+E)' : 'Expand composer (Ctrl+Shift+E)'}
+		>
+			<i class="ph {expanded ? 'ph-corners-in' : 'ph-corners-out'}"></i>
 		</button>
 		<button
 			class="attach-button mic-button"
@@ -589,6 +610,7 @@
 			selectedIndex={composer.selectedIndex}
 			onPick={(cmd) => composer.pickSuggestion(cmd)}
 			onClose={() => composer.closeSuggestions()}
+			popOut
 		/>
 	{/if}
 {/snippet}
@@ -619,13 +641,6 @@
 {/snippet}
 
 {#snippet composerBelow()}
-	<MentionAutocomplete
-		textarea={messageInputRef}
-		{replyMessages}
-		replyMaps={() => shortIdMaps}
-		onMentionInserted={onMentionInserted}
-	/>
-
 	{#if composer.showCommandHelp}
 		<ChatCommandHelp
 			error={composer.commandError}
@@ -647,6 +662,7 @@
 <SharedComposer
 	bind:value={composer.newMessage}
 	bind:textareaRef={messageInputRef}
+	expanded={expanded}
 	placeholder={dmBlocked
 		? "Direct messages are disabled — this thread is read-only"
 		: viewport.isMobile ? "Type a message or / for commands" : composePlaceholder}
@@ -659,6 +675,8 @@
 	onKeyDown={onKeyDown}
 	onInput={() => composer.handleInput()}
 	onFiles={(files) => composer.stageFiles(files, streamId)}
+	replyMessages={replyMessages}
+	onMentionInserted={onMentionInserted}
 	error={composer.uploadError ?? voiceRecorder.error ?? ""}
 	// voice capture: the pill body becomes the recording bar and the send
 	// button finishes + sends the note (Enter is paused meanwhile)
@@ -673,7 +691,7 @@
 
 <svelte:window onkeydown={windowKeydown} />
 
-{#if composer.pendingCrop}
+	{#if composer.pendingCrop}
 	<ImageCropModal
 		file={composer.pendingCrop}
 		title="Edit image before sending"
@@ -986,18 +1004,20 @@
 	}
 
 	/* ── Typing acknowledgement (users + Sprinty paw) ──
-	   The pill rides IN-FLOW as the composer pill's top segment (attached,
-	   part of the box). It never blocks anything: the message list's bottom
-	   reserve tracks the composer's real height via --sf-composer-h
-	   (chat/composer-reserve.ts), so the overlay growing for the pill can
-	   never slide in front of the newest message, and the pill itself is
-	   pointer-transparent — it can never eat a click aimed at the
-	   composer. */
+	   POP OUT of the pill (2026-12 user spec): absolutely positioned so its
+	   base SNAPS to the composer pill's TOP edge — outside the box, never
+	   inside it. .input-container is position:relative, so bottom:100% pins
+	   to its top. The feed's bottom reserve (--sf-composer-h) tracks the
+	   composer's real height; the pill is pointer-transparent so it can
+	   never eat a click aimed at anything. */
 	.bot-typing {
+		position: absolute;
+		bottom: 100%;
+		left: 10px;
+		margin: 0 0 6px 0;
 		display: inline-flex;
 		align-items: center;
 		gap: 7px;
-		margin: 0 0 6px 4px;
 		padding: 4px 10px;
 		border-radius: 999px;
 		background: var(--bg-elevated);

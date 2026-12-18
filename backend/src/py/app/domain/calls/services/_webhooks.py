@@ -16,13 +16,14 @@ from litestar.exceptions import PermissionDeniedException
 from sqlalchemy import select
 
 from app.db import models as m
+from app.domain.calls.services._egress import CallEgressMixin
 from app.domain.calls.services._rooms import CallRoomsMixin, parse_room
 from app.domain.dms.services import DM_TOPIC_TYPE
 
 logger = structlog.get_logger()
 
 
-class CallWebhooksMixin(CallRoomsMixin):
+class CallWebhooksMixin(CallEgressMixin):
     """Webhook relay plus the `call.ended` fan-out audience resolution."""
 
     async def _ended_relay_channels(self, scope: str, resource_id: str) -> list[str]:
@@ -167,6 +168,27 @@ class CallWebhooksMixin(CallRoomsMixin):
         event = payload.get("event", "")
         room = payload.get("room") or {}
         room_name = room.get("name", "")
+
+        # EGRESS RECORDING (2026-12): the finished file arrives as
+        # `egress_ended` with the room INSIDE the egress object (no top-level
+        # `room`) — handle it before the room-name guard below would drop it.
+        if event == "egress_ended":
+            # The SFU's jsonpb nests the info under `egressInfo` with
+            # camelCase roomName (older builds/RPC shapes: `egress`,
+            # room_name). handle_egress_ended reads both casings for the
+            # file results.
+            egress = payload.get("egressInfo") or payload.get("egress") or payload
+            egress_room = str(egress.get("room_name") or egress.get("roomName") or room_name or "")
+            if not egress_room:
+                # last resort: derive from the file path (egress/<room>/ts.mp4)
+                for f in egress.get("fileResults") or egress.get("file_results") or []:
+                    candidate = str((f or {}).get("filename") or (f or {}).get("path") or "")
+                    if candidate.startswith("egress/"):
+                        egress_room = candidate.split("/")[1]
+                        break
+            await self.handle_egress_ended(egress_room, dict(egress))
+            return
+
         parsed = parse_room(room_name)
         # Local alias keeps the None-guard below visible to the `_relay`
         # closure (attribute narrowing on `self.channels` does not survive

@@ -19,6 +19,7 @@
 import { authApi } from "$lib/services/api/_misc";
 import { API_BASE, fetchWithAuth } from "$lib/services/api/_client";
 import { browser } from "$app/environment";
+import type { ComposerTextInput } from "$lib/utils/composer-input";
 export interface ProfileCardUser {
 	id: string;
 	name?: string | null;
@@ -39,8 +40,8 @@ export interface ProfileCardContext {
 	streamId?: string | null;
 	/** The DM thread's topic (Call uses it to join the private room). */
 	topicId?: string | null;
-	/** Resolve the surface's composer textarea — Mention inserts into it. */
-	composer?: () => HTMLTextAreaElement | null;
+	/** Resolve the surface's composer input (CM adapter) — Mention inserts into it. */
+	composer?: () => ComposerTextInput | null;
 }
 
 export interface ProfileCardState {

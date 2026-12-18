@@ -23,6 +23,11 @@
 			const token = params.get("token");
 			const provider = params.get("provider");
 			const isNew = params.get("is_new") === "true";
+			// Deep-link invite: the backend re-emits the state-carried `next` here
+			// (invite links carry `?call=meeting` — losing it kills the auto-join).
+			const rawNext = params.get("next") || "";
+			const nextTarget =
+				rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.startsWith("/\\") ? rawNext : "";
 
 			if (params.get("error")) {
 				error = params.get("message") || params.get("error") || "Single sign-on failed.";
@@ -44,11 +49,13 @@
 				message = provider
 					? `Signed in via ${provider}${isNew ? " — welcome!" : ""}`
 					: "Signed in";
+				// explicit ?next= wins over the remembered route — both are
+				// same-origin app paths only (never navigate off-app with them)
 				const lastRoute = localStorage.getItem("sprintflow-last-route");
-				// same-origin app paths only — never navigate off-app with it
+				const target = nextTarget || lastRoute;
 				const safeRoute =
-					lastRoute && lastRoute.startsWith("/") && !lastRoute.startsWith("//")
-						? lastRoute
+					target && target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")
+						? target
 						: "/dashboard";
 				goto(safeRoute, { replaceState: true });
 			} catch (e: any) {

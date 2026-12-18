@@ -500,14 +500,16 @@ export class FeedInteractions {
 				}
 			}
 		}
-		// R (shift+R, 2026-12) with nothing selected toggles AUTO-REPLY-LAST-
+		// R (shift+R, 2026-12) with nothing selected ENABLES AUTO-REPLY-LAST-
 		// THREAD mode — the composer follows the newest thread instead of
-		// parking on the lobby (same toggle as the in-composer chip). With a
-		// SELECTED message R is the reaction picker (keyboardHandler) and
-		// never reaches here; while typing, isTypingTarget already returned.
+		// parking on the lobby. ENABLE-ONLY (2026-12 user mandate): pressing R
+		// again never turns the mode OFF — to take control back, pick a target
+		// manually or use the in-composer chip. With a SELECTED message R is
+		// the reaction picker (keyboardHandler) and never reaches here; while
+		// typing, isTypingTarget already returned.
 		if (plain && e.key === "R" && !this.selectedMessageId) {
 			e.preventDefault();
-			this.lobby.toggleReplyLastThread();
+			if (!this.lobby.replyLastThread) this.lobby.toggleReplyLastThread();
 			this.lobby.composerInputRef?.focus();
 			return true;
 		}

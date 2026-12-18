@@ -33,6 +33,7 @@
 	import CallMaximizedView from "./calls/CallMaximizedView.svelte";
 	import CallThreadDrawer from "./calls/CallThreadDrawer.svelte";
 	import { doodleStore } from "$lib/services/calls/doodles.svelte";
+	import { inCallStore } from "$lib/services/calls/in-call.svelte";
 	import DoodleOverlay from "./calls/doodles/DoodleOverlay.svelte";
 	import DoodleBoard from "./calls/doodles/DoodleBoard.svelte";
 	import { mediaShareStore } from "$lib/services/calls/media-share.svelte";
@@ -80,6 +81,9 @@
 
 	// TODO(debug): temporary — remove after the end-call smoke stabilizes
 	if (typeof window !== "undefined") (window as any).__callStoreDebug = callStore;
+	// debug/e2e handle: lets harnesses read viewStage/maximized and drive
+	// the stage ladder (the dock classes only expose chat/maximized)
+	if (typeof window !== "undefined") (window as any).__dockState = dock;
 
 	// live transcription: route `transcript.appended` events (published on
 	// the meeting's topic/stream channels) into the call store, and honor
@@ -621,6 +625,21 @@
 				</div>
 			</dialog>
 		{/if}
+		<!-- REACTION BURSTS (Education Edition): fire-and-forget floats from
+		     the sf-incall data channel — rise + fade over the dock, then the
+		     store sweeps them. pointer-events:none keeps the dock clickable. -->
+		<div class="reaction-layer" aria-live="polite">
+			{#each inCallStore.bursts as b (b.id)}
+				<span
+					class="reaction-burst"
+					data-reaction-burst
+					style:left={b.lane + "%"}
+					title={b.name + " reacted " + b.emoji}
+				>
+					{b.emoji}
+				</span>
+			{/each}
+		</div>
 	</aside>
 	{/if}
 
@@ -681,6 +700,51 @@
 
 	.call-dock .dock-main {
 		padding: 8px 10px 8px 8px;
+	}
+
+	/* ── reaction bursts (Education Edition) ── floats over the whole dock
+	   (docked panel AND maximized theater — the layer lives on the aside,
+	   which anchors it); click-through, swept by the store after ~2s */
+	.reaction-layer {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		overflow: hidden;
+		z-index: 60;
+	}
+
+	.reaction-burst {
+		position: absolute;
+		bottom: 26px;
+		font-size: 26px;
+		line-height: 1;
+		animation: reaction-rise 2s ease-out forwards;
+		filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+	}
+
+	@keyframes reaction-rise {
+		0% {
+			transform: translateY(0) scale(0.6);
+			opacity: 0;
+		}
+		12% {
+			transform: translateY(-12%) scale(1.15);
+			opacity: 1;
+		}
+		70% {
+			opacity: 0.9;
+		}
+		100% {
+			transform: translateY(-130px) scale(1);
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.reaction-burst {
+			animation: none;
+			opacity: 0.85;
+		}
 	}
 
 	/* RAIL EVERYWHERE: the dock-side IS the rail — 52px, rightmost. */

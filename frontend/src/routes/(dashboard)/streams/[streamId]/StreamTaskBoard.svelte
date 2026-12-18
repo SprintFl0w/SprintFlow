@@ -32,6 +32,7 @@
   import TaskCard from "$lib/components/TaskCard.svelte";
   import TaskFilterBar from "$lib/components/TaskFilterBar.svelte";
   import TaskFullView from "$lib/components/TaskFullView.svelte";
+  import TaskInspector from "$lib/components/TaskInspector.svelte";
   import { taskFullView } from "$lib/stores/task-full-view.svelte";
   import { viewport } from "$lib/utils/viewport.svelte";
   import { createKeyboardList, isTypingTarget } from "$lib/utils/keyboard-list.svelte";
@@ -894,7 +895,12 @@
               onclick={() => board.handleGroupChange("priority")}
               title="Group tasks by priority"
             >Priority</button>
-            {#if board.lessonTopicIds.length > 0}
+            <!-- ALWAYS visible in classroom orgs (2026-12-17 user ask):
+                 the default group mode must be REACHABLE even with zero
+                 lessons — the composer lives on that view and creates the
+                 first one. Non-classroom orgs keep the old behavior
+                 ("Groups" chip only once parent topics exist). -->
+            {#if board.classroomOn || board.lessonTopicIds.length > 0}
               <button
                 class="mini-toggle group-chip"
                 class:active={board.groupBy === "lesson"}
@@ -1550,42 +1556,14 @@
      board, not a dialog. Selecting a card opens it here; the board stays
      live on the left. -->
 {#if taskFullView.topicId}
-  <div class="board-inspector">
-    <TaskFullView
-      open={true}
-      topicId={taskFullView.topicId}
-      variant="dock"
-      {canManage}
-      onclose={() => taskFullView.close()}
-    />
-  </div>
+  <TaskInspector topicId={taskFullView.topicId} {canManage} onclose={() => taskFullView.close()} />
 {/if}
 </div>
 
 <style>
-  /* Inspector column — a real layout pane beside the scrolling board. */
-  .board-inspector {
-    width: 400px;
-    flex: none;
-    align-self: stretch;
-    min-height: 0;
-    /* Keep the dock inside the tasks view: the board scrolls its own
-       column, the inspector scrolls its own. */
-    position: sticky;
-    top: 0;
-    max-height: 100vh;
-  }
-  @media (max-width: 1023px) {
-    .board-inspector {
-      position: fixed;
-      right: 0;
-      top: 0;
-      bottom: 0;
-      width: min(400px, 92vw);
-      z-index: 900;
-      box-shadow: -12px 0 40px rgb(0 0 0 / 0.35);
-    }
-  }
+  /* The inspector column is the reusable TaskInspector component now —
+     it owns its chrome, width choice box and mobile sheet. The board's
+     only job is keeping the board column usable beside it. */
 
   /* Capture bar + sort toolbar scroll together and pin under the top.
      Frosted glass (2026-09-29): the theme's translucent deep tint +
@@ -1734,6 +1712,12 @@
     flex: 1;
     overflow-y: auto;
     padding: 0 16px 16px;
+    /* RESPONSIVE (2026-12-18): the board column shrinks hard when the
+       task inspector docks beside it (≈290–390px content-box) — the
+       VIEWPORT cannot see that. It is its own query container so the
+       toolbar + cards can collapse by the width they ACTUALLY have.
+       Width comes from the flex row (never from content) — no loop. */
+    container: taskdash / inline-size;
   }
   /* ── Lesson composer (Lessons view) ── */
   .lesson-composer {
@@ -1871,7 +1855,7 @@
   }
   .board-with-dock .task-dashboard {
     flex: 1;
-    min-width: 0;
+    min-width: 320px; /* the board shrinks but stays usable while the inspector grows */
   }
 
   .status-section {
@@ -2557,5 +2541,49 @@
 
     /* Overlays stay on screen. */
     .sprint-menu { max-width: calc(100vw - 16px); }
+  }
+
+  /* ── NARROW-BOARD COLLAPSE (2026-12-18) — LAST in the sheet so it wins
+     the cascade. Desktop band (≥768px viewport) where the inspector
+     docks and the board column squeezes to ≈290–620px content-box:
+     the toolbar WRAPS to a stable 2-row layout (filter owns row 1, the
+     group/sort strip scrolls horizontally on row 2) instead of breaking
+     into 3 jagged rows. Phones (≤767px) keep their own tested layout —
+     these rules never fire there (viewport gate). */
+  @container taskdash (max-width: 620px) {
+    @media (min-width: 768px) {
+      .list-toolbar {
+        flex-wrap: wrap;
+        row-gap: 4px;
+      }
+      .list-toolbar :global(.task-filter-bar) {
+        flex: 1 1 100%;
+        min-width: 0;
+        order: -1;
+      }
+      .list-toolbar .sort-cluster {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+        min-width: 0;
+        margin-left: 0;
+      }
+      .list-toolbar .sort-cluster::-webkit-scrollbar { display: none; }
+      .list-toolbar .sort-cluster > * { flex-shrink: 0; }
+      /* the board-mode span is an empty spacer — drop it when tight */
+      .list-toolbar .board-mode { display: none; }
+      /* group headers stay ONE row: name ellipsizes instead of stacking
+         ("SPRINT DEC 03 / DEC 10" wrapped to 3 lines before) */
+      .section-title-wrapper { flex-wrap: nowrap; }
+      .section-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+        flex-shrink: 1;
+      }
+    }
   }
 </style>

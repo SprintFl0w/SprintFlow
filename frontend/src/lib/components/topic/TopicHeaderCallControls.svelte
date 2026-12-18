@@ -44,6 +44,23 @@
 	// button's glow (an incoming-call pulse) is dropped — you answered.
 	const ownCallHere = $derived(callStore.isOwnRoom(topicCallRoom));
 
+	// ── Host-only call start (2026-12 Education Edition, Phase 2) ──
+	// The waiting room: set when this viewer's join was refused (policy
+	// 'hosts', not a host, room not live). `call.active` for this room
+	// lands in the liveCalls map — the derived flips to the Join affordance
+	// WITHOUT auto-joining: the user clicks.
+	const waitingHere = $derived(callStore.waitingFor?.scope === "topic" && callStore.waitingFor?.id === topic.id);
+	$effect(() => {
+		const tid = topic.id;
+		// unmount cleanup — a pill pinned to a topic the user left must not
+		// survive navigation (also covers topic switches in one stream).
+		return () => {
+			if (callStore.waitingFor?.scope === "topic" && callStore.waitingFor?.id === tid) {
+				callStore.waitingFor = null;
+			}
+		};
+	});
+
 	async function startCall(mode: "voice" | "meeting") {
 		if (call.callStarting || callStore.active) return;
 		call.callStarting = true;
@@ -105,7 +122,19 @@
   </div>
 {:else if callsAvailable}
   <div class="call-actions" class:live={liveCountHere > 0 && !ownCallHere}>
-    {#if liveCountHere > 0}
+    {#if waitingHere && liveCountHere > 0}
+      <!-- the host started the call: flip the pill to a Join affordance
+           (deliberately NOT an auto-join — the user clicks) -->
+      <span class="waiting-pill can-join" data-testid="waiting-pill-join">
+        <span class="waiting-text">The call is live</span>
+        <button class="join-btn" disabled={call.callStarting || ownCallHere} onclick={() => startCall('meeting')}>Join</button>
+      </span>
+    {:else if waitingHere}
+      <span class="waiting-pill" data-testid="waiting-pill">
+        <i class="ph ph-hourglass-medium"></i>
+        <span class="waiting-text">Waiting for the host to start the call…</span>
+      </span>
+    {:else if liveCountHere > 0}
       <span class="call-live-pill" title="{liveCountHere} in call">
         {liveHere?.mode === 'meeting' ? 'Ongoing meeting' : 'Ongoing call'} · {liveCountHere}
       </span>
@@ -216,5 +245,51 @@
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     border-radius: 999px;
     padding: 2px 8px;
+  }
+
+  /* Host-only call start (2026-12 Phase 2) — the waiting pill. Same
+     visual weight as the live pill; the Join affordance is a real button. */
+  .waiting-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-highlight);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  .waiting-pill .ph {
+    font-size: 12px;
+  }
+
+  .waiting-pill.can-join {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .waiting-pill .join-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    cursor: pointer;
+  }
+
+  .waiting-pill .join-btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .waiting-pill .join-btn:disabled {
+    opacity: 0.5;
+    cursor: wait;
   }
 </style>

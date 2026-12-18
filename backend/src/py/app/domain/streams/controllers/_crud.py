@@ -212,6 +212,9 @@ class StreamController(
                 # per-stream sprint kill switch (edition presets gate this
                 # org-wide; the sidebar hides its sprint sections on it)
                 sprints_disabled=bool(getattr(stream, "sprints_disabled", False)),
+                # Host-only call start (2026-12 Phase 2) — EditStreamModal's
+                # select + the join gate both read this.
+                call_start_policy=getattr(stream, "call_start_policy", "any"),
                 can_moderate=moderation_policy.can_moderate_stream(current_user, stream, admin_team_ids=admin_team_ids),
             )
             for stream in visible_streams
@@ -365,6 +368,7 @@ class StreamController(
             "lobby_read_only": bool(getattr(fresh_obj, "lobby_read_only", False)),
             "allow_simple_topics": bool(getattr(fresh_obj, "allow_simple_topics", False)),
             "sprints_disabled": bool(getattr(fresh_obj, "sprints_disabled", False)),
+            "call_start_policy": getattr(fresh_obj, "call_start_policy", "any"),
         }
         await channels.wait_published(event, channels=f"stream:{stream_id}")
         await channels.wait_published(event, channels=f"user:{old_stream.owner_id}")

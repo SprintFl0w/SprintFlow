@@ -395,6 +395,34 @@ const recorder = new MeetingRecorder();
 /** Start recording the current call (DockControls record button). */
 export async function startRecording(store: CallStore): Promise<void> {
 	if (recorder.active || store.recordingStatus === "uploading") return;
+	// SERVER-SIDE EGRESS (2026-12 Education Edition): when the deployment has
+	// an egress worker, the record button rides the Egress API — the file is
+	// written in the SFU (iPad-safe) and lands on the meeting place through
+	// the egress_ended webhook. The in-browser compositor stays as the
+	// fallback for deployments without it.
+	if (store.recordingSupported && (store.topicId || store.streamId)) {
+		const scope = store.topicId ? "topic" : "stream";
+		const id = store.topicId ?? store.streamId;
+		store.recordingError = "";
+		try {
+			const { fetchWithAuth } = await import("$lib/services/api");
+			const res = await fetchWithAuth(`/api/calls/${scope}/${id}/recording/start`, { method: "POST" });
+			if (!res.ok) {
+				const body = await res.json().catch(() => ({}));
+				store.recordingError = body?.detail || `Recording failed to start (${res.status})`;
+				store.recordingStatus = "failed";
+				return;
+			}
+		} catch (e: any) {
+			store.recordingStatus = "failed";
+			store.recordingError = e?.message || "Recording failed to start";
+			return;
+		}
+		store.serverRecording = true;
+		store.recordingStatus = "recording";
+		store.recordingStartedAt = Date.now();
+		return;
+	}
 	if (!store.topicId) {
 		store.recordingError = "This call has no meeting place bound to it (the transcript needs a home).";
 		return;
@@ -434,6 +462,26 @@ export async function startRecording(store: CallStore): Promise<void> {
  * churn — the upload still runs and the dock pill reports the outcome.
  */
 export function stopRecording(store: CallStore, silent = false): void {
+	// SERVER-SIDE EGRESS: stopping tells the egress worker to finalize — the
+	// backend ingests the file on the egress_ended webhook (no client upload).
+	if (store.serverRecording) {
+		store.serverRecording = false;
+		const scope = store.topicId ? "topic" : "stream";
+		const id = store.topicId ?? store.streamId;
+		if (!silent && id) {
+			store.recordingStatus = "queued";
+			void import("$lib/services/api").then(async ({ fetchWithAuth }) => {
+				try {
+					await fetchWithAuth(`/api/calls/${scope}/${id}/recording/stop`, { method: "POST" });
+				} catch {
+					/* egress_ended still lands when the room dies — never surface */
+				}
+			});
+		}
+		// silent stop (END MEETING / leave): the egress finalizes itself —
+		// nothing to upload, nothing to surface
+		return;
+	}
 	if (!recorder.active) {
 		if (!silent) store.recordingStatus = "idle";
 		return;

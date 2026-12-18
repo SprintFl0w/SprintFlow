@@ -495,10 +495,10 @@
         {/if}
       </div>
 
-      <!-- Assignee pick -->
-      <!-- Assignee pick (notes carry no assignment) -->
-      {#if !hideTaskChrome}
-      <div class="menu-anchor" onclick={(e) => e.stopPropagation()}>
+      		<!-- Assignee pick -->
+      		<!-- Assignee pick (notes carry no assignment) -->
+      		{#if !hideTaskChrome}
+      		<div class="menu-anchor assignee-anchor" onclick={(e) => e.stopPropagation()}>
         <button
           bind:this={menu.assigneeTrigger}
           class="assignee-btn icon-only"
@@ -547,21 +547,23 @@
       {/if}
     </div>
 
-    {#if !hideTaskChrome}
-    <span class="hdr-sep" aria-hidden="true"></span>
+    	{#if !hideTaskChrome}
+    	<div class="task-state-wrap">
+    		<span class="hdr-sep" aria-hidden="true"></span>
 
-    <!-- TASK STATE — blocker · sprint · due
-         (topic/TopicHeaderTaskState.svelte; openDueEditor() flips
-         edit.editingDue which shows the inline date input there) -->
-    <TopicHeaderTaskState
-      {topic}
-      {menu}
-      {edit}
-      {blockers}
-      {streamSprint}
-      saveField={saveTopicField}
-    />
-    {/if}
+    		<!-- TASK STATE — blocker · sprint · due
+    		     (topic/TopicHeaderTaskState.svelte; openDueEditor() flips
+    		     edit.editingDue which shows the inline date input there) -->
+    		<TopicHeaderTaskState
+    		  {topic}
+    		  {menu}
+    		  {edit}
+    		  {blockers}
+    		  {streamSprint}
+    		  saveField={saveTopicField}
+    		/>
+    	</div>
+    	{/if}
 
     <span class="hdr-sep" aria-hidden="true"></span>
 
@@ -631,6 +633,7 @@
     {onBack}
     {accordionOpen}
     toggleAccordion={() => (accordionOpen = !accordionOpen)}
+    onToggleDetail={() => onToggleDetail?.()}
     saveField={saveTopicField}
   />
 
@@ -952,16 +955,22 @@
 
 <style>
   .topic-header {
-    position: relative;
-    z-index: 30; /* keep dropdown menus above the chat area */
-    background: var(--bg-surface);
-    /* No bottom rule — the floating horizontal line under the (former)
-       description row is gone; the chat area draws its own border. */
-    padding: 5px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    flex-shrink: 0;
+	    position: relative;
+	    z-index: 30; /* keep dropdown menus above the chat area */
+	    background: var(--bg-surface);
+	    /* No bottom rule — the floating horizontal line under the (former)
+	       description row is gone; the chat area draws its own border. */
+	    padding: 5px 10px;
+	    display: flex;
+	    flex-direction: column;
+	    gap: 3px;
+	    flex-shrink: 0;
+	    /* RESPONSIVE (2026-12-18): the header lives in a flex column that
+	       can shrink to ~350px on a medium screen (sidebar open + the task
+	       inspector docked) — the viewport cannot see that squeeze, so the
+	       header is its own query CONTAINER and the chrome collapses by the
+	       width it actually has. */
+	    container-type: inline-size;
   }
 
   .hdr-bar {
@@ -1359,5 +1368,33 @@
       border-top: 1px dashed var(--border-subtle);
       margin-top: 4px;
     }
+  }
+
+  /* ── RESPONSIVE COLLAPSE (2026-12-18) — LAST in the sheet so it wins
+	   the cascade against the base rules above (equal specificity, later
+	   source order). Desktop only (≥768px): phones keep their own tested
+	   kebab-sheet layout untouched. As the header's REAL width shrinks
+	   (its container is .topic-header above):
+	   · ≤700px — drop the WHO extras (presence/participants/assignee),
+	     the activity dots and the edit pencil; separators go with them.
+	     The bar keeps title · task state · CALL CONTROLS · realtime light.
+	   · ≤480px — also drop task state; the title row collapses to
+	     back · accordion chevron · title · call · light (TitleRow owns
+	     its half of this contract). */
+  .task-state-wrap { display: contents; }
+  @container (max-width: 700px) {
+	  @media (min-width: 768px) {
+		  .presence-chip,
+		  .people,
+		  .assignee-anchor,
+		  .activity-group,
+		  .edit-btn,
+		  .hdr-sep { display: none; }
+	  }
+  }
+  @container (max-width: 480px) {
+	  @media (min-width: 768px) {
+		  .task-state-wrap { display: none; }
+	  }
   }
 </style>

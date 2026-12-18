@@ -52,6 +52,8 @@
 	let lobbyReadOnly = $state(false);
 	let allowSimpleTopics = $state(false);
 	let sprintsDisabled = $state(false);
+	// Host-only call start (2026-12 Phase 2) — 'any' | 'hosts'.
+	let callStartPolicy = $state<"any" | "hosts">("any");
 	/** Loaded-at-open values — the PATCH carries a stream option ONLY when
 	 *  it changed (omitted means untouched, exactly like the workflow's
 	 *  useCustomWorkflow/hadCustomWorkflow pattern), so an edit of another
@@ -61,6 +63,7 @@
 	let hadLobbyReadOnly = false;
 	let hadAllowSimpleTopics = false;
 	let hadSprintsDisabled = false;
+	let hadCallStartPolicy: "any" | "hosts" = "any";
 	// Custom status workflow (stream.statuses) — prefilled from the stream.
 	let useCustomWorkflow = $state(false);
 	let workflowRows = $state<WorkflowRow[]>([]);
@@ -154,6 +157,8 @@
 			allowSimpleTopics = hadAllowSimpleTopics;
 			hadSprintsDisabled = stream.sprints_disabled === true;
 			sprintsDisabled = hadSprintsDisabled;
+			hadCallStartPolicy = stream.call_start_policy === "hosts" ? "hosts" : "any";
+			callStartPolicy = hadCallStartPolicy;
 			hadCustomWorkflow = Boolean(stream.statuses && stream.statuses.length > 0);
 			useCustomWorkflow = hadCustomWorkflow;
 			workflowRows = (stream.statuses ?? []).map(rowFromStatusDef);
@@ -212,6 +217,9 @@
 			}
 			if (sprintsDisabled !== hadSprintsDisabled) {
 				payload.sprints_disabled = sprintsDisabled;
+			}
+			if (callStartPolicy !== hadCallStartPolicy) {
+				payload.call_start_policy = callStartPolicy;
 			}
 
 			const res = await fetch(getApiUrl(`/streams/${stream.id}`), {
@@ -414,6 +422,7 @@
 				bind:value={description}
 				streamId={stream?.id ?? null}
 				inputId="edit-stream-description"
+				toggleable
 				ariaLabel="Stream description"
 				placeholder="What is this stream for?"
 			/>
@@ -508,6 +517,16 @@
 				<input type="checkbox" bind:checked={sprintsDisabled} />
 				<span class="toggle-title"><i class="ph ph-prohibit"></i> Disable sprints</span>
 				<span class="toggle-hint">Hide the sprint surface for this stream: no sprint bar, no planning, and the hourly sweep stops starting new sprints after the current one closes. Nothing is deleted — a running sprint still closes normally (unfinished tasks carry to the backlog), and toggling back on re-enables everything.</span>
+			</label>
+			<!-- Host-only call start (2026-12 Education Edition Phase 2):
+			     a select, not a checkbox — the third state is "anyone". -->
+			<label class="toggle-label call-policy-label">
+				<span class="toggle-title"><i class="ph ph-video-camera"></i> Who can start calls</span>
+				<select class="call-policy-select" bind:value={callStartPolicy} aria-label="Who can start calls">
+					<option value="any">Anyone can start calls</option>
+					<option value="hosts">Only the owner (host) can start calls</option>
+				</select>
+				<span class="toggle-hint">With “only the owner”, members who join before a host get a “waiting for the host” pill and can hop in the moment the host starts the call. Direct messages are never gated.</span>
 			</label>
 		</div>
 
@@ -830,6 +849,36 @@
 		font-size: 10.5px;
 		color: var(--text-tertiary);
 		margin-left: 23px;
+	}
+
+	/* ── Who-can-start-calls select (2026-12 Phase 2) ─────────────── */
+	.call-policy-label {
+		align-items: center;
+	}
+
+	.call-policy-select {
+		appearance: none;
+		-webkit-appearance: none;
+		font-size: 11.5px;
+		font-weight: var(--font-semibold, 600);
+		color: var(--text-primary);
+		background: var(--bg-deep);
+		border: 1px solid var(--border-default);
+		border-radius: 6px;
+		padding: 4px 22px 4px 8px;
+		cursor: pointer;
+		background-image: linear-gradient(45deg, transparent 50%, var(--text-tertiary) 50%),
+			linear-gradient(135deg, var(--text-tertiary) 50%, transparent 50%);
+		background-position:
+			calc(100% - 12px) 55%,
+			calc(100% - 8px) 55%;
+		background-size: 4px 4px;
+		background-repeat: no-repeat;
+	}
+
+	.call-policy-select:focus-visible {
+		outline: none;
+		border-color: var(--accent);
 	}
 
 	.group-label {
