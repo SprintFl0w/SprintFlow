@@ -330,7 +330,6 @@
 		position: relative;
 		width: 34px;
 		height: 34px;
-		border-radius: 9px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -356,17 +355,6 @@
 	.rail-item.active {
 		background: var(--bg-highlight);
 		color: var(--text-primary);
-	}
-
-	.rail-item.active::before {
-		content: '';
-		position: absolute;
-		left: -6px;
-		top: 7px;
-		bottom: 7px;
-		width: 3px;
-		border-radius: 2px;
-		background: var(--accent);
 	}
 
 	.rail-dot {

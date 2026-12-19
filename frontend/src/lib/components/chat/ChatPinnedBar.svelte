@@ -215,7 +215,7 @@
 		text-align: left;
 	}
 	/* chips that leave this thread (other topic / board pin) */
-	.pin-foreign { border-left: 2px solid var(--border-subtle); }
+	.pin-foreign { color: var(--text-tertiary); }
 	.pin-topic {
 		margin-left: auto;
 		font-size: 11px;

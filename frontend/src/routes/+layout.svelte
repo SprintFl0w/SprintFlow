@@ -66,7 +66,12 @@
 			// browser profile). Same-origin app paths only — never off-app.
 			const wanted = window.location.pathname + window.location.search;
 			const safe = wanted.startsWith("/") && !wanted.startsWith("//") && !wanted.startsWith("/\\");
-			if (safe) {
+			// Never remember an SSO callback as "where the user was": it is a
+			// transient hop and carries the bearer token in its query. A
+			// first-visit callback would otherwise become last-route, and the
+			// callback page would navigate to ITSELF after hydration (same-URL
+			// goto is a no-op → spinner forever).
+			if (safe && !window.location.pathname.startsWith("/auth/")) {
 				// Stash BEFORE any child effect runs: the call-join strip removes
 				// `?call=` from the URL during this same mount flush, and a 401
 				// refresh-failure bounce later would lose it. Login restores
@@ -94,16 +99,27 @@
 	// undefined instead of failing the build — analytics-off must still build.
 	const umamiWebsiteId: string | undefined = import.meta.env.VITE_UMAMI_WEBSITE_ID;
 
-</script>
+	// Analytics tag is PROBED, not static (2026-12-19): instances without the
+	// Umami proxy (UMAMI_INTERNAL_URL unset) serve the SPA fallback at
+	// /script.js — text/html — and the browser refuses to execute it
+	// (console MIME errors on every page). Fetch first, inject only when the
+	// proxy really answers JavaScript; the HTML cache makes the second load free.
+	$effect(() => {
+		if (!browser || !umamiWebsiteId) return;
+		fetch("/script.js")
+			.then((r) => {
+				const type = r.headers.get("content-type") ?? "";
+				if (!r.ok || !type.includes("javascript")) return;
+				const s = document.createElement("script");
+				s.defer = true;
+				s.src = "/script.js";
+				s.setAttribute("data-website-id", umamiWebsiteId);
+				document.head.appendChild(s);
+			})
+			.catch(() => {});
+	});
 
-<svelte:head>
-	<!-- Self-hosted Umami, served same-origin via /script.js (the backend
-	     proxies it) so a strict CSP needs no third-party origin. Cookieless;
-	     aggregate only — see docs/ANALYTICS.md. -->
-	{#if umamiWebsiteId}
-		<script defer src="/script.js" data-website-id={umamiWebsiteId}></script>
-	{/if}
-</svelte:head>
+</script>
 
 <!-- Theme-driven abstract background (WebGPU → WebGL2 → Canvas2D) -->
 <AmbientBackground />

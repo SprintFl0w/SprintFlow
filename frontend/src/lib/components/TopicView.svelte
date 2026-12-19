@@ -545,7 +545,6 @@ $effect(() => {
   }
 
   .message.bot .message-content {
-    border-left: 3px solid var(--border-default);
     border-radius: 4px 8px 8px 4px;
     padding: 8px 10px;
   }
@@ -553,8 +552,8 @@ $effect(() => {
   /* PROMOTED: a message that mentions the current user gets the accent
      rail + faint tint (the signal the bots gave back) */
   .message.mentioned .message-content {
-    border-left: 3px solid var(--accent);
-    background: color-mix(in srgb, var(--accent) 7%, transparent);
+    border-radius: 4px 8px 8px 4px;
+    padding: 8px 10px;
   }
 
   .mention-you {

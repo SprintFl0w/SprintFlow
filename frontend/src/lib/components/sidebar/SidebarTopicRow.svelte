@@ -112,19 +112,12 @@
 		background: var(--bg-elevated);
 	}
 
-	/* ACTIVE row — the "you are here" state (2026-10-30 user ask: users
-	   could not tell where they were). Distinct from hover: the accent
-	   family the ACTIVE stream group already uses (accent tint + the
-	   .topic-item's reserved 2px left border carries the accent bar), so
-	   the tree reads one continuous "current" language from the stream
-	   panel down to the row. Hover stays neutral grey. */
+	/* ACTIVE row — the "you are here" state: the accent tint the ACTIVE
+	   stream group uses (no bar — left-only borders were removed 2026-12).
+	   Hover stays neutral grey. */
 	.topic-link.active {
 		background: color-mix(in srgb, var(--accent) 9%, transparent);
 		color: var(--text-primary);
-	}
-
-	.topic-link.active .topic-item {
-		border-left-color: var(--accent);
 	}
 
 	.topic-link.active .topic-title {
@@ -137,7 +130,6 @@
 		background: var(--bg-highlight);
 		outline: 1px solid var(--accent);
 		outline-offset: -1px;
-		border-radius: var(--rounded-sm, 6px);
 	}
 
 	.topic-item {
@@ -149,7 +141,6 @@
 		font-size: 11.5px;
 		color: var(--text-secondary);
 		transition: background 0.15s;
-		border-left: 2px solid transparent;
 	}
 
 	/* NOTE variant badge — same footprint as TopicStatusBadge's composite

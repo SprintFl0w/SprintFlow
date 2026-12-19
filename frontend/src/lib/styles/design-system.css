@@ -491,10 +491,6 @@ body {
 	border: 1px solid var(--border-default);
 }
 
-.border-left-accent {
-	border-left: 2px solid var(--accent);
-}
-
 /* ========== BACKGROUND UTILITIES ========== */
 .bg-deepest {
 	background: var(--bg-deepest);

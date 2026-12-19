@@ -154,22 +154,16 @@
 	}
 	.dm-link {
 		display: block;
-		border-radius: 6px;
 		text-decoration: none;
 		transition: background 0.15s;
 	}
 	.dm-link:hover {
 		background: var(--bg-highlight);
 	}
-	/* ACTIVE thread — the "you are here" state (2026-10-30): same accent
-	   family as the active stream group + topic rows (accent tint + an
-	   inset 2px accent bar — .dm-item has no reserved border, so the bar
-	   rides an inset box-shadow along the rounded link). Distinct from
-	   hover so the open conversation reads at a glance even after the
-	   arrival ping fades. */
+	/* ACTIVE thread — the "you are here" state: accent tint only; the
+	   inset bar went with the 2026-12 side-tint removal. */
 	.dm-link.active {
 		background: color-mix(in srgb, var(--accent) 9%, transparent);
-		box-shadow: inset 2px 0 0 var(--accent);
 	}
 	.dm-item {
 		display: flex;

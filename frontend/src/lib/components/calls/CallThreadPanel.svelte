@@ -304,7 +304,6 @@
 		flex-shrink: 0;
 		margin: 8px 8px 4px;
 		border: 1px solid var(--border-subtle);
-		border-left: 2px solid var(--accent);
 		border-radius: 8px;
 		padding: 6px 9px 7px;
 		/* OPAQUE accent layer (never translucent glass in the maximized
@@ -424,17 +423,11 @@
 		gap: 8px;
 		padding: 5px 7px;
 		border-radius: 8px;
-		border-left: 2px solid transparent;
 		min-width: 0;
 	}
 
 	.thread-row:hover {
 		background: rgb(from var(--bg-highlight) r g b / 1);
-	}
-
-	/* own replies carry a quiet accent edge (mirrors the hero) */
-	.thread-row.mine {
-		border-left-color: var(--accent);
 	}
 
 	/* ArrowUp select (the compose) — one accent wash that fades out

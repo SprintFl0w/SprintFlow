@@ -25,6 +25,7 @@
 		type CalendarLesson,
 	} from "$lib/services/api/_classroom";
 	import { callStore } from "$lib/services/calls.svelte";
+	import { featureFlags } from "$lib/services/features.svelte";
 
 	type ViewMode = "month" | "week" | "agenda";
 
@@ -105,6 +106,15 @@
 	});
 
 	$effect(() => {
+		// Classroom-off workspaces never fire the request (2026-12-19: the boot
+		// 403 noise) — reading the flag here tracks it, so when flags land the
+		// effect re-runs and the window loads once.
+		if (!featureFlags.classroomEnabled) {
+			// edition off — hide the card entirely, never fire the 403
+			forbidden = true;
+			loading = false;
+			return;
+		}
 		// Tracks the window ONLY (primitive key inside the object; the
 		// object itself is recreated per view/anchor change — no loops,
 		// because nothing this effect writes is read back by it).
@@ -124,6 +134,7 @@
 			if (loadedKey !== w.key) return;
 			if (e?.status === 403) {
 				forbidden = true; // edition off — hide silently
+				loading = false;
 				return;
 			}
 			failed = true;
@@ -600,7 +611,6 @@
 		font-size: 9.5px;
 		color: var(--text-secondary);
 		background: var(--bg-highlight);
-		border-left: 2px solid var(--accent, var(--text-tertiary));
 		border-radius: 2px;
 		padding: 1px 4px;
 		text-decoration: none;
@@ -673,7 +683,6 @@
 	.wcard {
 		background: var(--bg-highlight);
 		border: 1px solid var(--border-subtle);
-		border-left: 2px solid var(--accent, var(--text-tertiary));
 		border-radius: 4px;
 		padding: 6px 7px;
 		display: flex;

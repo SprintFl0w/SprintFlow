@@ -675,12 +675,9 @@
   text-shadow: 0 0 8px var(--accent-glow);
 }
 
-/* Enhanced Sidebar Items */
+/* Enhanced Sidebar Items (left-only bar removed 2026-12-19) */
 [data-theme="neon-pirate"] .sidebar-item.active {
-  border-left: 2px solid var(--accent);
-  box-shadow: 
-    inset 10px 0 20px rgba(0, 243, 255, 0.1),
-    0 0 15px var(--accent-glow);
+  box-shadow: 0 0 15px var(--accent-glow);
 }
 
 [data-theme="neon-pirate"] .sidebar-item:hover {

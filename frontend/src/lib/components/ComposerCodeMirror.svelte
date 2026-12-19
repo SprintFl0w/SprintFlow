@@ -63,7 +63,10 @@
 		placeholder = "Write a message…",
 		disabled = false,
 		expanded = false,
-		rows = 2,
+		/** Multi-row floor (2026-12-18 user ask): the resting editor is a
+		 *  real writing area (3 lines), grows with content to the cap, and
+		 *  the WHOLE box catches focus like a textarea did. */
+		rows = 3,
 		ariaLabel = "Message",
 		onEnter,
 		onKeyDown,
@@ -147,6 +150,16 @@
 		}
 	}
 
+	/* Clicks on editor chrome (not the contentDOM) focus the editor. The
+	   mention dialog lives OUTSIDE host, so its own clicks never get here. */
+	function hostMousedown(e: MouseEvent) {
+		if (!view || !host) return;
+		const target = e.target as Node;
+		if (view.contentDOM.contains(target)) return; // CM handles it natively
+		e.preventDefault(); // keep the blur from stealing focus back
+		view.focus();
+	}
+
 	const filterFiles = (dt: DataTransfer | null): File[] =>
 		dt ? Array.from(dt.files ?? []).filter((f) => f.size > 0) : [];
 
@@ -187,6 +200,12 @@
 			"&.cm-focused": { outline: "none" },
 			".cm-content": {
 				padding: "2px 4px",
+				/* FILL THE BOX (2026-12-18): the content must cover the whole
+				   scroller so a click anywhere inside the editor lands on the
+				   contentDOM → focuses + places the cursor (a textarea's
+				   behavior). Without this, only the text line is clickable. */
+				minHeight: "100%",
+				boxSizing: "border-box",
 				caretColor: "var(--accent)",
 				fontFamily: "inherit",
 				fontSize: "13px",
@@ -280,8 +299,14 @@
 
 		host.addEventListener("keydown", hostKeydown, true);
 
+		/* CATCH FOCUS (2026-12-18 user ask): a click on the editor BOX but
+		   off the text (padding below the last line, the scrollbar gutter)
+		   must focus like a textarea did — CM only focuses via contentDOM. */
+		host.addEventListener("mousedown", hostMousedown);
+
 		return () => {
 			host?.removeEventListener("keydown", hostKeydown, true);
+			host?.removeEventListener("mousedown", hostMousedown);
 			adapter?.destroy();
 			adapter = null;
 			view?.destroy();

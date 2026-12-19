@@ -50,12 +50,20 @@
 					? `Signed in via ${provider}${isNew ? " — welcome!" : ""}`
 					: "Signed in";
 				// explicit ?next= wins over the remembered route — both are
-				// same-origin app paths only (never navigate off-app with them)
+				// same-origin app paths only (never navigate off-app with them).
+				// A remembered route that IS an SSO callback (stale stash from an
+				// older build) would send this page back to itself — same-URL goto
+				// is a no-op and the spinner never clears — so it is treated as
+				// absent and we fall through to the dashboard.
 				const lastRoute = localStorage.getItem("sprintflow-last-route");
-				const target = nextTarget || lastRoute;
+				const candidate = nextTarget || lastRoute;
 				const safeRoute =
-					target && target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")
-						? target
+					candidate &&
+					candidate.startsWith("/") &&
+					!candidate.startsWith("//") &&
+					!candidate.startsWith("/\\") &&
+					!candidate.startsWith("/auth/")
+						? candidate
 						: "/dashboard";
 				goto(safeRoute, { replaceState: true });
 			} catch (e: any) {

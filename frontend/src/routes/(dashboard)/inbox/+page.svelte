@@ -364,7 +364,7 @@
 	}
 
 	.inbox-row.unread {
-		border-left: 3px solid var(--accent);
+		background: var(--bg-highlight);
 	}
 	.row-icon {
 		flex-shrink: 0;

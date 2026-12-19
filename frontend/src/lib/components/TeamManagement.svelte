@@ -344,7 +344,6 @@
 
 	.team-item.active {
 		background: var(--bg-highlight);
-		border-left: 3px solid var(--accent);
 	}
 
 	.team-item-main {

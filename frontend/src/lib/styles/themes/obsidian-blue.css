@@ -181,15 +181,8 @@
 		0 0 40px rgba(0, 212, 255, 0.3);
 }
 
-/* Blue Card Border Accent */
-
-[data-theme="obsidian-blue"] .card {
-	border-left: 3px solid var(--accent);
-}
-
-[data-theme="obsidian-blue"] .card.accent-secondary {
-	border-left-color: var(--accent-secondary);
-}
+/* (2026-12-19: the left-only card accent bar was removed — cards use the
+   theme's full borders.) */
 
 /* Input focus glow REMOVED (2026-12 user ask): the cyan border + cyan
    omni-bar glow were the "blue input focus" on the Obsidian themes.

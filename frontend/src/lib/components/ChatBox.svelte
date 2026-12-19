@@ -1471,7 +1471,7 @@
 	   so a wall of it never competes with humans — thin NEUTRAL rail instead
 	   of accent, secondary name, outline badge. The avatar already says "bot". */
 	.message.bot {
-		border-left: 3px solid var(--border-default);
+		/* bot rows carry NO decoration (2026-12-19): avatar + BOT badge say it */
 		border-radius: 4px 8px 8px 4px;
 		padding: 5px 10px 5px 9px;
 	}
@@ -1489,10 +1489,9 @@
 	   you gets the rail + faint tint + a persistent chip, so the thing
 	   that needs taking care is the loudest thing in the thread. */
 	.message.mentioned {
-		border-left: 3px solid var(--accent);
+		/* needs-attention = NO decoration; the @ you chip carries it (2026-12-19) */
 		border-radius: 4px 8px 8px 4px;
 		padding: 5px 10px 5px 9px;
-		background: color-mix(in srgb, var(--accent) 7%, transparent);
 	}
 
 	.message.mentioned:hover {
@@ -1604,16 +1603,14 @@
 	}
 
 	@keyframes msg-flash {
-		0% { background: var(--accent-dim); box-shadow: inset 2px 0 0 var(--accent); }
+		0% { background: var(--accent-dim); }
 		100% { background: transparent; }
 	}
 
 	/* Keyboard-selected message */
 	.message.selected {
 		background: var(--accent-subtle);
-		box-shadow:
-			inset 2px 0 0 var(--accent),
-			0 0 0 1px var(--accent-dim);
+		box-shadow: 0 0 0 1px var(--accent-dim);
 		border-radius: 8px;
 	}
 

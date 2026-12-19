@@ -1317,17 +1317,16 @@
     text-overflow: ellipsis;
   }
 
-  .rail-toggle-btn {
-    width: 22px;
-    height: 22px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--text-tertiary);
-    font-size: 14px;
+  	.rail-toggle-btn {
+    		width: 22px;
+    		height: 22px;
+    		display: inline-flex;
+    		align-items: center;
+    		justify-content: center;
+    		border: none;
+    		background: transparent;
+    		color: var(--text-tertiary);
+    		font-size: 14px;
     cursor: pointer;
     flex-shrink: 0;
     transition: background 0.15s, color 0.15s;
@@ -1394,17 +1393,16 @@
   }
 
   /* ── F2: demoted stream filter (STREAMS header) ── */
-  .section-tool-btn {
-    width: 18px;
-    height: 18px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 5px;
-    background: transparent;
-    color: var(--text-tertiary);
-    font-size: 12px;
+  	.section-tool-btn {
+    		width: 18px;
+    		height: 18px;
+    		display: inline-flex;
+    		align-items: center;
+    		justify-content: center;
+    		border: none;
+    		background: transparent;
+    		color: var(--text-tertiary);
+    		font-size: 12px;
     line-height: 1;
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
@@ -1469,7 +1467,6 @@
      open tree read as detached from its selected parent.) */
   .stream-group {
     position: relative;
-    border-radius: 8px;
     transition: background 0.15s;
   }
 
@@ -1490,18 +1487,6 @@
 
   .stream-group.active {
     background: color-mix(in srgb, var(--accent) 8%, transparent);
-  }
-
-  .stream-group.active::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 4px;
-    bottom: 4px;
-    width: 3px;
-    border-radius: 0 2px 2px 0;
-    background: var(--accent);
-    pointer-events: none;
   }
 
   /* Left focus-zone ring — `[` puts the keyboard in the sidebar */

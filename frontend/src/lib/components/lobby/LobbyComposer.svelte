@@ -1332,7 +1332,6 @@
 		gap: 6px;
 		background: var(--bg-elevated);
 		border: 1px solid var(--border-subtle);
-		border-left: 2px solid var(--accent);
 		border-radius: 8px 8px 0 0;
 		padding: 5px 10px;
 		font-size: 11px;

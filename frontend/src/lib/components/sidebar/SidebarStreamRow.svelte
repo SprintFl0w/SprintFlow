@@ -284,7 +284,6 @@
 		background: var(--bg-highlight);
 		outline: 1px solid var(--accent);
 		outline-offset: -1px;
-		border-radius: var(--rounded-sm, 6px);
 	}
 
 	.stream-link {

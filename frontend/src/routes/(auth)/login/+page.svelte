@@ -171,11 +171,17 @@
 				// An explicit ?next= deep link wins (invite links carry
 				// `?call=meeting` — losing it kills the auto-join); fall back
 				// to the last visited route, then the dashboard. Same-origin
-				// app paths only — never navigate off-app with it.
-				const target = nextTarget || localStorage.getItem("sprintflow-last-route");
+				// app paths only — never navigate off-app with it. A stale
+				// SSO-callback stash is treated as absent (it would just bounce
+				// back through the callback).
+				const candidate = nextTarget || localStorage.getItem("sprintflow-last-route");
 				const safeRoute =
-					target && target.startsWith("/") && !target.startsWith("//") && !target.startsWith("/\\")
-						? target
+					candidate &&
+					candidate.startsWith("/") &&
+					!candidate.startsWith("//") &&
+					!candidate.startsWith("/\\") &&
+					!candidate.startsWith("/auth/")
+						? candidate
 						: "/dashboard";
 				goto(safeRoute, { replaceState: true });
 			}

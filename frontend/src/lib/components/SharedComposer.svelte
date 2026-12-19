@@ -190,13 +190,17 @@
 		{:else}
 			<!-- 2026-12: CodeMirror EVERYWHERE — GFM editing with the full
 			     composer contract (mentions, slash nav, Enter-send). The
-			     textareaRef is now a ComposerTextInput adapter. -->
+			     textareaRef is now a ComposerTextInput adapter.
+			     rows=3 (2026-12-18 user ask): the resting pill shows a real
+			     writing area — was 1, a leftover of the old textarea's
+			     scrollHeight floor; the CM box grows with content anyway. -->
 			<ComposerCodeMirror
 				bind:value
 				bind:input={textareaRef}
 				{placeholder}
 				{disabled}
 				{expanded}
+				rows={3}
 				onKeyDown={handleKeyDown}
 				onFiles={onFiles}
 				onInput={() => onInput?.(new Event("input"))}

@@ -150,7 +150,6 @@
 	.lecturer-home {
 		background: var(--bg-surface);
 		border: 1px solid var(--border-subtle);
-		border-left: 3px solid var(--accent);
 		border-radius: var(--rounded-md, 6px);
 		padding: 12px 16px 14px;
 		display: flex;

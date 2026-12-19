@@ -660,14 +660,8 @@
 	box-shadow: 0 0 10px var(--status-blocked-glow);
 }
 
-/* Obsidian Card Border Accent */
-[data-theme="obsidian-dark"] .card {
-	border-left: 3px solid var(--accent);
-}
-
-[data-theme="obsidian-dark"] .card.accent-blue {
-	border-left-color: var(--accent-secondary);
-}
+/* (2026-12-19: the left-only card accent bar was removed — cards use the
+   theme's full borders.) */
 
 /* ===== Obsidian Vibrant Theme - Bold Tech Colors (Logo Inspired) ===== */
 [data-theme="obsidian-vibrant"] {

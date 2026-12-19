@@ -506,7 +506,6 @@
 			var(--bg-surface);
 		border: 1px solid var(--border-subtle);
 		border-radius: 8px;
-		box-shadow: inset 3px 0 0 var(--accent);
 		padding: 20px 22px 16px;
 		display: flex;
 		flex-direction: column;
@@ -714,7 +713,6 @@
 	.msg.bot .body {
 		flex: 1;
 		min-width: 0;
-		border-left: 2px solid var(--accent-dim, rgba(110, 86, 207, 0.25));
 		padding-left: 10px;
 		color: var(--text-secondary);
 	}

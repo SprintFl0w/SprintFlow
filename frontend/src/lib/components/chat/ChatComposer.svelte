@@ -741,7 +741,6 @@
 		gap: 6px;
 		background: var(--bg-elevated);
 		border: 1px solid var(--border-subtle);
-		border-left: 2px solid var(--status-blocked);
 		border-radius: 8px 8px 0 0;
 		padding: 5px 10px;
 		font-size: 11px;
@@ -790,7 +789,6 @@
 		gap: 6px;
 		background: var(--bg-elevated);
 		border: 1px solid var(--border-subtle);
-		border-left: 2px solid var(--accent);
 		border-radius: 8px 8px 0 0;
 		padding: 5px 10px;
 		font-size: 11px;
@@ -960,7 +958,7 @@
 	}
 
 	/* Transient schedule receipt — same pill-banner language as
-	   .reply-banner (accent edge), fades out during the last 0.5s of the
+	   .reply-banner, fades out during the last 0.5s of the
 	   4s window the JS timer enforces. */
 	.schedule-notice {
 		display: flex;
@@ -968,7 +966,6 @@
 		gap: 6px;
 		background: var(--bg-elevated);
 		border: 1px solid var(--border-subtle);
-		border-left: 2px solid var(--accent);
 		border-radius: 8px 8px 0 0;
 		padding: 5px 10px;
 		font-size: 11px;

@@ -77,7 +77,10 @@ async function handleUrl(url: string): Promise<void> {
 			throw new Error("Could not load your profile.");
 		}
 		localStorage.removeItem(PENDING);
-		const route = localStorage.getItem("sprintflow-last-route");
+		// A stale SSO-callback stash would bounce the app back through the
+		// callback instead of into it — treat it as absent (dashboard fallback).
+		const stashed = localStorage.getItem("sprintflow-last-route");
+		const route = stashed && !stashed.startsWith("/auth/") ? stashed : null;
 		window.location.assign(route && route.startsWith("/") && !route.startsWith("//") ? route : "/dashboard");
 	} catch (error) {
 		if (savedRefresh) await clearMobileSession().catch(() => {});

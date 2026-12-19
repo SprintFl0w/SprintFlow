@@ -1269,8 +1269,6 @@
 	}
 
 	.feed .message.bot {
-		/* bots DEMOTE — neutral rail instead of accent (matches ChatBox) */
-		border-left: 3px solid var(--border-default);
 		border-radius: 4px 8px 8px 4px;
 		padding: 5px 10px 5px 9px;
 	}
@@ -1466,15 +1464,13 @@
 	}
 
 	@keyframes lobby-msg-flash {
-		0% { background: var(--accent-dim); box-shadow: inset 2px 0 0 var(--accent); }
+		0% { background: var(--accent-dim); }
 		100% { background: transparent; }
 	}
 
 	.feed .message.selected {
 		background: var(--accent-subtle);
-		box-shadow:
-			inset 2px 0 0 var(--accent),
-			0 0 0 1px var(--accent-dim);
+		box-shadow: 0 0 0 1px var(--accent-dim);
 		border-radius: 8px;
 	}
 

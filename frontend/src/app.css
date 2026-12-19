@@ -213,6 +213,12 @@
 	   override. Team mentions keep --status-completed (green). */
 	--mention-user: #c084fc;
 
+	/* Row wash colors — LEGACY (2026-12-19): all washes were removed with
+	   the side-tint cleanup; the tokens remain only so any straggler var()
+	   reference resolves instead of silently breaking. Do not new-use. */
+	--row-bar-mention: #fbbf24;
+	--row-bar-bot: #a78bfa;
+
 	/* Radius tokens — same story as the weight ramp above: they were only
 	   ever declared in design-system.css, which no entry point imports, so
 	   every bare var(--rounded-*) computed to 0 and avatar/initials chips

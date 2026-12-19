@@ -487,7 +487,6 @@
 
 	.row:hover {
 		background: var(--bg-highlight);
-		box-shadow: inset 2px 0 0 var(--accent);
 	}
 
 	.prio {

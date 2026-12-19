@@ -650,7 +650,7 @@
 		background: color-mix(in srgb, var(--accent) 8%, transparent);
 	}
 	.task-card.saving {
-		box-shadow: inset 2px 0 0 var(--accent);
+		background: var(--bg-highlight);
 	}
 
 	/* Tag pills beside the title (2026-10). With no tags yet the 🏷
@@ -677,7 +677,6 @@
 	}
 	.task-card.selected {
 		background: var(--accent-dim);
-		box-shadow: inset 2px 0 0 var(--accent);
 	}
 
 	.card-main {
